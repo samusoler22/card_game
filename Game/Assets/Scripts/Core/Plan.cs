@@ -38,7 +38,7 @@ namespace CardGame.Core
     public enum EventType
     {
         PieceEquipped, EffectApplied, EffectResisted, Repaired, Deployed, DeployCancelled,
-        Moved, MoveBlocked, MineTriggered, AttackFired, AttackMissed, Damaged, Pushed,
+        Moved, MoveBlocked, MineTriggered, MineDestroyed, AttackFired, AttackMissed, Damaged, Pushed,
         Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded
     }
 

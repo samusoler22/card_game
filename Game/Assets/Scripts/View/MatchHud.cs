@@ -164,20 +164,26 @@ namespace CardGame.View
             }
         }
 
+        /// <summary>Costo, tipo, nombre y efecto de una carta.</summary>
+        public static void FillCard(VisualElement face, CardDef card)
+        {
+            var band = card.Kind == CardKind.Troop ? Palette.Good : card.Attack != null ? Palette.Of(card.Attack.Type) : Palette.Mine;
+            var head = Ui.Box(row: true).With(Ui.Text(card.Energy.ToString(), 24, Palette.Mine, true), Ui.Text(Texts.Kind(card), 14, band));
+            head.style.justifyContent = Justify.SpaceBetween;
+            head.pickingMode = PickingMode.Ignore;
+            face.With(head, Ui.Text(card.Name, 17, bold: true), Ui.Text(Texts.Card(card), 14, Palette.Muted).Gap(6));
+        }
+
         private VisualElement CardFace(MatchState state, Planner planner, int index, bool selected, int count)
         {
             var card = state.Catalog.Cards[state.Players[0].Hand[index]];
             bool planned = planner != null && planner.IsPlanned(index);
             bool affordable = planned || (planner != null && card.Energy <= planner.EnergyLeft);
-            var band = card.Kind == CardKind.Troop ? Palette.Good : card.Attack != null ? Palette.Of(card.Attack.Type) : Palette.Mine;
             var face = Ui.Box(planned ? Palette.Reach : Palette.Panel, 8).Round(8).Border(selected ? Palette.Area : planned ? Palette.Good : Palette.Line, selected || planned ? 3 : 1);
             face.Size(count > 6 ? 140 : 160, 196);
             face.style.marginLeft = face.style.marginRight = 4;
             face.style.opacity = affordable ? 1 : 0.5f;
-            var head = Ui.Box(row: true).With(Ui.Text(card.Energy.ToString(), 24, Palette.Mine, true), Ui.Text(Texts.Kind(card), 14, band));
-            head.style.justifyContent = Justify.SpaceBetween;
-            head.pickingMode = PickingMode.Ignore;
-            face.With(head, Ui.Text(card.Name, 17, bold: true), Ui.Text(Texts.Card(card), 14, Palette.Muted).Gap(6));
+            FillCard(face, card);
             if (planned && Planner.NeedsTarget(card))
             {
                 var play = planner.Plan.Cards.Find(x => x.HandIndex == index);
@@ -198,7 +204,7 @@ namespace CardGame.View
         private static string TargetName(MatchState state, AttackDef attack, Target? target)
         {
             if (target == null) return "ninguno";
-            if (attack.Aim == Aim.Guided) return UnitName(state, target.Value.UnitId);
+            if (attack.Aim == Aim.Guided) return target.Value.UnitId == 0 ? "mina " + target.Value.Cell : UnitName(state, target.Value.UnitId);
             if (attack.Aim != Aim.Line) return target.Value.Cell.ToString();
             return new[] { "arriba", "derecha", "abajo", "izquierda" }[(int)target.Value.Direction];
         }

@@ -48,7 +48,7 @@ Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Debilidades:** quieto es blanco fácil de ataques fijos y de área; sufre la penetración, Corrosión y los empujes.
 - **Piezas afines:** Blindaje Compuesto o Escudo de Fase según el rival, Orugas (evita empujes), Mortero Nova
   (ataca sin moverse).
-- **Cartas afines:** Muralla, Nodriza, Faro, Reparación.
+- **Cartas afines:** Muralla, Torreta, Nodriza, Faro, Reparación.
 - **Silueta:** bloque ancho. Hombros enormes, cabeza hundida, piernas cortas, puños grandes.
 - **Animación:** pasos pesados; al anclarse baja el cuerpo y clava soportes en el piso.
 
@@ -68,6 +68,7 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Chatarrero | Recolector | 5 | 2 | No ataca | Va al depósito libre más cercano y lo ocupa |
 | Nodriza | Apoyo | 5 | 2 | No ataca | Sigue a su principal; repara 2 al aliado adyacente más dañado |
 | Faro | Potenciador | 4 | 0 | No ataca | Los aliados a 2 casillas o menos hacen +1 daño |
+| Torreta | Artillera | 3 | 0 | 2 balístico, alcance 4, ignora obstáculos | Dispara al enemigo más cercano sin moverse |
 
 | Nombre | Por qué existe | Cómo se le responde | Silueta |
 |---|---|---|---|
@@ -77,6 +78,7 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Chatarrero | Da chatarra sin gastar el turno del principal | Es frágil: un ataque de alcance | Caja con ruedas y una grúa |
 | Nodriza | Sostiene los planes largos | Eliminarla primero | Dron redondo con brazos de soldadura |
 | Faro | Premia agrupar aliados | Ataques de área sobre el grupo | Antena alta con anillo de luz |
+| Torreta | [D] Responde a quien salta de un lado a otro de los obstáculos | Es muy frágil: cualquier ataque de 3 la destruye | Esfera sobre base fija con cañón hacia arriba |
 
 ## Rivales del torneo
 

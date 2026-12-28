@@ -14,6 +14,29 @@ namespace CardGame.PlayTests
 {
     public class MatchPlayTests
     {
+        private string _prefix;
+
+        /// <summary>Armados aparte, para no leer ni pisar los del jugador.</summary>
+        [SetUp]
+        public void SeparateSaves()
+        {
+            _prefix = LoadoutEditor.SavePrefix;
+            LoadoutEditor.SavePrefix = "pruebas.";
+            DeleteSaves();
+        }
+
+        [TearDown]
+        public void RestoreSaves()
+        {
+            DeleteSaves();
+            LoadoutEditor.SavePrefix = _prefix;
+        }
+
+        private static void DeleteSaves()
+        {
+            foreach (var main in new[] { "vanta", "bastion" }) PlayerPrefs.DeleteKey("pruebas." + main);
+        }
+
         /// <summary>Juega partidas enteras en la escena real, con la IA eligiendo también por el jugador.</summary>
         [UnityTest]
         public IEnumerator Escena_JuegaPartidasCompletas([Values(1, 2, 3)] int seed)
@@ -52,9 +75,24 @@ namespace CardGame.PlayTests
             var app = Object.FindAnyObjectByType<GameApp>();
             var root = app.GetComponent<UIDocument>().rootVisualElement;
 
+            // Hangar: cambia una carta y una pieza, y comprueba que lleguen a la partida.
+            yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Click(mouse, Center(root, FindButton(root.Q("carta-colibri"), "-")));
+            yield return Click(mouse, Center(root, FindButton(root, "Listo")));
+            Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 19 cartas");
+            yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Click(mouse, Center(root, FindButton(root.Q("carta-torreta"), "+")));
+            yield return Click(mouse, Center(root, root.Q("pieza-orugas")));
+            yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
+            yield return Click(mouse, Center(root, FindButton(root, "Listo")));
+
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             app.Match.StepSeconds = 0;
+            var own = app.Match.State.Players[0];
+            Assert.Contains("mortero_nova", own.Hangar);
+            Assert.IsFalse(own.Hangar.Contains("orugas"));
+            Assert.IsTrue(own.Deck.Contains("torreta") || own.Hand.Contains("torreta"));
             yield return null;
             yield return null;
 

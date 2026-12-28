@@ -20,12 +20,14 @@ namespace CardGame.View
         private Catalog _catalog;
         private VisualElement _root;
         private FontAsset _font;
+        private LoadoutEditor[] _editors;
         private int _loadout, _rival;
         private Difficulty _difficulty = Difficulty.Normal;
 
         private void Start()
         {
             _catalog = Content.ToCatalog();
+            _editors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout)).ToArray();
             _root = GetComponent<UIDocument>().rootVisualElement;
             _root.pickingMode = PickingMode.Ignore;
             // Fuente propia por sesión: la predeterminada comparte su textura con el editor y puede quedar ilegible.
@@ -61,7 +63,7 @@ namespace CardGame.View
                 int index = i;
                 var loadout = _catalog.StarterLoadouts[i];
                 var main = _catalog.Mains[loadout.MainId];
-                robots.Add(Option(main.Name, $"Mazo: {loadout.Name}\nVida {main.Hp} · Movimiento {main.Move}\n{Texts.Passive(main, _catalog.Rules)}", _loadout == i, Palette.Mine, () => _loadout = index));
+                robots.Add(Option(main.Name, $"Mazo: {(_editors[i].IsOriginal ? loadout.Name : "armado por vos")}\nVida {main.Hp} · Movimiento {main.Move}\n{Texts.Passive(main, _catalog.Rules)}", _loadout == i, Palette.Mine, () => _loadout = index));
             }
             var rivals = Ui.Box(row: true);
             for (int i = 0; i < _catalog.Rivals.Count; i++)
@@ -74,12 +76,22 @@ namespace CardGame.View
             foreach (var (level, name) in new[] { (Difficulty.Easy, "Fácil"), (Difficulty.Normal, "Normal"), (Difficulty.Hard, "Difícil") })
                 levels.Add(Ui.Button(name, () => { _difficulty = level; ShowMenu(); }, _difficulty == level ? Palette.Scrap : (Color?)null));
 
+            var problem = _editors[_loadout].Problem;
             var start = Ui.Button("Jugar", () => StartMatch(Environment.TickCount), Palette.Good, 28).Size(260);
-            start.style.marginTop = 30;
+            start.style.marginTop = 20;
+            start.SetEnabled(problem == null);
+            start.style.opacity = problem == null ? 1 : 0.4f;
+            var hangar = Ui.Button("Hangar: elegir piezas y cartas", ShowHangar, Palette.Mine).Gap(10);
             page.With(Ui.Text("Duelo de mechas", 48, bold: true), Ui.Text("Prototipo en gris", 20, Palette.Muted),
-                Ui.Text("Tu robot", 22, Palette.Muted, true).Gap(28), robots, Ui.Text("Rival", 22, Palette.Muted, true).Gap(20), rivals,
+                Ui.Text("Tu robot", 22, Palette.Muted, true).Gap(28), robots, hangar, problem == null ? null : Ui.Text(problem, 17, Palette.Bad, true), Ui.Text("Rival", 22, Palette.Muted, true).Gap(20), rivals,
                 Ui.Text("Dificultad", 22, Palette.Muted, true).Gap(20), levels, start, Ui.Button("Cómo se juega", ShowHelp));
             _root.Add(page);
+        }
+
+        public void ShowHangar()
+        {
+            Clear();
+            _root.Add(new HangarScreen(_catalog, _editors[_loadout], ShowMenu).Root);
         }
 
         private VisualElement Option(string title, string body, bool selected, Color color, Action choose)
@@ -95,7 +107,7 @@ namespace CardGame.View
         {
             Clear();
             var rival = _catalog.Rivals[_rival];
-            var state = MatchFactory.Create(_catalog, Board.Default(), _catalog.StarterLoadouts[_loadout], rival.Loadout, unchecked((uint)seed));
+            var state = MatchFactory.Create(_catalog, Board.Default(), _editors[_loadout].Current, rival.Loadout, unchecked((uint)seed));
             var hud = new MatchHud();
             hud.HelpClicked += ShowHelp;
             hud.MenuClicked += ShowMenu;
@@ -109,7 +121,7 @@ namespace CardGame.View
             string title = outcome == Outcome.Player0Wins ? "¡Ganaste!" : outcome == Outcome.Player1Wins ? "Perdiste" : "Empate";
             var color = outcome == Outcome.Player0Wins ? Palette.Good : outcome == Outcome.Player1Wins ? Palette.Bad : Palette.Scrap;
             Dialog(title, color, $"Contra {_catalog.Rivals[_rival].Name}, en {Match.State.Turn} turnos.", false,
-                Ui.Button("Revancha", () => StartMatch(Environment.TickCount), Palette.Good), Ui.Button("Menú", ShowMenu));
+                Ui.Button("Revancha", () => StartMatch(Environment.TickCount), Palette.Good), Ui.Button("Hangar", ShowHangar), Ui.Button("Menú", ShowMenu));
         }
 
         private void ShowHelp()

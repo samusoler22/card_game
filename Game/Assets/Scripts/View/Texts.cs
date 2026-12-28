@@ -74,7 +74,7 @@ namespace CardGame.View
         {
             string text = $"Vida {t.Hp} · Mov {t.Move}";
             if (t.Armor > 0) text += $" · Armadura {t.Armor}";
-            if (t.Attack != null) text += $"\n{t.Attack.Damage} {Damage(t.Attack.Type)}, alcance {t.Attack.Range}";
+            if (t.Attack != null) text += $"\n{t.Attack.Damage} {Damage(t.Attack.Type)}, alcance {t.Attack.Range}" + (t.Attack.IgnoresObstacles ? "\nIgnora obstáculos" : "");
             return text + "\n" + Behaviour(t);
         }
 
@@ -87,7 +87,7 @@ namespace CardGame.View
                 case TroopBehaviour.HuntMain: return "Persigue al robot rival";
                 case TroopBehaviour.SeekDepot: return "Ocupa el depósito más cercano";
                 case TroopBehaviour.FollowMain: return $"Sigue a tu robot y repara {t.Repair}";
-                default: return "Bloquea su casilla";
+                default: return t.Attack != null ? "Inmóvil: ataca al más cercano" : "Bloquea su casilla";
             }
         }
 
@@ -131,6 +131,7 @@ namespace CardGame.View
                 case EventType.DeployCancelled: return $"{who}: {cause} vuelve a la mano, choque en {e.To}";
                 case EventType.MoveBlocked: return $"{unit(e.UnitId)} frena: {e.To} está bloqueada";
                 case EventType.MineTriggered: return $"{unit(e.TargetId)} pisa una mina en {e.To}";
+                case EventType.MineDestroyed: return $"{unit(e.UnitId)} destruye la mina de {e.To} ({cause})";
                 case EventType.AttackMissed: return $"{unit(e.UnitId)} falla {cause}";
                 case EventType.Damaged: return $"{unit(e.TargetId)} recibe {e.Amount} ({cause})";
                 case EventType.Pushed: return $"{unit(e.TargetId)} es empujado a {e.To}";

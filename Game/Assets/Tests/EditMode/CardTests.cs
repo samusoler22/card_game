@@ -124,6 +124,74 @@ namespace CardGame.Core.Tests
             Assert.AreEqual(1, s.State.Mines.Count);
         }
 
+        private static Scenario Mined(string at, string mine, int owner = 1)
+        {
+            var s = new Scenario(at: at);
+            s.State.Mines.Add(new Mine { Owner = owner, Cell = Cell.Parse(mine), CardId = "mina" });
+            return s;
+        }
+
+        [Test]
+        public void Mina_ElArmaDeSerieLaDestruyeSinDanoYDejaPasar()
+        {
+            var s = Mined("D2", "D4").Basic(0, Target.At(Cell.Parse("D4")));
+            Assert.IsNull(s.Error());
+            s.Resolve();
+            Assert.AreEqual(0, s.State.Mines.Count);
+            Assert.IsTrue(s.Has(EventType.MineDestroyed));
+            Assert.IsFalse(s.Has(EventType.AttackMissed));
+            s.Walk(0, "D3", "D4").Resolve();
+            Assert.AreEqual(34, s.Me.Hp);
+        }
+
+        [Test]
+        public void Mina_LosAtaquesFijosTambienLaDestruyen()
+        {
+            Assert.AreEqual(0, Mined("D2", "D4").Play(0, "granada", "D3").Resolve().State.Mines.Count, "cruz");
+            Assert.AreEqual(0, Mined("D2", "D4").Play(0, "lanza_termica", Target.Toward(Direction.North)).Resolve().State.Mines.Count, "línea");
+        }
+
+        [Test]
+        public void Mina_NoSeDestruyeFueraDeAlcanceNiConUnObstaculoEnMedio()
+        {
+            Assert.AreEqual(1, Mined("D1", "D5").Basic(0, Target.At(Cell.Parse("D5"))).Resolve().State.Mines.Count, "lejos");
+            Assert.AreEqual(1, Mined("C3", "C5").Basic(0, Target.At(Cell.Parse("C5"))).Resolve().State.Mines.Count, "tapada");
+        }
+
+        [Test]
+        public void Mina_SiLaPisaElMismoTurnoExplotaIgual()
+        {
+            var s = Mined("D2", "D3").Walk(0, "D3").Basic(0, Target.At(Cell.Parse("D3"))).Resolve();
+            Assert.AreEqual(30, s.Me.Hp);
+        }
+
+        [Test]
+        public void Mina_LaPropiaNoSePuedeApuntarNiSeRompeConTusAtaques()
+        {
+            Assert.IsNotNull(Mined("D2", "D4", 0).Basic(0, Target.At(Cell.Parse("D4"))).Error());
+            Assert.AreEqual(1, Mined("D2", "D4", 0).Play(0, "granada", "D3").Resolve().State.Mines.Count);
+        }
+
+        [Test]
+        public void Torreta_DisparaPorEncimaDeObstaculosHasta4()
+        {
+            var s = new Scenario(at: "A1", rival: "vanta", rivalAt: "C6");
+            s.Troop(0, "torreta", "C2");
+            Assert.AreEqual(32, s.Resolve().Rival.Hp, "C4 es un obstáculo");
+            var far = new Scenario(at: "A1", rivalAt: "D6");
+            far.Troop(0, "torreta", "D1");
+            Assert.AreEqual(44, far.Resolve().Rival.Hp, "a 5 casillas");
+        }
+
+        [Test]
+        public void Torreta_NoSeMueveYCaeDeUnDisparoDeSerie()
+        {
+            var s = new Scenario(at: "A1", rivalAt: "D7");
+            var turret = s.Troop(0, "torreta", "D4");
+            s.Basic(1, Target.Unit(turret.Id)).Resolve();
+            Assert.IsNull(s.Find(turret));
+        }
+
         [Test]
         public void Impulso_Suma2DeMovimiento()
         {
@@ -227,7 +295,7 @@ namespace CardGame.Core.Tests
         }
 
         [TestCase("colibri", 4), TestCase("lince", 7), TestCase("muralla", 12)]
-        [TestCase("chatarrero", 5), TestCase("nodriza", 5), TestCase("faro", 4)]
+        [TestCase("chatarrero", 5), TestCase("nodriza", 5), TestCase("faro", 4), TestCase("torreta", 3)]
         public void Tropa_ApareceYNoActuaEseTurno(string id, int hp)
         {
             var s = new Scenario(at: "D4", rivalAt: "D6").Play(0, id, "D5").Resolve();
@@ -238,7 +306,7 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
-        public void Catalogo_Tiene24Cartas() => Assert.AreEqual(24, Catalog.Default().Cards.Count);
+        public void Catalogo_Tiene25Cartas() => Assert.AreEqual(25, Catalog.Default().Cards.Count);
 
         [Test]
         public void CartasJugadas_SalenDeLaManoYLaEnergiaNoSeAcumula()

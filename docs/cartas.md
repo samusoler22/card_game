@@ -1,6 +1,6 @@
 # Cartas y piezas
 
-Las 24 cartas del mazo y las 9 piezas del hangar de la primera versión.
+Las 25 cartas del mazo y las 9 piezas del hangar de la primera versión.
 Reglas en [mecanicas.md](mecanicas.md); robots y tropas en [personajes.md](personajes.md).
 
 **[D]** = decidido por vos. **[P]** = propuesta a revisar. Nombres y números son todos [P].
@@ -31,6 +31,7 @@ Se juegan en la fase **Desplegar**. Estadísticas y conducta en [personajes.md](
 | Chatarrero | 3 | Ocupar depósitos | Cualquier ataque de alcance |
 | Nodriza | 3 | Reparar | Eliminarla primero |
 | Faro | 3 | Aumentar el daño aliado | Área |
+| Torreta | 3 | Atacar por encima de los obstáculos | Cualquier disparo: tiene 3 de vida |
 
 ### Ataques
 
@@ -39,7 +40,7 @@ Se resuelven en la fase **Atacar**, salvo Mina. Salen desde tu principal.
 | Carta | Energía | Puntería | Efecto | Intención | Se contrarresta con |
 |---|---|---|---|---|---|
 | Ráfaga | 1 | Guiada | 3 balístico, alcance 3 | Gastar la energía sobrante | Armadura |
-| Mina | 1 | Casilla | Fase Desplegar. 4 energía a la primera unidad rival que la pise | Castigar rutas obvias | Es visible: rodearla |
+| Mina | 1 | Casilla | Fase Desplegar. 4 energía a la primera unidad rival que la pise | Castigar rutas obvias | Es visible: rodearla o destruirla de un disparo |
 | Granada | 2 | Fija, cruz | 4 balístico, alcance 3 | Pegarle a grupos | Moverse, armadura |
 | Golpe de Pistón | 2 | Guiada | 5 balístico, alcance 1, empuja 1 | Premiar el riesgo de acercarse | Distancia, Orugas |
 | Misil Cazador | 3 | Guiada | 5 balístico, alcance 5 | Alcanzar a quien huye | Obstáculos, Señuelo |
@@ -128,12 +129,12 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 
 | Momento | Cartas | Piezas |
 |---|---|---|
-| Inicio (15 y 6) | Colibrí, Muralla, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas |
+| Inicio (16 y 6) | Colibrí, Muralla, Torreta, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas |
 | Vencer a Óxido | Mina, Módulo de Combate, Corrosión | Placa Mixta |
 | Vencer a Voltaje | Lince, Señuelo, Interferencia | Saltadoras |
 | Vencer a Relevo | Faro, Sobrecarga, Pulso EMP | Mortero Nova |
 
-Al principio el hangar ya viene armado con las 6 piezas; elegir empieza después del primer rival.
+[N] Mientras no exista el torneo (etapa 4), la pantalla Hangar ofrece todas las cartas y piezas, sin desbloqueos.
 
 ## Mazos iniciales de ejemplo
 
@@ -143,8 +144,9 @@ Usan solo cartas disponibles desde el inicio.
 |---|---|---|
 | Colibrí | 2 | 1 |
 | Muralla | 0 | 2 |
+| Torreta | 0 | 2 |
 | Chatarrero | 2 | 1 |
-| Nodriza | 0 | 2 |
+| Nodriza | 0 | 1 |
 | Ráfaga | 2 | 2 |
 | Granada | 1 | 2 |
 | Golpe de Pistón | 2 | 0 |
@@ -154,12 +156,12 @@ Usan solo cartas disponibles desde el inicio.
 | Placas de Emergencia | 1 | 2 |
 | Barrera | 1 | 2 |
 | Reparación | 1 | 2 |
-| Munición Perforante | 1 | 1 |
+| Munición Perforante | 1 | 0 |
 | Sobremarcha | 2 | 0 |
 | **Total** | **20** | **20** |
 
 - **Asalto veloz:** Chatarreros a los flancos, presión con Colibríes y Sobremarcha cuando encontrás una buena posición.
-- **Línea firme:** Murallas en los accesos, Nodrizas detrás y ataques fijos sobre quien intente entrar.
+- **Línea firme:** Murallas en los accesos, Torretas y una Nodriza detrás y ataques fijos sobre quien intente entrar.
 
 ## Aspecto de las cartas
 

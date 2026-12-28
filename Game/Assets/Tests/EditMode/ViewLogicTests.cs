@@ -14,7 +14,7 @@ namespace CardGame.Core.Tests
         public void Contenido_SeConvierteSinPerderNada()
         {
             var catalog = Asset.ToCatalog();
-            Assert.AreEqual(24, catalog.Cards.Count);
+            Assert.AreEqual(25, catalog.Cards.Count);
             Assert.AreEqual(9, catalog.Pieces.Count);
             Assert.IsNull(catalog.Pieces["orugas"].Attack);
             Assert.IsNull(catalog.Cards["barrera"].Troop);
@@ -69,6 +69,60 @@ namespace CardGame.Core.Tests
             Assert.IsNull(planner.Plan.BasicAttack);
             planner.ToggleBuy("canon_riel");
             Assert.IsNotNull(planner.Plan.BasicAttack);
+        }
+
+        [Test]
+        public void Planificador_PermiteApuntarAUnaMinaRival()
+        {
+            var s = new Scenario();
+            s.State.Mines.Add(new Mine { Owner = 1, Cell = C("D3"), CardId = "mina" });
+            var planner = new Planner(s.State, 0);
+            Assert.IsNull(planner.TargetFor(planner.Weapon, C("E3")), "casilla vacía");
+            Assert.IsNull(planner.SetBasicAttack(planner.TargetFor(planner.Weapon, C("D3")).Value));
+            Assert.AreEqual(C("D3"), planner.Area(planner.Weapon, planner.Plan.BasicAttack.Value)[0]);
+        }
+
+        [Test]
+        public void Armado_RespetaLimitesSeGuardaYVuelveAlOriginal()
+        {
+            var catalog = Catalog.Default();
+            var original = catalog.StarterLoadouts[0];
+            string prefix = LoadoutEditor.SavePrefix;
+            LoadoutEditor.SavePrefix = "pruebas.edit.";
+            try
+            {
+                var editor = new LoadoutEditor(catalog, original);
+                editor.Restore();
+                Assert.IsNull(editor.Problem);
+                editor.AddCard("torreta");
+                Assert.AreEqual(0, editor.Copies("torreta"), "mazo lleno");
+                editor.TogglePiece("mortero_nova");
+                Assert.IsFalse(editor.HasPiece("mortero_nova"), "hangar lleno");
+
+                editor.RemoveCard("colibri");
+                editor.RemoveCard("granada");
+                editor.RemoveCard("impulso");
+                Assert.IsNotNull(editor.Problem);
+                for (int i = 0; i < 3; i++) editor.AddCard("torreta");
+                Assert.AreEqual(2, editor.Copies("torreta"), "dos copias como mucho");
+                editor.AddCard("faro");
+                editor.TogglePiece("orugas");
+                editor.TogglePiece("mortero_nova");
+                Assert.IsNull(editor.Problem);
+                Assert.AreEqual(2, original.Deck.FindAll(id => id == "colibri").Count, "el original no cambia");
+
+                var reopened = new LoadoutEditor(catalog, original);
+                Assert.AreEqual(editor.Current.Deck, reopened.Current.Deck);
+                Assert.IsTrue(reopened.HasPiece("mortero_nova"));
+                Assert.IsFalse(reopened.IsOriginal);
+                reopened.Restore();
+                Assert.IsTrue(new LoadoutEditor(catalog, original).IsOriginal);
+            }
+            finally
+            {
+                UnityEngine.PlayerPrefs.DeleteKey("pruebas.edit.vanta");
+                LoadoutEditor.SavePrefix = prefix;
+            }
         }
 
         [Test]

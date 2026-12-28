@@ -132,7 +132,7 @@ namespace CardGame.View
         /// <summary>Convierte una casilla señalada en el objetivo que pide el ataque, o nulo si no sirve.</summary>
         public Target? TargetFor(AttackDef attack, Cell cell)
         {
-            if (attack.Aim == Aim.Guided) return UnitTarget(cell, true);
+            if (attack.Aim == Aim.Guided) return UnitTarget(cell, true) ?? (State.HasRivalMine(Player, cell) ? Target.At(cell) : (Target?)null);
             if (attack.Aim != Aim.Line) return Target.At(cell);
             int dx = cell.X - Destination.X, dy = cell.Y - Destination.Y;
             if (dx == 0 && dy == 0) return null;
@@ -154,14 +154,16 @@ namespace CardGame.View
             return Target.Unit(unit.Id);
         }
 
+        /// <summary>Casilla a la que apunta un ataque guiado: su unidad o una mina.</summary>
+        public Cell AimedCell(Target target) => target.UnitId == 0 ? target.Cell : State.UnitById(target.UnitId).Cell;
+
         /// <summary>Casillas que cubre un ataque fijo con ese objetivo.</summary>
         public List<Cell> Area(AttackDef attack, Target target)
         {
             var cells = new List<Cell>();
             if (attack.Aim == Aim.Guided)
             {
-                var unit = State.UnitById(target.UnitId);
-                if (unit != null) cells.Add(unit.Cell);
+                cells.Add(AimedCell(target));
                 return cells;
             }
             if (attack.Aim == Aim.Line)

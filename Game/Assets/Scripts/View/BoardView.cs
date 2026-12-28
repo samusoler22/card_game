@@ -167,6 +167,11 @@ namespace CardGame.View
                 case "muralla":
                     Part(PrimitiveType.Cube, 0, 0.38f, 0, 0.86f, 0.76f, 0.24f, color);
                     return 0.95f;
+                case "torreta":
+                    Part(PrimitiveType.Cylinder, 0, 0.12f, 0, 0.5f, 0.12f, 0.5f, dark);
+                    Part(PrimitiveType.Sphere, 0, 0.4f, 0, 0.36f, 0.36f, 0.36f, color);
+                    Part(PrimitiveType.Cube, 0, 0.62f, 0.14f * (view.Owner == 0 ? 1 : -1), 0.12f, 0.42f, 0.12f, color);
+                    return 1f;
                 case "chatarrero":
                     Part(PrimitiveType.Cube, 0, 0.24f, 0, 0.42f, 0.3f, 0.42f, color);
                     Part(PrimitiveType.Cube, 0.1f, 0.52f, 0, 0.07f, 0.36f, 0.07f, Palette.Scrap);

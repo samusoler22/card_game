@@ -95,6 +95,11 @@ namespace CardGame.AI
 
         private static Target? Aim(MatchState state, int p, AttackDef attack, Cell from, Random random)
         {
+            var mines = state.Mines.Where(m => m.Owner != p && m.Cell.DistanceTo(from) <= attack.Range).ToList();
+            bool atMine = mines.Count > 0 && random.Next(100) < 20;
+            var mineCell = atMine ? mines[random.Next(mines.Count)].Cell : default;
+            if (atMine && attack.Aim != Core.Aim.Line) return Target.At(mineCell);
+
             var picked = PickUnit(state, u => u.Owner != p, random).Value;
             if (attack.Aim == Core.Aim.Guided) return picked;
 

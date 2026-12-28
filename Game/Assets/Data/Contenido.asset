@@ -419,6 +419,40 @@ MonoBehaviour:
       Amount: 0
       Range: 0
       Turns: 1
+    - Id: torreta
+      Name: Torreta
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: torreta
+        Name: Torreta
+        Hp: 3
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 2
+          Type: 0
+          Aim: 0
+          Range: 4
+          Penetration: 0
+          IgnoresObstacles: 1
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
     - Id: rafaga
       Name: "R\xE1faga"
       Kind: 2
@@ -1068,8 +1102,9 @@ MonoBehaviour:
       - colibri
       - muralla
       - muralla
+      - torreta
+      - torreta
       - chatarrero
-      - nodriza
       - nodriza
       - rafaga
       - rafaga
@@ -1084,7 +1119,6 @@ MonoBehaviour:
       - barrera
       - reparacion
       - reparacion
-      - municion_perforante
       Hangar:
       - canon_riel
       - enjambre_plasma

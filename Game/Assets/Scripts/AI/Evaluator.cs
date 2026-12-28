@@ -51,6 +51,7 @@ namespace CardGame.AI
                 if (state.Board.IsDepot(unit.Cell)) total += 1.2f;
                 if (!unit.IsMain) total += 1.2f + unit.Hp * 0.12f + unit.Troop.AuraDamage + unit.Troop.Repair * 0.8f;
             }
+            foreach (var mine in state.Mines) if (mine.Owner == p) total += 0.8f;
             var legs = Stats.Piece(state, state.MainOf(p), Slot.Legs);
             if (legs != null) total += 1.5f + legs.Move + (legs.Leaps ? 1f : 0) + (legs.Steady ? 0.5f : 0);
             var armor = Stats.Piece(state, state.MainOf(p), Slot.Armor);

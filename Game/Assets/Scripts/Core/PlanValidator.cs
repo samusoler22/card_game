@@ -87,6 +87,8 @@ namespace CardGame.Core
             switch (attack.Aim)
             {
                 case Aim.Guided:
+                    // Sin unidad, un ataque guiado apunta a una mina rival.
+                    if (target.UnitId == 0) return state.HasRivalMine(player, target.Cell) ? null : "Necesita una unidad o mina rival";
                     var enemy = state.UnitById(target.UnitId);
                     return enemy != null && enemy.Owner != player ? null : "Necesita una unidad rival";
                 case Aim.Line:

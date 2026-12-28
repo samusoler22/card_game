@@ -404,7 +404,13 @@ namespace CardGame.Core
             fired.From = source.Cell;
 
             int before = hits.Count;
-            if (attack.Aim == Aim.Guided)
+            bool cleared = false;
+            if (attack.Aim == Aim.Guided && target.UnitId == 0)
+            {
+                fired.To = target.Cell;
+                if (Stats.CanHit(_state, source, attack, target.Cell)) DestroyMine(target.Cell);
+            }
+            else if (attack.Aim == Aim.Guided)
             {
                 var unit = _state.UnitById(target.UnitId);
                 fired.TargetId = unit.Id;
@@ -433,12 +439,21 @@ namespace CardGame.Core
                         foreach (var direction in Board.Directions) StrikeCell(target.Cell.Step(direction));
                 }
             }
-            if (hits.Count == before) Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, cause: cause).To = fired.To;
+            if (hits.Count == before && !cleared) Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, cause: cause).To = fired.To;
 
             void StrikeCell(Cell cell)
             {
                 var unit = _state.UnitAt(cell);
                 if (unit != null && unit.Owner != source.Owner) Strike(unit);
+                DestroyMine(cell);
+            }
+
+            // Una mina rival alcanzada por un disparo explota sin dañar a nadie.
+            void DestroyMine(Cell cell)
+            {
+                if (_state.Mines.RemoveAll(mine => mine.Cell == cell && mine.Owner != source.Owner) == 0) return;
+                cleared = true;
+                Emit(EventType.MineDestroyed, source.Owner, source.Id, cause: cause).To = cell;
             }
 
             void Strike(Unit unit) => hits.Add(new Hit

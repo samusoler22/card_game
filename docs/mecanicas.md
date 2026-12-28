@@ -55,6 +55,8 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 ## Hangar
 
+- [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 6 piezas y las 20 cartas de cada robot. [N] El
+  armado se guarda solo y siempre se puede volver al original.
 - [D] Tres ranuras: arma, armadura y piernas. [P] Un cambio de pieza por turno.
 - [D] La pieza reemplazada vuelve al hangar y devuelve la mitad de su costo, [P] redondeada hacia abajo.
 - [N] Esa devolución se puede usar para pagar la pieza nueva. Ejemplo: pasar de Blindaje Compuesto a Escudo de Fase
@@ -92,6 +94,9 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 - [N] Si dos tropas del mismo jugador van a la misma casilla, pasa la más antigua y la otra espera.
 - [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan y se gastan. También se activan
   si la unidad llega empujada, pero no si las Saltadoras le pasan por encima.
+- [D] Las minas rivales se pueden destruir de un disparo, sin que dañen a nadie. Sirve cualquier ataque de tu principal
+  con alcance y línea de tiro, incluso los guiados. [N] Como se ataca después de mover, el paso queda libre el turno
+  siguiente. Tus ataques no rompen tus propias minas, y las tropas no les disparan.
 - [N] Si algo interrumpe un salto en el aire, la unidad vuelve a la última casilla libre de su recorrido.
 
 ### Conducta de las tropas
@@ -107,7 +112,7 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 | Tipo | A qué apunta | Acierta si... |
 |---|---|---|
-| Guiada | Una unidad | Tras moverse, sigue en alcance y a la vista |
+| Guiada | Una unidad o una mina rival | Tras moverse, sigue en alcance y a la vista |
 | Fija, casilla | Una casilla | Hay una unidad rival ahí |
 | Fija, línea | Una dirección recta | Hay rivales en ella; los daña a todos y se corta en un obstáculo |
 | Fija, cruz | Una casilla y sus 4 vecinas | Hay rivales en esas casillas |

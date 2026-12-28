@@ -73,7 +73,8 @@ namespace CardGame.Core
         }
 
         private static bool InReach(MatchState state, Unit troop, Cell from, Unit target) =>
-            from.DistanceTo(target.Cell) <= Stats.Range(state, troop, troop.Troop.Attack) && state.Board.HasLineOfSight(from, target.Cell);
+            from.DistanceTo(target.Cell) <= Stats.Range(state, troop, troop.Troop.Attack)
+            && (troop.Troop.Attack.IgnoresObstacles || state.Board.HasLineOfSight(from, target.Cell));
 
         /// <summary>Primer paso del camino libre más corto hasta una casilla que cumpla la condición.</summary>
         private static Cell? FirstStep(MatchState state, Unit troop, Predicate<Cell> isGoal)

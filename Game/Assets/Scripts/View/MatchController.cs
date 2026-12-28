@@ -104,7 +104,7 @@ namespace CardGame.View
             if (_aimingBasic)
             {
                 var target = _planner.TargetFor(_planner.Weapon, cell);
-                if (target == null) { Act("Elegí una unidad rival"); return; }
+                if (target == null) { Act("Elegí una unidad o mina rival"); return; }
                 var error = _planner.SetBasicAttack(target.Value);
                 if (error == null) _aimingBasic = false;
                 Act(error);
@@ -186,8 +186,8 @@ namespace CardGame.View
         {
             if (attack.Aim == Aim.Guided)
             {
-                var unit = State.UnitById(target.UnitId);
-                _board.MarkLine(_planner.Destination, unit.Cell, _planner.InReach(attack, unit.Cell) ? Palette.Area : Palette.Obstacle, 0.5f);
+                var aimed = _planner.AimedCell(target);
+                _board.MarkLine(_planner.Destination, aimed, _planner.InReach(attack, aimed) ? Palette.Area : Palette.Obstacle, 0.5f);
             }
             else foreach (var cell in _planner.Area(attack, target)) _board.Highlight(cell, Palette.Area);
         }
@@ -295,6 +295,11 @@ namespace CardGame.View
                         }
                         yield return Wait(1.2f);
                         break;
+                    case EventType.MineDestroyed:
+                        _hud.Float("¡Explota!", Palette.Energy, _board.World(e.To), _camera, 0.9f);
+                        _board.RemoveMine(e.To);
+                        yield return Wait(0.8f);
+                        break;
                     case EventType.MineTriggered:
                         _board.RemoveMine(e.To);
                         break;
@@ -372,7 +377,13 @@ namespace CardGame.View
             var unit = cell.HasValue && IsPlanning ? State.UnitAt(cell.Value) : null;
             if (unit == null)
             {
-                if (cell.HasValue && IsPlanning && State.HasMine(cell.Value)) _hud.Tip(at, "Mina", "Daña a la primera unidad enemiga de su dueño que la pise.");
+                if (cell.HasValue && IsPlanning && State.HasMine(cell.Value))
+                {
+                    bool rival = State.HasRivalMine(Viewer, cell.Value);
+                    _hud.Tip(at, rival ? "Mina rival" : "Tu mina", rival
+                        ? "Te daña si la pisás. Para destruirla, tocá Ataque y después la mina, o usá una carta de ataque. El paso queda libre el turno siguiente."
+                        : "Daña a la primera unidad rival que la pise. El rival puede destruirla de un disparo.");
+                }
                 else if (cell.HasValue && IsPlanning && State.Board.IsDepot(cell.Value)) _hud.Tip(at, "Depósito " + cell, "Da chatarra extra a quien esté encima al final del turno.");
                 else _hud.Tip(null);
                 return;

@@ -125,6 +125,13 @@ namespace CardGame.Core
             return null;
         }
 
+        /// <summary>Si hay ahí una mina enemiga de ese jugador.</summary>
+        public bool HasRivalMine(int player, Cell cell)
+        {
+            foreach (var mine in Mines) if (mine.Cell == cell && mine.Owner != player) return true;
+            return false;
+        }
+
         public bool HasMine(Cell cell)
         {
             foreach (var mine in Mines) if (mine.Cell == cell) return true;

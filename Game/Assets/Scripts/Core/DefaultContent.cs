@@ -31,6 +31,10 @@ namespace CardGame.Core
             c.AddTroop(3, new TroopDef { Id = "nodriza", Name = "Nodriza", Hp = 5, Move = 2, Behaviour = TroopBehaviour.FollowMain, Repair = 2 });
             c.AddTroop(3, new TroopDef { Id = "faro", Name = "Faro", Hp = 4, Behaviour = TroopBehaviour.Hold, AuraDamage = 1, AuraRange = 2 });
 
+            var turret = Attack(2, DamageType.Ballistic, Aim.Guided, 4);
+            turret.IgnoresObstacles = true;
+            c.AddTroop(3, new TroopDef { Id = "torreta", Name = "Torreta", Hp = 3, Behaviour = TroopBehaviour.Hold, Attack = turret });
+
             var piston = Attack(5, DamageType.Ballistic, Aim.Guided, 1);
             piston.Push = 1;
             c.AddAttack("rafaga", "Ráfaga", 1, Attack(3, DamageType.Ballistic, Aim.Guided, 3));
@@ -62,7 +66,7 @@ namespace CardGame.Core
             StarterLoadouts.Add(Build("Asalto veloz", "vanta", starterPieces,
                 "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
             StarterLoadouts.Add(Build("Línea firme", "bastion", starterPieces,
-                "colibri:1 muralla:2 chatarrero:1 nodriza:2 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2 municion_perforante:1"));
+                "colibri:1 muralla:2 torreta:2 chatarrero:1 nodriza:1 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2"));
 
             Rivals.Add(new RivalDef
             {
