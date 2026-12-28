@@ -38,7 +38,7 @@ namespace CardGame.View
 
         private float Step => StepSeconds / _speed;
 
-        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Material material, Camera camera, Action<Outcome> finished)
+        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, ArtSet art, Camera camera, Action<Outcome> finished)
         {
             State = state;
             _rival = rival;
@@ -49,7 +49,7 @@ namespace CardGame.View
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();
             _board.transform.SetParent(transform);
-            _board.Build(state.Board, material);
+            _board.Build(state.Board, art);
             _board.Sync(state);
 
             hud.CardClicked += OnCard;
@@ -304,7 +304,12 @@ namespace CardGame.View
                         _board.RemoveMine(e.To);
                         break;
                     case EventType.AttackFired:
-                        _board.ShowBeam(e.From, e.To, Palette.Of(Texts.AttackOf(State.Catalog, e.Ref).Type), Step * 2);
+                        if (_board.Units.TryGetValue(e.UnitId, out var shooter))
+                        {
+                            shooter.Animator.Face(_board.World(e.To) - _board.World(e.From));
+                            shooter.Animator.Recoil();
+                        }
+                        _board.ShowBeam(shooter != null ? shooter.Animator.Muzzle : _board.World(e.From) + Vector3.up * 0.7f, e.To, Palette.Of(Texts.AttackOf(State.Catalog, e.Ref).Type), Step * 2);
                         yield return Wait(1.4f);
                         break;
                     case EventType.AttackMissed:
@@ -322,12 +327,14 @@ namespace CardGame.View
                     case EventType.PieceEquipped:
                     case EventType.EffectApplied:
                     case EventType.EffectResisted:
+                        if (e.Type == EventType.PieceEquipped) _board.Wear(_board.Units[e.UnitId], State.Catalog.Pieces[e.Ref].Slot, e.Ref);
                         int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
                         _hud.Float(Texts.NameOf(State.Catalog, e.Ref), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
                         yield return Wait(2.8f);
                         break;
                     case EventType.Destroyed:
-                        if (!_board.Units[e.UnitId].IsMain) _board.Remove(e.UnitId);
+                        if (_board.Units[e.UnitId].IsMain) _board.Units[e.UnitId].Animator.Dissolve();
+                        else _board.Remove(e.UnitId);
                         yield return Wait(1f);
                         break;
                 }
@@ -339,6 +346,7 @@ namespace CardGame.View
         {
             var view = _board.Units[id];
             view.Hp += amount;
+            if (amount < 0) view.Animator.Hit();
             _hud.Float((amount > 0 ? "+" : "") + amount, color, view.Root.position + Vector3.up * view.Height, _camera, 0.9f);
         }
 

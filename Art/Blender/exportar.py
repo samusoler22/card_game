@@ -1,0 +1,45 @@
+"""Rehace todos los modelos, los exporta a Unity y guarda muestra.blend.
+Uso: Blender -b --factory-startup --python Art/Blender/exportar.py"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import bpy
+from mathutils import Matrix
+import arena, colibri, vanta
+
+OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
+BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thruster, colibri.build,
+            arena.build_table, arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot]
+
+def turn(root):
+    """Media vuelta horneada: en Unity el frente es +Z. Aplicarla dos veces deja todo como estaba."""
+    half = Matrix.Rotation(3.141592653589793, 4, "Z")
+    for obj in root.children_recursive:
+        obj.location = half @ obj.location
+        if obj.type == "MESH":
+            obj.data.transform(half)
+
+
+os.makedirs(OUT, exist_ok=True)
+for obj in list(bpy.data.objects):
+    bpy.data.objects.remove(obj)
+x = 0.0
+for build in BUILDERS:
+    root = build()
+    turn(root)
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in [root, *root.children_recursive]:
+        obj.select_set(True)
+    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, root.name + ".fbx"), use_selection=True, object_types={"EMPTY", "MESH"},
+                             axis_forward="Y", axis_up="Z", apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", bake_anim=False)
+    print("EXPORTADO", root.name)
+    turn(root)
+    # En el .blend quedan uno al lado del otro.
+    if root.name == "mesa":
+        root.location = (0, 9, 0)
+    else:
+        root.location = (x, 0, 0)
+        x += 1.2
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "muestra.blend"))

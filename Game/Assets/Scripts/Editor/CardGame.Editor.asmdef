@@ -1,7 +1,7 @@
 {
     "name": "CardGame.Editor",
     "rootNamespace": "CardGame.EditorTools",
-    "references": ["CardGame.Core", "CardGame.View"],
+    "references": ["CardGame.Core", "CardGame.View", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

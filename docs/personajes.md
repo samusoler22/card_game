@@ -103,3 +103,11 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 - [P] Tres anclajes por principal: arma, armadura y piernas. Toda pieza sirve en ambos y se ve al equiparla.
 - [P] Las tropas miden cerca de la mitad de un principal, para no competir con él.
 - [D] Los robots se materializan como hologramas al desplegarse.
+
+### Modelos y colores
+
+- [N] Hechos en la muestra de arte: Vanta, Colibrí, Enjambre de Plasma, Blindaje Compuesto, Propulsores y la arena.
+  Las demás unidades usan bloques y las demás piezas todavía no se ven puestas.
+- [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
+  `muestra.blend`. Un cambio hecho a mano en ese archivo se pierde al volver a exportar.
+- [N] Los colores y el brillo se editan en `Game/Assets/Data/Arte.asset`; el brillo general, en `Imagen.asset`.

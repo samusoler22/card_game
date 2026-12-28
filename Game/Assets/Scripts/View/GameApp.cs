@@ -13,7 +13,7 @@ namespace CardGame.View
     public sealed class GameApp : MonoBehaviour
     {
         public ContentAsset Content;
-        public Material UnitMaterial;
+        public ArtSet Art;
         public Camera BoardCamera;
 
         public MatchController Match { get; private set; }
@@ -164,7 +164,7 @@ namespace CardGame.View
             hud.MenuClicked += ShowMenu;
             _root.Add(hud.Root);
             Match = new GameObject("Partida").AddComponent<MatchController>();
-            Match.Begin(state, rival, _difficulty, seed, hud, UnitMaterial, BoardCamera, ShowResult);
+            Match.Begin(state, rival, _difficulty, seed, hud, Art, BoardCamera, ShowResult);
         }
 
         private void ShowResult(Outcome outcome)
