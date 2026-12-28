@@ -13,20 +13,21 @@ namespace CardGame.View
 
         private readonly Catalog _catalog;
         private readonly LoadoutEditor _editor;
-        private readonly VisualElement _top = Ui.Box(Palette.Panel, 12, true), _pieces = Ui.Box(Palette.Panel, 14).Size(400);
-        private readonly ScrollView _cards = new ScrollView(ScrollViewMode.Vertical);
+        private readonly VisualElement _top = Ui.Box(Palette.Panel, 14, true), _pieces = Ui.Box(padding: 16).Size(430).Skin(Palette.Panel, cut: 16, accent: Palette.Scrap);
+        private readonly ScrollView _cards = Ui.Scroll();
         private readonly Action _close;
+        private readonly Portraits _portraits;
 
-        public HangarScreen(Catalog catalog, LoadoutEditor editor, Action close)
+        public HangarScreen(Catalog catalog, LoadoutEditor editor, Portraits portraits, Action close)
         {
             _catalog = catalog;
             _editor = editor;
             _close = close;
+            _portraits = portraits;
             Root.pickingMode = PickingMode.Position;
             Root.style.backgroundColor = Palette.Background;
             _top.style.alignItems = Align.Center;
-            _cards.style.flexGrow = 1;
-            _cards.style.flexShrink = 1;
+            _top.style.paddingLeft = _top.style.paddingRight = 28;
             _cards.style.marginLeft = 12;
             var body = Ui.Box(padding: 12, row: true);
             body.style.flexGrow = 1;
@@ -36,7 +37,13 @@ namespace CardGame.View
             Refresh();
         }
 
-        private void Change(Action change) { change(); Refresh(); }
+        private void Change(Action change)
+        {
+            string focused = (Root.focusController?.focusedElement as VisualElement)?.name;
+            change();
+            Refresh();
+            if (!string.IsNullOrEmpty(focused)) Root.schedule.Execute(() => Root.Q(focused)?.Focus());
+        }
 
         private void Refresh()
         {
@@ -50,23 +57,41 @@ namespace CardGame.View
             _top.Clear();
             var rules = _catalog.Rules;
             var deck = _editor.Current.Deck;
+            var problem = _editor.Problem;
+            var status = problem == null ? Palette.Good : Palette.Bad;
             var title = Ui.Box().With(Ui.Text("Hangar de " + _catalog.Mains[_editor.Current.MainId].Name, 30, Palette.Mine, true),
-                Ui.Text(_editor.Problem ?? "Listo para jugar. Los cambios se guardan solos.", 17, _editor.Problem == null ? Palette.Good : Palette.Bad));
+                Ui.Row(new IconView(problem == null ? Icon.Check : Icon.Threat, Ui.Body, status), Ui.Text(problem ?? "Listo para jugar. Los cambios se guardan solos.", Ui.Body, status).Gap(0, 8)));
             title.style.flexGrow = 1;
-            double average = deck.Count == 0 ? 0 : deck.Average(id => _catalog.Cards[id].Energy);
-            _top.With(title, Counter("Piezas", _editor.Current.Hangar.Count, rules.HangarSize), Counter("Cartas", deck.Count, rules.DeckSize),
-                Ui.Text($"Energía media {average:0.0}", 18, Palette.Muted).Gap(0, 24), Ui.Box().Size(24),
+            _top.With(title, Counter("Piezas", _editor.Current.Hangar.Count, rules.HangarSize), Counter("Cartas", deck.Count, rules.DeckSize), Curve().Gap(0, 28), Ui.Box().Size(24),
                 Ui.Button("Vaciar mazo", () => Change(_editor.ClearDeck)), Ui.Button("Volver al original", () => Change(_editor.Restore)),
-                Ui.Button("Listo", _close, Palette.Good, 22));
+                Ui.Button("Listo", _close, Palette.Good, Ui.Title, Icon.Check));
+        }
+
+        /// <summary>Cuántas cartas hay de cada costo: muestra de un vistazo si el mazo es caro.</summary>
+        private VisualElement Curve()
+        {
+            var costs = _editor.Current.Deck.Select(id => _catalog.Cards[id].Energy).ToList();
+            var bars = Ui.Box(row: true);
+            bars.style.alignItems = Align.FlexEnd;
+            for (int cost = 1; cost <= Mathf.Max(5, costs.DefaultIfEmpty(0).Max()); cost++)
+            {
+                int count = costs.Count(c => c == cost);
+                var bar = Ui.Box(Palette.Mine).Size(20, 2 + count * 3);
+                var column = Ui.Box().Gap(0, 5).With(bar, Ui.Text(cost.ToString(), Ui.Small, Palette.Muted));
+                column.style.alignItems = Align.Center;
+                bars.Add(column);
+            }
+            double average = costs.Count == 0 ? 0 : costs.Average();
+            return Ui.Row(Ui.Box().With(Ui.Text("Costo medio", Ui.Small, Palette.Muted), Ui.Text($"{average:0.0}", Ui.Title, bold: true)), bars.Gap(0, 8));
         }
 
         private static VisualElement Counter(string name, int count, int goal) =>
-            Ui.Text($"{name} {count}/{goal}", 24, count == goal ? Palette.Good : Palette.Scrap, true).Gap(0, 24);
+            Ui.Row(new IconView(count == goal ? Icon.Check : Icon.Threat, 20, count == goal ? Palette.Good : Palette.Scrap), Ui.Text($"{name} {count}/{goal}", Ui.Title, count == goal ? Palette.Good : Palette.Scrap, true).Gap(0, 8)).Gap(0, 28);
 
         private void Pieces()
         {
             _pieces.Clear();
-            _pieces.Add(Ui.Text($"Piezas: elegí {_catalog.Rules.HangarSize}", 20, bold: true));
+            _pieces.Add(Ui.Text($"Piezas: elegí {_catalog.Rules.HangarSize}", Ui.Title, bold: true));
             foreach (Slot slot in Enum.GetValues(typeof(Slot)))
             {
                 _pieces.Add(Ui.Text(Texts.Slot(slot), 17, Palette.Muted, true).Gap(12));
@@ -74,15 +99,19 @@ namespace CardGame.View
                 {
                     var id = piece.Id;
                     bool chosen = _editor.HasPiece(id);
-                    var row = Ui.Box(chosen ? Palette.PanelLight : Palette.Background, 8).Round(6).Gap(6).Border(chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1);
+                    var text = Ui.Box().Gap(0, 12).With(Ui.Line(piece.Name, Ui.Strong, bold: true), Ui.Text(Texts.Piece(piece), Ui.Small, Palette.Muted));
+                    text.pickingMode = PickingMode.Ignore;
+                    text.style.flexGrow = text.style.flexShrink = 1;
+                    text.style.flexBasis = 0;
+                    var row = Ui.Row(_portraits.View(id, 0, 74, 58), text, Ui.Stat(Icon.Scrap, piece.Cost.ToString(), Palette.Scrap, 20),
+                        chosen ? new IconView(Icon.Check, 20, Palette.Good).Gap(0, 10) : Ui.Box().Size(30)).Pad(6).Gap(6);
+                    row.style.paddingLeft = row.style.paddingRight = 10;
+                    row.pickingMode = PickingMode.Position;
+                    row.Skin(chosen ? Palette.PanelLight : Palette.Background, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: true);
                     row.name = "pieza-" + id;
                     row.Help(piece.Name, Details.Piece(piece));
-                    var head = Ui.Box(row: true).With(Ui.Text(piece.Name, 18, bold: true), Ui.Text(piece.Cost.ToString(), 20, Palette.Scrap, true));
-                    head.style.justifyContent = Justify.SpaceBetween;
-                    head.pickingMode = PickingMode.Ignore;
-                    row.With(head, Ui.Text(Texts.Piece(piece), 15, Palette.Muted));
                     row.style.opacity = _editor.CanToggle(id) ? 1 : 0.5f;
-                    row.RegisterCallback<ClickEvent>(_ => Change(() => _editor.TogglePiece(id)));
+                    row.OnPress(() => Change(() => _editor.TogglePiece(id)));
                     _pieces.Add(row);
                 }
             }
@@ -109,14 +138,15 @@ namespace CardGame.View
         private VisualElement Card(CardDef card)
         {
             int copies = _editor.Copies(card.Id);
-            var face = Ui.Box(copies > 0 ? Palette.PanelLight : Palette.Panel, 8).Round(8).Border(copies > 0 ? Palette.Good : Palette.Line, copies > 0 ? 2 : 1).Size(192, 206);
+            const float width = 194;
+            var face = Ui.Box().Size(width, 244).Skin(copies > 0 ? Palette.PanelLight : Palette.Panel, copies > 0 ? Palette.Good : Palette.Line, copies > 0 ? 3 : 1, 0, interactive: true);
             face.name = "carta-" + card.Id;
             face.Help(card.Name, Details.Card(card, _catalog.Rules));
             face.style.marginLeft = face.style.marginRight = face.style.marginTop = face.style.marginBottom = 4;
-            MatchHud.FillCard(face, card);
+            CardFace.Fill(face, card, _portraits, width);
 
-            var less = Step("-", copies > 0, () => _editor.RemoveCard(card.Id));
-            var more = Step("+", _editor.CanAdd(card.Id), () => _editor.AddCard(card.Id));
+            var less = Step("-", "menos-" + card.Id, copies > 0, () => _editor.RemoveCard(card.Id));
+            var more = Step("+", "mas-" + card.Id, _editor.CanAdd(card.Id), () => _editor.AddCard(card.Id));
             var row = Ui.Box(row: true).With(less, Ui.Text($"{copies}/{_catalog.Rules.MaxCopies}", 18, copies > 0 ? Palette.Text : Palette.Muted, true), more);
             row.style.justifyContent = Justify.SpaceBetween;
             row.style.alignItems = Align.Center;
@@ -124,9 +154,11 @@ namespace CardGame.View
             return face.With(row);
         }
 
-        private Button Step(string text, bool enabled, Action change)
+        private Button Step(string text, string name, bool enabled, Action change)
         {
-            var button = Ui.Button(text, () => Change(change), size: 20).Pad(0).Size(44, 32);
+            var button = Ui.Button(text, () => Change(change), size: 20).Pad(0).Size(52, 44);
+            button.name = name;
+            button.style.minHeight = 44;
             button.SetEnabled(enabled);
             button.style.opacity = enabled ? 1 : 0.3f;
             return button;

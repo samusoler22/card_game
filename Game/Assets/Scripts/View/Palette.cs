@@ -6,7 +6,9 @@ namespace CardGame.View
     public static class Palette
     {
         public static readonly Color Background = Hex("0B1018"), Panel = Hex("141C28"), PanelLight = Hex("1F2A3A"), Line = Hex("33445C");
-        public static readonly Color Text = Hex("E8EEF6"), Muted = Hex("93A4BA");
+        /// <summary>Fondo de los dibujos y retratos.</summary>
+        public static readonly Color Art = Hex("0E1826");
+        public static readonly Color Text = Hex("E8EEF6"), Muted = Hex("A3B3C8");
         public static readonly Color Mine = Hex("35C9E8"), Rival = Hex("FF8A3D"), Scrap = Hex("F2C94C"), Bad = Hex("FF5D5D"), Good = Hex("5BD68A");
         public static readonly Color Ballistic = Hex("D9DEE6"), Energy = Hex("B78BFF");
         public static readonly Color Tile = Hex("22304A"), TileAlt = Hex("1C283F"), Obstacle = Hex("5C6B80"), Depot = Hex("6B5A1E");

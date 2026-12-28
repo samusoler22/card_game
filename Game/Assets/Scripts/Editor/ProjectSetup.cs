@@ -151,7 +151,8 @@ namespace CardGame.EditorTools
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(1920, 1080);
-            panel.match = 0.5f;
+            // Nunca deja menos de 1920x1080 para la interfaz: en pantallas más anchas o más altas sobra lugar, no falta.
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
             EditorUtility.SetDirty(panel);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -186,6 +187,8 @@ namespace CardGame.EditorTools
             var app = document.gameObject.AddComponent<GameApp>();
             app.Content = content;
             app.Art = art;
+            app.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/ChakraPetch-Medium.ttf");
+            app.BoldFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/ChakraPetch-Bold.ttf");
             app.BoardCamera = camera;
 
             EditorSceneManager.SaveScene(scene, ScenePath);

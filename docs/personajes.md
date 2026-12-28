@@ -112,3 +112,11 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
   `muestra.blend`. Un cambio hecho a mano en ese archivo se pierde al volver a exportar.
 - [N] Los colores y el brillo se editan en `Game/Assets/Data/Arte.asset`; el brillo general, en `Imagen.asset`.
+
+### Interfaz
+
+- [N] Cada dato lleva ícono además de color, y el bando se distingue también por la forma: triángulo vos, rombo el rival.
+- [N] Ningún texto baja de 14 px a 1080p. La carta muestra lo esencial; el detalle completo aparece al pasar el mouse.
+- [N] Atajos: 1 a 8 eligen carta, Q ataca, E muestra amenazas, C limpia, Espacio resuelve y Esc cancela.
+- [N] Los retratos se sacan de los modelos al abrir el juego: si cambia un modelo, su retrato se actualiza solo.
+- [N] Letra Chakra Petch, de uso libre (licencia OFL, incluida en `Game/Assets/Art/Fonts/`).

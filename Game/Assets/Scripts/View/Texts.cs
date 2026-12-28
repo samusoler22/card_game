@@ -70,6 +70,17 @@ namespace CardGame.View
             }
         }
 
+        /// <summary>Lo que no se ve en los íconos de la carta. El detalle completo aparece al pasar el mouse.</summary>
+        public static string CardBrief(CardDef c)
+        {
+            if (c.Kind == CardKind.Attack) return Attack(c.Attack).Substring(Attack(c.Attack).IndexOf('\n') + 1);
+            if (c.Kind == CardKind.Mine) return "Se despliega. Daña al rival que la pise";
+            if (c.Kind != CardKind.Troop) return Card(c);
+            var t = c.Troop;
+            return (t.Move > 0 ? $"Mov {t.Move}" : "") + (t.Attack != null ? $"{(t.Move > 0 ? " · " : "")}Alcance {t.Attack.Range}" : "")
+                + (t.Move > 0 || t.Attack != null ? "\n" : "") + Behaviour(t);
+        }
+
         public static string Troop(TroopDef t)
         {
             string text = $"Vida {t.Hp} · Mov {t.Move}";

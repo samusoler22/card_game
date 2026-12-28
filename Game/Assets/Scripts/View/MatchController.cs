@@ -29,6 +29,7 @@ namespace CardGame.View
         private System.Random _random;
         private Action<Outcome> _finished;
         private Planner _planner;
+        private Shortcuts _keys;
         private Task<PlayerPlan> _rivalPlan;
         private int? _selectedCard;
         private bool _aimingBasic, _threats;
@@ -38,13 +39,14 @@ namespace CardGame.View
 
         private float Step => StepSeconds / _speed;
 
-        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, ArtSet art, Camera camera, Action<Outcome> finished)
+        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Shortcuts keys, ArtSet art, Camera camera, Action<Outcome> finished)
         {
             State = state;
             _rival = rival;
             _difficulty = difficulty;
             _random = new System.Random(seed);
             _hud = hud;
+            _keys = keys;
             _camera = camera;
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();
@@ -54,10 +56,10 @@ namespace CardGame.View
 
             hud.CardClicked += OnCard;
             hud.PieceClicked += id => Act(_planner.ToggleBuy(id));
-            hud.AttackClicked += () => { _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); };
-            hud.ClearClicked += () => { _planner.Clear(); CancelAim(); Redraw(); };
+            hud.AttackClicked += ToggleAim;
+            hud.ClearClicked += ClearPlan;
             hud.ConfirmClicked += () => Confirm(_planner.Plan);
-            hud.ThreatsClicked += () => { _threats = !_threats; Redraw(); };
+            hud.ThreatsClicked += ToggleThreats;
             hud.SpeedClicked += () => { _speed = _speed == 1 ? 2 : _speed == 2 ? 4 : 1; hud.SetSpeed(_speed); };
             hud.MulliganClicked += () => { MatchFactory.Mulligan(State, Viewer); StartPlanning(); };
             hud.SetSpeed(_speed);
@@ -81,6 +83,10 @@ namespace CardGame.View
         }
 
         private void CancelAim() { _selectedCard = null; _aimingBasic = false; }
+
+        private void ToggleAim() { _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); }
+        private void ToggleThreats() { _threats = !_threats; Redraw(); }
+        private void ClearPlan() { _planner.Clear(); CancelAim(); Redraw(); }
 
         private void Act(string error)
         {
@@ -137,7 +143,7 @@ namespace CardGame.View
         {
             if (!IsPlanning) return "";
             if (_aimingBasic) return "Ataque básico: elegí el objetivo en el tablero";
-            if (_selectedCard.HasValue) return _planner.Card(_selectedCard.Value).Name + ": elegí el objetivo en el tablero (clic derecho cancela)";
+            if (_selectedCard.HasValue) return _planner.Card(_selectedCard.Value).Name + $": elegí el objetivo en el tablero (clic derecho o {Shortcuts.Label(_keys.Cancel)} cancela)";
             string basic = _planner.Plan.BasicAttack == null ? " · Falta elegir el ataque básico" : "";
             return $"Movimiento {_planner.Plan.Path.Count}/{_planner.MaxMove}: tocá casillas para moverte{basic}";
         }
@@ -347,6 +353,7 @@ namespace CardGame.View
             var view = _board.Units[id];
             view.Hp += amount;
             if (amount < 0) view.Animator.Hit();
+            if (view.IsMain) _hud.SetLife(view.Owner, view.Hp, view.MaxHp);
             _hud.Float((amount > 0 ? "+" : "") + amount, color, view.Root.position + Vector3.up * view.Height, _camera, 0.9f);
         }
 
@@ -358,6 +365,7 @@ namespace CardGame.View
         {
             if (_hud == null) return;
             _hud.TrackUnits(_board.Units.Values, _camera);
+            if (IsPlanning && !_hud.Blocked) Keyboard();
             var mouse = Mouse.current;
             if (mouse == null || _hud.Root.panel == null) return;
 
@@ -376,6 +384,20 @@ namespace CardGame.View
             if (mouse.rightButton.wasPressedThisFrame && (_aimingBasic || _selectedCard.HasValue)) { CancelAim(); Redraw(); }
             else if (mouse.leftButton.wasPressedThisFrame && cell.HasValue) OnCell(cell.Value);
         }
+
+        private void Keyboard()
+        {
+            if (_keys.Cancel.WasPressedThisFrame() && (_aimingBasic || _selectedCard.HasValue)) { CancelAim(); Redraw(); }
+            else if (_keys.Attack.WasPressedThisFrame()) ToggleAim();
+            else if (_keys.Threats.WasPressedThisFrame()) ToggleThreats();
+            else if (_keys.Clear.WasPressedThisFrame()) ClearPlan();
+            else if (_keys.Resolve.WasPressedThisFrame()) Confirm(_planner.Plan);
+            else
+                for (int i = 0; i < _keys.Cards.Length && i < _planner.Own.Hand.Count; i++)
+                    if (_keys.Cards[i].WasPressedThisFrame()) { OnCard(i); return; }
+        }
+
+        private void OnDestroy() => _keys?.Dispose();
 
         private void ShowTip(Cell? cell, Vector2 at)
         {

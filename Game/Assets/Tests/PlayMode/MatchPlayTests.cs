@@ -75,12 +75,14 @@ namespace CardGame.PlayTests
             var app = Object.FindAnyObjectByType<GameApp>();
             var root = app.GetComponent<UIDocument>().rootVisualElement;
 
+            CheckTexts(root);
             // Hangar: cambia una carta y una pieza, y comprueba que lleguen a la partida.
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
             yield return Hover(mouse, Center(root, root.Q("carta-colibri")));
             Assert.IsNotNull(root.Q("ayuda"), "la carta del hangar no se explica");
             yield return Hover(mouse, new Vector2(2, 2));
             Assert.IsNull(root.Q("ayuda"), "la explicación queda colgada");
+            CheckTexts(root);
             yield return Click(mouse, Center(root, FindButton(root.Q("carta-colibri"), "-")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 19 cartas");
@@ -100,6 +102,7 @@ namespace CardGame.PlayTests
             yield return null;
             yield return null;
 
+            CheckTexts(root);
             // El rival arranca en la última fila: su vida no puede quedar tapada por la franja superior.
             var life = root.Q("vida-" + app.Match.State.MainOf(1).Id);
             Assert.GreaterOrEqual(life.worldBound.yMin, 60, "la barra de vida del rival queda tapada");
@@ -114,7 +117,44 @@ namespace CardGame.PlayTests
             while (app.Match.State.Turn == 1 && Time.realtimeSinceStartup < limit) yield return null;
             Assert.AreEqual(2, app.Match.State.Turn, "el botón Resolver turno no respondió");
             Assert.AreEqual(Cell.Parse("C1"), app.Match.State.MainOf(0).Cell, "el clic en la casilla no movió al robot");
+
+            // Los mismos pasos con el teclado; con un cartel abierto no debe pasar nada.
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return Click(mouse, Center(root, FindButton(root, "Cómo se juega")));
+            yield return Press(keyboard, Key.Space);
+            Assert.AreEqual(2, app.Match.State.Turn, "el atajo resolvió el turno detrás del cartel");
+            while (root.Q("dialogo") != null) { root.Q("dialogo").RemoveFromHierarchy(); yield return null; }
+            yield return Press(keyboard, Key.Space);
+            limit = Time.realtimeSinceStartup + 10;
+            while (app.Match.State.Turn == 2 && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.AreEqual(3, app.Match.State.Turn, "la barra espaciadora no resolvió el turno");
+            InputSystem.RemoveDevice(keyboard);
             InputSystem.RemoveDevice(mouse);
+        }
+
+        /// <summary>Ningún texto a la vista puede medir menos de 14 a 1080p, ni quedar fuera de la pantalla.</summary>
+        private static void CheckTexts(VisualElement root)
+        {
+            var screen = root.panel.visualTree.worldBound;
+            Assert.GreaterOrEqual(screen.width, 1919);
+            Assert.GreaterOrEqual(screen.height, 1079);
+            root.Query<TextElement>().ForEach(text =>
+            {
+                if (string.IsNullOrEmpty(text.text) || text.resolvedStyle.display == DisplayStyle.None) return;
+                Assert.GreaterOrEqual(text.resolvedStyle.fontSize, 14, text.text);
+                if (text.GetFirstAncestorOfType<ScrollView>() == null)
+                    Assert.IsTrue(text.worldBound.xMin >= 0 && text.worldBound.xMax <= screen.xMax + 1 && text.worldBound.yMax <= screen.yMax + 1, "fuera de la pantalla: " + text.text);
+            });
+        }
+
+        private static IEnumerator Press(Keyboard keyboard, Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
         }
 
         private static Button FindButton(VisualElement root, string text) => root.Query<Button>().Where(b => b.text == text).First();
