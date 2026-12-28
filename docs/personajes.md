@@ -1,0 +1,102 @@
+# Personajes
+
+Robots principales, tropas y rivales: qué son, cómo juegan y por qué se diseñaron así.
+Reglas en [mecanicas.md](mecanicas.md); costos, piezas y mazos en [cartas.md](cartas.md).
+
+**[D]** = decidido por vos. **[P]** = propuesta a revisar. Nombres y números son todos [P].
+
+## Cómo se diseñaron
+
+- [D] Cada jugador tiene un robot principal, siempre en el tablero, al estilo de un planeswalker.
+- [D] Los principales se diferencian por estadísticas y una pasiva. Ambos usan todas las cartas y piezas.
+- [P] La pasiva premia una **forma de moverse**, no un tipo de daño. Así el robot define cómo jugás y las piezas
+  quedan libres para responder al rival.
+- [P] Los dos primeros son opuestos: uno gana moviéndose y el otro quedándose quieto.
+- [D] Las tropas son automáticas. [P] Cada una cumple una sola función, para poder anticiparla de un vistazo.
+- [D] Inspiración en Custom Robo. [P] Nombres, siluetas y diseños originales.
+
+## Principales
+
+| Nombre | Arquetipo | Vida | Movimiento | Pasiva |
+|---|---|---|---|---|
+| Vanta | Duelista móvil | 34 | 3 | **Estela:** si recorrió 3 casillas o más este turno, el golpe más fuerte que recibe al atacar le hace 2 menos |
+| Bastión | Fortaleza | 44 | 2 | **Anclaje:** si no se movió este turno, tiene +1 armadura y +1 escudo |
+
+Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
+
+### Vanta
+
+- **Concepto:** prototipo de carreras adaptado al combate. Frágil, veloz, difícil de fijar.
+- **Cómo juega:** flanquea, disputa depósitos y sale de las casillas donde el rival apuntó.
+- **Por qué esta pasiva:** tiene poca vida, así que necesita una razón para arriesgarse a cruzar el tablero. Pide usar
+  todo su movimiento base, por lo que un freno o un bloqueo se la quita.
+- **Fortalezas:** llega primero a los depósitos; esquiva cañones y granadas.
+- **Debilidades:** ataques guiados, varios golpes chicos en un turno, Murallas y Pulso EMP.
+- **Piezas afines:** Propulsores (activa la pasiva con margen), Saltadoras (evita bloqueos), Enjambre de Plasma
+  (dispara sin quedarse quieto).
+- **Cartas afines:** Impulso, Golpe de Pistón, Colibrí, Chatarrero.
+- **Silueta:** triángulo invertido. Hombros angostos, piernas largas, aleta en la espalda, visor de una sola línea.
+- **Animación:** inclinada hacia adelante; se desliza y deja una estela.
+
+### Bastión
+
+- **Concepto:** máquina de demolición convertida en defensor. Lento, pesado, confiable.
+- **Cómo juega:** elige una zona, la cierra con tropas y obliga al rival a venir.
+- **Por qué esta pasiva:** da una decisión clara cada turno: quedarse y resistir, o moverse y exponerse. Suma poco de
+  ambas defensas para que las piezas de armadura sigan importando.
+- **Fortalezas:** aguanta golpes chicos, protege tropas, gana intercambios largos.
+- **Debilidades:** quieto es blanco fácil de ataques fijos y de área; sufre la penetración, Corrosión y los empujes.
+- **Piezas afines:** Blindaje Compuesto o Escudo de Fase según el rival, Orugas (evita empujes), Mortero Nova
+  (ataca sin moverse).
+- **Cartas afines:** Muralla, Nodriza, Faro, Reparación.
+- **Silueta:** bloque ancho. Hombros enormes, cabeza hundida, piernas cortas, puños grandes.
+- **Animación:** pasos pesados; al anclarse baja el cuerpo y clava soportes en el piso.
+
+**Enfrentamiento:** Vanta decide cuándo y dónde se pelea; Bastión decide cuánto cuesta acercarse. La meta es que cada
+uno gane entre el 45 y el 55 % de las partidas.
+
+## Tropas
+
+El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
+
+| Nombre | Arquetipo | Vida | Mov. | Ataque | Conducta |
+|---|---|---|---|---|---|
+| Colibrí | Hostigador | 4 | 2 | 2 balístico, alcance 2 | Avanza hacia el enemigo más cercano y le dispara |
+| Lince | Cazador | 7 | 1 | 3 energía, alcance 3 | Avanza hacia el principal rival y lo prioriza |
+| Muralla | Bloqueador | 12 (1 armadura) | 0 | No ataca | Ocupa su casilla |
+| Chatarrero | Recolector | 5 | 2 | No ataca | Va al depósito libre más cercano y lo ocupa |
+| Nodriza | Apoyo | 5 | 2 | No ataca | Sigue a su principal; repara 2 al aliado adyacente más dañado |
+| Faro | Potenciador | 4 | 0 | No ataca | Los aliados a 2 casillas o menos hacen +1 daño |
+
+| Nombre | Por qué existe | Cómo se le responde | Silueta |
+|---|---|---|---|
+| Colibrí | Presión barata que castiga a quien ignora el tablero | Cualquier ataque de área | Dron pequeño con dos hélices |
+| Lince | Amenaza que obliga a reaccionar | Escudo, o destruirlo mientras se acerca | Cuadrúpedo bajo con cañón en el lomo |
+| Muralla | Convierte los turnos simultáneos en control de zonas | Saltadoras, rodearla, daño alto | Placa ancha con patas de anclaje |
+| Chatarrero | Da chatarra sin gastar el turno del principal | Es frágil: un ataque de alcance | Caja con ruedas y una grúa |
+| Nodriza | Sostiene los planes largos | Eliminarla primero | Dron redondo con brazos de soldadura |
+| Faro | Premia agrupar aliados | Ataques de área sobre el grupo | Antena alta con anillo de luz |
+
+## Rivales del torneo
+
+[D] Torneo con desbloqueos. Cada rival enseña una idea. Los premios están en [cartas.md](cartas.md#desbloqueos).
+
+| Orden | Rival | Robot | Estilo | Qué te enseña |
+|---|---|---|---|---|
+| 1 | Óxido | Vanta | Agresivo, casi todo balístico | Comprar armadura a tiempo |
+| 2 | Voltaje | Bastión | Energía guiada y tropas | Usar escudo y cortar la línea de tiro |
+| 3 | Relevo | Vanta | Cambia piezas según las tuyas | Adaptarte más de una vez por partida |
+
+- **Óxido:** piloto de desguace, impaciente. Pintura gastada y piezas de distinto color.
+- **Voltaje:** técnica metódica que prefiere que peleen sus máquinas. Bobinas y brillo violeta.
+- **Relevo:** campeón que nunca termina con el robot con que empezó. Blanco, con anclajes a la vista.
+
+## Pautas visuales
+
+- [D] Estilo similar a Risk of Rain. [P] Interpretado como **Risk of Rain 2**: pocos polígonos, sombreado por tonos,
+  texturas casi planas y efectos brillantes.
+- [P] Cada robot se reconoce solo por la silueta, desde la cámara diagonal.
+- [P] Tu bando es cian y el rival naranja, en luces y detalles; el cuerpo conserva su color.
+- [P] Tres anclajes por principal: arma, armadura y piernas. Toda pieza sirve en ambos y se ve al equiparla.
+- [P] Las tropas miden cerca de la mitad de un principal, para no competir con él.
+- [D] Los robots se materializan como hologramas al desplegarse.

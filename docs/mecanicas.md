@@ -1,0 +1,191 @@
+# Mecánicas
+
+Cómo funciona una partida. Robots en [personajes.md](personajes.md); cartas y piezas en [cartas.md](cartas.md).
+
+**[D]** = decidido por vos. **[P]** = propuesta a revisar. **[N]** = propuesta nueva, agregada al escribir este
+documento porque faltaba definirla. Todos los números son un punto de partida.
+
+## Resumen
+
+[D] Duelo táctico de 1 contra 1, de 10 a 20 minutos. Ambos planean a la vez y en secreto; después se resuelve todo por
+fases. El mazo pelea y el hangar adapta tu robot al del rival.
+
+## Victoria
+
+- [D] Gana quien destruye al robot principal rival.
+- [P] Si caen los dos en el mismo turno, gana el que quedó con menos daño sobrante; si es igual, empate.
+- [P] Desde el turno 13, al cierre ambos principales pierden 2 de vida, luego 4, luego 6, y así.
+
+## Arena
+
+[D] Grilla cuadrada de 7x7 con obstáculos. [N] Distribución inicial:
+
+```
+     A  B  C  D  E  F  G
+ 7   .  .  .  R  .  .  .     R  principal rival
+ 6   .  .  .  .  .  .  .     V  tu principal
+ 5   .  #  .  .  .  #  .     #  obstáculo
+ 4   $  .  #  $  #  .  $     $  depósito de chatarra
+ 3   .  #  .  .  .  #  .
+ 2   .  .  .  .  .  .  .
+ 1   .  .  .  V  .  .  .
+```
+
+- [P] Movimiento y alcance se cuentan en casillas ortogonales, sin diagonales.
+- [P] Hay una sola unidad por casilla. Los obstáculos no se destruyen.
+- [N] Hay línea de tiro si la recta entre los centros de dos casillas no atraviesa un obstáculo. Rozar una esquina no
+  la corta. Las unidades tampoco.
+
+## Recursos
+
+| | Energía | Chatarra |
+|---|---|---|
+| Paga | Cartas | Piezas del hangar |
+| Ingreso | 2 en el turno 1, +1 por turno, máximo 8 | 2 por turno, +1 por depósito, +1 por tropa rival destruida |
+| ¿Se acumula? | No | Sí |
+| Al empezar | 2 | 0 [N] |
+
+- [P] Controlás un depósito si una unidad tuya, principal o tropa, está sobre él al cierre.
+
+## Mano y mazo
+
+- [D] Mazo de 20 cartas, hasta 2 copias.
+- [P] Mano inicial de 4 cartas; podés cambiarla entera una vez. Robás 1 por turno, máximo 8 en mano.
+- [N] Con la mano llena no robás. Con el mazo vacío tampoco, sin otro castigo.
+
+## Hangar
+
+- [D] Tres ranuras: arma, armadura y piernas. [P] Un cambio de pieza por turno.
+- [D] La pieza reemplazada vuelve al hangar y devuelve la mitad de su costo, [P] redondeada hacia abajo.
+- [N] Esa devolución se puede usar para pagar la pieza nueva. Ejemplo: pasar de Blindaje Compuesto a Escudo de Fase
+  cuesta 5 - 2 = 3.
+
+## Turno
+
+[D] Ambos planean todo en secreto y se resuelve por fases. [P] 60 segundos en online, sin límite contra la IA.
+
+| Fase | Qué pasa |
+|---|---|
+| 1. Equipar | Se revelan y aplican las piezas |
+| 2. Soporte | Reparaciones, defensas, buffs y debuffs, desde las posiciones de inicio del turno |
+| 3. Desplegar | Aparecen tropas y minas |
+| 4. Mover | Primero los principales, paso a paso y a la vez; después las tropas |
+| 5. Atacar | Todo el daño es simultáneo; después, los empujes |
+| 6. Cierre | Se retiran los destruidos, se controlan depósitos, se cobra chatarra y se roba |
+
+- [D] Tu principal se mueve y usa su ataque básico gratis todos los turnos.
+- [N] Podés jugar todas las cartas que la energía permita.
+- [N] Nada se destruye hasta el cierre: una unidad sin vida todavía actúa ese turno, y no se la puede reparar.
+
+### Despliegue
+
+- [P] A 2 casillas o menos de donde tu principal empezó el turno. Máximo 4 tropas por jugador; las minas no cuentan.
+- [N] No se puede desplegar sobre obstáculos, unidades, minas ni depósitos.
+- [N] Una tropa recién desplegada ocupa su casilla, pero actúa y aplica sus efectos desde el turno siguiente.
+- [P] Si ambos despliegan en la misma casilla, se anulan: vuelve la energía y [N] las cartas a la mano.
+
+### Movimiento y choques
+
+- [P] Al planear marcás el recorrido casilla por casilla. Si algo lo bloquea, la unidad frena antes.
+- [P] Dos principales, o dos tropas, que van a la misma casilla o se cruzan: ambos frenan antes.
+- [P] Como los principales se mueven primero, le ganan la casilla a cualquier tropa que quisiera entrar.
+- [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan y se gastan.
+
+### Conducta de las tropas
+
+- [D] Son automáticas y su conducta se muestra antes de confirmar.
+- [N] Toman el camino más corto. Si ya tienen a su objetivo en alcance y a la vista, no se mueven.
+- [N] Desempate de objetivo: el principal, luego la unidad con menos vida, luego la de más a la izquierda.
+
+## Puntería
+
+[D] Depende del arma.
+
+| Tipo | A qué apunta | Acierta si... |
+|---|---|---|
+| Guiada | Una unidad | Tras moverse, sigue en alcance y a la vista |
+| Fija, casilla | Una casilla | Hay una unidad rival ahí |
+| Fija, línea | Una dirección recta | Hay rivales en ella; los daña a todos y se corta en un obstáculo |
+| Fija, cruz | Una casilla y sus 4 vecinas | Hay rivales en esas casillas |
+
+- [N] El alcance se mide desde donde terminó el atacante. Si la casilla elegida quedó fuera de alcance o de vista, el
+  disparo se pierde. En las líneas, la dirección se conserva y sale desde la posición final.
+- [N] Los ataques no dañan a los propios. La energía de un ataque fallado no se devuelve.
+- [N] El empuje aleja en línea recta desde el atacante. Si la casilla está ocupada o fuera de la arena, no pasa nada.
+
+## Daño
+
+[D] Balístico contra **armadura**; energía contra **escudo**. La penetración ignora parte de la defensa.
+
+> Daño final = daño - (defensa - penetración). La resta entre paréntesis no baja de 0 y el daño final no baja de 1.
+
+- [N] Las reducciones que no son defensa, como la pasiva de Vanta, se aplican al final, también con mínimo 1.
+- [N] Los bonos se suman entre sí. Defensa y movimiento nunca bajan de 0.
+
+| Ejemplo | Cuenta | Daño |
+|---|---|---|
+| Arma de serie contra 2 de armadura | 3 - 2 | 1 |
+| Cañón Riel contra 2 de armadura | 5 - (2 - 2) | 5 |
+| Enjambre de Plasma contra 2 de armadura y 0 de escudo | 4 - 0 | 4 |
+
+## Información visible
+
+- [D] Del rival ves las piezas puestas, la chatarra y la energía; no ves su mano ni su hangar.
+- [P] También ves la cantidad de cartas en mano, la vida y los efectos activos de cada unidad.
+
+## Ejemplo de turno
+
+Turno 5: ambos tienen 6 de energía. No hay más unidades que estas:
+
+| | Vos | Rival |
+|---|---|---|
+| Principal | Vanta en C2, 30 de vida | Bastión en D6, 40 de vida |
+| Piezas | Equipo inicial | Blindaje Compuesto (2 de armadura) |
+| Chatarra | 5 | 3 |
+| Tropas | Ninguna | Colibrí en E5 |
+
+**Planes secretos**
+- **Vos:** comprás Enjambre de Plasma, jugás Sobremarcha (2), Colibrí en C3 (2) y Ráfaga a Bastión (1). Recorrido:
+  C2, D2, D3, D4. Ataque básico a Bastión.
+- **Rival:** no compra ni se mueve. Juega Muralla en D5 (3) y Granada fija con centro en D3 (2). Ataque básico a Vanta.
+
+**Resolución**
+1. **Equipar:** tu arma pasa a energía y te quedan 0 de chatarra.
+2. **Soporte:** tu ataque básico sube de 4 a 6.
+3. **Desplegar:** aparecen tu Colibrí en C3 y la Muralla en D5. Actúan desde el turno siguiente.
+4. **Mover:** Vanta recorre 3 casillas, llega al depósito D4 y activa Estela. Bastión no se movió: tiene 3 de armadura y
+   1 de escudo. El Colibrí rival ya te tiene a 2 casillas y no se mueve.
+5. **Atacar:**
+   - A Bastión: Enjambre 6 - 1 = **5**, Ráfaga 3 - 3 = 0, que sube al mínimo **1**. Pasa de 40 a **34**.
+   - A Vanta: Granada 4 (D4 está en la cruz), reducida a **2** por Estela; arma de serie **3**; Colibrí **2**.
+     Pasa de 30 a **23**.
+6. **Cierre:** controlás D4 y cobrás 2 + 1: quedás con **3** de chatarra. El rival cobra 2 y queda con **5**.
+
+**Qué muestra:** con el arma de serie, tu básico habría hecho 5 - 3 = 2 en vez de 5. Cambiar de pieza valió la pena, pero
+terminar en el depósito te dejó dentro de la Granada.
+
+## IA
+
+- [D] Primero se juega contra la IA; el online llega después.
+- [P] No ve tu plan, tu mano ni tu hangar. Prueba varios planes propios contra respuestas probables tuyas y elige el mejor.
+- [P] La dificultad regula cuántos planes evalúa, no le da ventajas ocultas.
+
+## Torneo
+
+- [D] Serie de rivales con estilos propios; vencerlos desbloquea cartas y piezas.
+- [P] Son 3, en orden. Si perdés, reintentás sin penalidad.
+- Ver [rivales](personajes.md#rivales-del-torneo) y [desbloqueos](cartas.md#desbloqueos).
+
+## Cómo se ve una partida
+
+- [D] Mesa que proyecta la arena holográfica; cámara diagonal con acercamientos en golpes fuertes, [P] desactivables.
+- [P] Abajo, tu mano y energía. A la izquierda, tu robot y hangar. A la derecha, el rival, sus piezas y chatarra.
+- [P] Al planear se ven tu destino, las casillas amenazadas y lo que hará cada tropa.
+- [P] Al resolver hay una barra con las 6 fases, velocidad x1 o x2 y un registro de lo ocurrido.
+
+## Dudas para probar en gris
+
+- ¿Vanta tiene demasiada ventaja por llegar al depósito central en el turno 1?
+- ¿Señuelo es muy fuerte al anular todos los ataques guiados por 2 de energía?
+- ¿Bastión se vuelve pasivo por premiarse quedarse quieto?
+- ¿Alcanza la chatarra para dos o tres cambios de estrategia por partida?

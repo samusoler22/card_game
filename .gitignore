@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Unity (generado)
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Bb]uild/
+/Game/[Bb]uilds/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/*.csproj
+/Game/*.sln
+/Game/*.slnx
+/Game/.vs/
+/Game/.idea/
+/Game/.vscode/
+
+# Blender (copias automáticas)
+*.blend[0-9]
+*.blend[0-9][0-9]
