@@ -14,7 +14,7 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 - [D] Gana quien destruye al robot principal rival.
 - [P] Si caen los dos en el mismo turno, gana el que quedó con menos daño sobrante; si es igual, empate.
-- [P] Desde el turno 13, al cierre ambos principales pierden 2 de vida, luego 4, luego 6, y así.
+- [P] Desde el turno 11, al cierre ambos principales pierden 2 de vida, luego 4, luego 6, y así.
 
 ## Arena
 
@@ -143,7 +143,7 @@ Turno 5: ambos tienen 6 de energía. No hay más unidades que estas:
 
 | | Vos | Rival |
 |---|---|---|
-| Principal | Vanta en C2, 30 de vida | Bastión en D6, 40 de vida |
+| Principal | Vanta en C2, 30 de vida | Bastión en D6, 34 de vida |
 | Piezas | Equipo inicial | Blindaje Compuesto (2 de armadura) |
 | Chatarra | 5 | 3 |
 | Tropas | Ninguna | Colibrí en E5 |
@@ -160,7 +160,7 @@ Turno 5: ambos tienen 6 de energía. No hay más unidades que estas:
 4. **Mover:** Vanta recorre 3 casillas, llega al depósito D4 y activa Estela. Bastión no se movió: tiene 3 de armadura y
    1 de escudo. El Colibrí rival ya te tiene a 2 casillas y no se mueve.
 5. **Atacar:**
-   - A Bastión: Enjambre 6 - 1 = **5**, Ráfaga 3 - 3 = 0, que sube al mínimo **1**. Pasa de 40 a **34**.
+   - A Bastión: Enjambre 6 - 1 = **5**, Ráfaga 3 - 3 = 0, que sube al mínimo **1**. Pasa de 34 a **28**.
    - A Vanta: Granada 4 (D4 está en la cruz), reducida a **2** por Estela; arma de serie **3**; Colibrí **2**.
      Pasa de 30 a **23**.
 6. **Cierre:** controlás D4 y cobrás 2 + 1: quedás con **3** de chatarra. El rival cobra 2 y queda con **5**.

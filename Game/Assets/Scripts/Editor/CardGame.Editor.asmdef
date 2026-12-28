@@ -1,0 +1,14 @@
+{
+    "name": "CardGame.Editor",
+    "rootNamespace": "CardGame.EditorTools",
+    "references": ["CardGame.Core", "CardGame.View"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

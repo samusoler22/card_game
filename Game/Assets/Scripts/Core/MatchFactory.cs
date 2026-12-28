@@ -3,14 +3,6 @@ using System.Collections.Generic;
 
 namespace CardGame.Core
 {
-    /// <summary>Lo que un jugador trae a la partida.</summary>
-    public sealed class Loadout
-    {
-        public string MainId;
-        public List<string> Deck = new List<string>();
-        public List<string> Hangar = new List<string>();
-    }
-
     public static class MatchFactory
     {
         /// <summary>Devuelve el primer problema del armado, o nulo si es válido.</summary>

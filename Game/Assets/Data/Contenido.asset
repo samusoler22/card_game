@@ -1,0 +1,1203 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a40c891b7fef4bd291d14de4943dfea, type: 3}
+  m_Name: Contenido
+  m_EditorClassIdentifier: CardGame.View::CardGame.View.ContentAsset
+  Content:
+    Rules:
+      DeckSize: 20
+      MaxCopies: 2
+      HangarSize: 6
+      OpeningHand: 4
+      MaxHand: 8
+      StartEnergy: 2
+      MaxEnergy: 8
+      ScrapPerTurn: 2
+      ScrapPerDepot: 1
+      ScrapPerKill: 1
+      MaxTroops: 4
+      DeployRange: 2
+      TrailSteps: 3
+      TrailReduction: 2
+      AnchorArmor: 1
+      AnchorShield: 1
+      OverloadTurn: 11
+      OverloadStep: 2
+    StockWeapon:
+      Damage: 3
+      Type: 0
+      Aim: 0
+      Range: 3
+      Penetration: 0
+      IgnoresObstacles: 0
+      Push: 0
+    Mains:
+    - Id: vanta
+      Name: Vanta
+      Hp: 30
+      Move: 3
+      Passive: 1
+    - Id: bastion
+      Name: "Basti\xF3n"
+      Hp: 36
+      Move: 2
+      Passive: 2
+    Pieces:
+    - Id: canon_riel
+      Name: "Ca\xF1\xF3n Riel"
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 2
+        Range: 5
+        Penetration: 2
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: enjambre_plasma
+      Name: Enjambre de Plasma
+      Slot: 0
+      Cost: 5
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: mortero_nova
+      Name: Mortero Nova
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 4
+        Type: 0
+        Aim: 3
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: blindaje_compuesto
+      Name: Blindaje Compuesto
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 2
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: escudo_fase
+      Name: Escudo de Fase
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 0
+      Shield: 2
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: placa_mixta
+      Name: Placa Mixta
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 1
+      Shield: 1
+      Repair: 1
+      Move: 0
+      Steady: 0
+      Leaps: 0
+    - Id: propulsores
+      Name: Propulsores
+      Slot: 2
+      Cost: 4
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 0
+    - Id: orugas
+      Name: Orugas
+      Slot: 2
+      Cost: 4
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 1
+      Leaps: 0
+    - Id: saltadoras
+      Name: Saltadoras
+      Slot: 2
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 1
+    Cards:
+    - Id: colibri
+      Name: "Colibr\xED"
+      Kind: 0
+      Energy: 2
+      Troop:
+        Id: colibri
+        Name: "Colibr\xED"
+        Hp: 4
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 2
+          Type: 0
+          Aim: 0
+          Range: 2
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 1
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: lince
+      Name: Lince
+      Kind: 0
+      Energy: 4
+      Troop:
+        Id: lince
+        Name: Lince
+        Hp: 7
+        Move: 1
+        Armor: 0
+        Attack:
+          Damage: 3
+          Type: 1
+          Aim: 0
+          Range: 3
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 2
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: muralla
+      Name: Muralla
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: muralla
+        Name: Muralla
+        Hp: 12
+        Move: 0
+        Armor: 1
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: chatarrero
+      Name: Chatarrero
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: chatarrero
+        Name: Chatarrero
+        Hp: 5
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 3
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: nodriza
+      Name: Nodriza
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: nodriza
+        Name: Nodriza
+        Hp: 5
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 4
+        Repair: 2
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: faro
+      Name: Faro
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: faro
+        Name: Faro
+        Hp: 4
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 1
+        AuraRange: 2
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: rafaga
+      Name: "R\xE1faga"
+      Kind: 2
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 3
+        Type: 0
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: mina
+      Name: Mina
+      Kind: 1
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 1
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: granada
+      Name: Granada
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 4
+        Type: 0
+        Aim: 3
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: golpe_piston
+      Name: "Golpe de Pist\xF3n"
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 1
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 1
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: misil_cazador
+      Name: Misil Cazador
+      Kind: 2
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 5
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: lanza_termica
+      Name: "Lanza T\xE9rmica"
+      Kind: 2
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 6
+        Type: 1
+        Aim: 2
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: sobrecarga
+      Name: Sobrecarga
+      Kind: 2
+      Energy: 5
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 9
+        Type: 1
+        Aim: 1
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: impulso
+      Name: Impulso
+      Kind: 3
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 1
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: placas_emergencia
+      Name: Placas de Emergencia
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 2
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: barrera
+      Name: Barrera
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 3
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: senuelo
+      Name: "Se\xF1uelo"
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 4
+      Amount: 1
+      Range: 0
+      Turns: 1
+    - Id: reparacion
+      Name: "Reparaci\xF3n"
+      Kind: 3
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 5
+      Amount: 6
+      Range: 0
+      Turns: 1
+    - Id: municion_perforante
+      Name: "Munici\xF3n Perforante"
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 6
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: sobremarcha
+      Name: Sobremarcha
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 7
+      Amount: 2
+      Range: 0
+      Turns: 2
+    - Id: modulo_combate
+      Name: "M\xF3dulo de Combate"
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 8
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: corrosion
+      Name: "Corrosi\xF3n"
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 9
+      Amount: 2
+      Range: 3
+      Turns: 2
+    - Id: interferencia
+      Name: Interferencia
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 10
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: pulso_emp
+      Name: Pulso EMP
+      Kind: 3
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+      Effect: 11
+      Amount: 2
+      Range: 3
+      Turns: 1
+    StarterLoadouts:
+    - Name: Asalto veloz
+      MainId: vanta
+      Deck:
+      - colibri
+      - colibri
+      - chatarrero
+      - chatarrero
+      - rafaga
+      - rafaga
+      - granada
+      - golpe_piston
+      - golpe_piston
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - impulso
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - municion_perforante
+      - sobremarcha
+      - sobremarcha
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    - Name: "L\xEDnea firme"
+      MainId: bastion
+      Deck:
+      - colibri
+      - muralla
+      - muralla
+      - chatarrero
+      - nodriza
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - granada
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - placas_emergencia
+      - placas_emergencia
+      - barrera
+      - barrera
+      - reparacion
+      - reparacion
+      - municion_perforante
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    Rivals:
+    - Id: oxido
+      Name: "\xD3xido"
+      Description: "Agresivo y casi todo bal\xEDstico. Compr\xE1 armadura a tiempo."
+      Loadout:
+        Name: Desguace
+        MainId: vanta
+        Deck:
+        - colibri
+        - colibri
+        - rafaga
+        - rafaga
+        - granada
+        - granada
+        - golpe_piston
+        - golpe_piston
+        - misil_cazador
+        - misil_cazador
+        - mina
+        - mina
+        - impulso
+        - impulso
+        - municion_perforante
+        - municion_perforante
+        - sobremarcha
+        - sobremarcha
+        - corrosion
+        - placas_emergencia
+        Hangar:
+        - canon_riel
+        - mortero_nova
+        - blindaje_compuesto
+        - placa_mixta
+        - propulsores
+        - saltadoras
+      Aggression: 1.3
+      Adaptation: 0.6
+    - Id: voltaje
+      Name: Voltaje
+      Description: "Energ\xEDa guiada y tropas. Us\xE1 escudo y cortale la l\xEDnea de tiro."
+      Loadout:
+        Name: Enjambre
+        MainId: bastion
+        Deck:
+        - lince
+        - lince
+        - nodriza
+        - faro
+        - muralla
+        - colibri
+        - colibri
+        - lanza_termica
+        - lanza_termica
+        - granada
+        - granada
+        - misil_cazador
+        - misil_cazador
+        - barrera
+        - barrera
+        - placas_emergencia
+        - placas_emergencia
+        - reparacion
+        - interferencia
+        - chatarrero
+        Hangar:
+        - enjambre_plasma
+        - blindaje_compuesto
+        - escudo_fase
+        - placa_mixta
+        - propulsores
+        - orugas
+      Aggression: 0.9
+      Adaptation: 0.8
+    - Id: relevo
+      Name: Relevo
+      Description: "Cambia de piezas seg\xFAn las tuyas. Adaptate m\xE1s de una vez."
+      Loadout:
+        Name: Recambio
+        MainId: vanta
+        Deck:
+        - lince
+        - lince
+        - nodriza
+        - nodriza
+        - faro
+        - chatarrero
+        - modulo_combate
+        - lanza_termica
+        - lanza_termica
+        - misil_cazador
+        - misil_cazador
+        - sobrecarga
+        - barrera
+        - placas_emergencia
+        - reparacion
+        - reparacion
+        - corrosion
+        - pulso_emp
+        - interferencia
+        - impulso
+        Hangar:
+        - canon_riel
+        - enjambre_plasma
+        - blindaje_compuesto
+        - escudo_fase
+        - propulsores
+        - saltadoras
+      Aggression: 1
+      Adaptation: 1.6

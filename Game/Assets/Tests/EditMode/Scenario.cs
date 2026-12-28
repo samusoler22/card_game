@@ -16,6 +16,8 @@ namespace CardGame.Core.Tests
             State = new MatchState(catalog, Board.Default());
             State.AddUnit(0, catalog.Mains[mine], null, Cell.Parse(at), 0);
             State.AddUnit(1, catalog.Mains[rival], null, Cell.Parse(rivalAt), 0);
+            // Vida fija, para que ajustar el balance no rompa las pruebas de reglas.
+            foreach (var unit in State.Units) unit.Hp = unit.MaxHp = unit.DefId == "vanta" ? 34 : 44;
             State.Turn = 5;
             foreach (var player in State.Players) { player.Energy = energy; player.Scrap = 20; }
         }

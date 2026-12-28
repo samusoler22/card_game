@@ -519,7 +519,7 @@ namespace CardGame.Core
             foreach (var unit in _state.Units)
             {
                 if (unit.Alive) continue;
-                Emit(EventType.Destroyed, unit.Owner, 0, unit.Id, cause: unit.DefId).To = unit.Cell;
+                Emit(EventType.Destroyed, unit.Owner, unit.Id, cause: unit.DefId).To = unit.Cell;
                 if (!unit.IsMain) income[1 - unit.Owner] += Rules.ScrapPerKill;
             }
 

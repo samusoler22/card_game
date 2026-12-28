@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace CardGame.Core
@@ -14,6 +15,7 @@ namespace CardGame.Core
         None, Move, Armor, Shield, Decoy, Repair, Penetration, Overdrive, TroopModule, Corrosion, Interference, Emp
     }
 
+    [Serializable]
     public sealed class AttackDef
     {
         public int Damage;
@@ -25,6 +27,7 @@ namespace CardGame.Core
         public int Push;
     }
 
+    [Serializable]
     public sealed class MainDef
     {
         public string Id, Name;
@@ -32,6 +35,7 @@ namespace CardGame.Core
         public Passive Passive;
     }
 
+    [Serializable]
     public sealed class TroopDef
     {
         public string Id, Name;
@@ -44,6 +48,7 @@ namespace CardGame.Core
         public int AuraDamage, AuraRange;
     }
 
+    [Serializable]
     public sealed class PieceDef
     {
         public string Id, Name;
@@ -57,6 +62,7 @@ namespace CardGame.Core
         public bool Leaps;
     }
 
+    [Serializable]
     public sealed class CardDef
     {
         public string Id, Name;
@@ -72,7 +78,29 @@ namespace CardGame.Core
         public int Turns = 1;
     }
 
+    /// <summary>Lo que un jugador trae a la partida.</summary>
+    [Serializable]
+    public sealed class Loadout
+    {
+        public string Name;
+        public string MainId;
+        public List<string> Deck = new List<string>();
+        public List<string> Hangar = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class RivalDef
+    {
+        public string Id, Name, Description;
+        public Loadout Loadout = new Loadout();
+        /// <summary>Cuánto prefiere dañar antes que cuidarse. 1 es neutral.</summary>
+        public float Aggression = 1f;
+        /// <summary>Cuánto valora adaptar sus piezas a las tuyas. 1 es neutral.</summary>
+        public float Adaptation = 1f;
+    }
+
     /// <summary>Números generales de la partida.</summary>
+    [Serializable]
     public sealed class Rules
     {
         public int DeckSize = 20, MaxCopies = 2, HangarSize = 6;
@@ -81,16 +109,18 @@ namespace CardGame.Core
         public int ScrapPerTurn = 2, ScrapPerDepot = 1, ScrapPerKill = 1;
         public int MaxTroops = 4, DeployRange = 2;
         public int TrailSteps = 3, TrailReduction = 2, AnchorArmor = 1, AnchorShield = 1;
-        public int OverloadTurn = 13, OverloadStep = 2;
+        public int OverloadTurn = 11, OverloadStep = 2;
     }
 
     /// <summary>Todo el contenido disponible: definiciones por identificador.</summary>
     public sealed partial class Catalog
     {
-        public readonly Rules Rules = new Rules();
+        public Rules Rules = new Rules();
         public readonly Dictionary<string, MainDef> Mains = new Dictionary<string, MainDef>();
         public readonly Dictionary<string, PieceDef> Pieces = new Dictionary<string, PieceDef>();
         public readonly Dictionary<string, CardDef> Cards = new Dictionary<string, CardDef>();
+        public readonly List<Loadout> StarterLoadouts = new List<Loadout>();
+        public readonly List<RivalDef> Rivals = new List<RivalDef>();
         public AttackDef StockWeapon;
 
         public void Add(MainDef def) => Mains.Add(def.Id, def);

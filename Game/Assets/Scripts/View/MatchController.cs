@@ -1,0 +1,391 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using CardGame.AI;
+using CardGame.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+using EventType = CardGame.Core.EventType;
+
+namespace CardGame.View
+{
+    /// <summary>Lleva una partida: planear, pedir el plan de la IA, resolver y animar.</summary>
+    public sealed class MatchController : MonoBehaviour
+    {
+        private const int Viewer = 0;
+
+        public MatchState State { get; private set; }
+        public bool IsPlanning => _planner != null;
+        /// <summary>Segundos por paso de animación. Las pruebas lo bajan a cero.</summary>
+        public float StepSeconds = 0.32f;
+
+        private BoardView _board;
+        private MatchHud _hud;
+        private Camera _camera;
+        private RivalDef _rival;
+        private Difficulty _difficulty;
+        private System.Random _random;
+        private Action<Outcome> _finished;
+        private Planner _planner;
+        private Task<PlayerPlan> _rivalPlan;
+        private int? _selectedCard;
+        private bool _aimingBasic, _threats;
+        private int _speed = 1;
+        private Cell? _hover;
+        private readonly Dictionary<int, string> _names = new Dictionary<int, string>();
+
+        private float Step => StepSeconds / _speed;
+
+        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Material material, Camera camera, Action<Outcome> finished)
+        {
+            State = state;
+            _rival = rival;
+            _difficulty = difficulty;
+            _random = new System.Random(seed);
+            _hud = hud;
+            _camera = camera;
+            _finished = finished;
+            _board = new GameObject("Tablero").AddComponent<BoardView>();
+            _board.transform.SetParent(transform);
+            _board.Build(state.Board, material);
+            _board.Sync(state);
+
+            hud.CardClicked += OnCard;
+            hud.PieceClicked += id => Act(_planner.ToggleBuy(id));
+            hud.AttackClicked += () => { _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); };
+            hud.ClearClicked += () => { _planner.Clear(); CancelAim(); Redraw(); };
+            hud.ConfirmClicked += () => Confirm(_planner.Plan);
+            hud.ThreatsClicked += () => { _threats = !_threats; Redraw(); };
+            hud.SpeedClicked += () => { _speed = _speed == 1 ? 2 : _speed == 2 ? 4 : 1; hud.SetSpeed(_speed); };
+            hud.MulliganClicked += () => { MatchFactory.Mulligan(State, Viewer); StartPlanning(); };
+            hud.SetSpeed(_speed);
+
+            if (AiPlayer.WantsMulligan(state, 1 - Viewer)) MatchFactory.Mulligan(state, 1 - Viewer);
+            StartPlanning();
+        }
+
+        // ---------- Planear ----------
+
+        private void StartPlanning()
+        {
+            _planner = new Planner(State, Viewer);
+            CancelAim();
+            // La IA planea sobre el mismo estado inicial, sin ver el plan del jugador.
+            var snapshot = State.Clone();
+            var random = new System.Random(_random.Next());
+            _rivalPlan = Task.Run(() => AiPlayer.Choose(snapshot, 1 - Viewer, _rival, _difficulty, random));
+            _hud.SetPhase(-1);
+            Redraw();
+        }
+
+        private void CancelAim() { _selectedCard = null; _aimingBasic = false; }
+
+        private void Act(string error)
+        {
+            Redraw();
+            if (error != null) _hud.Prompt(error, true);
+        }
+
+        private void OnCard(int index)
+        {
+            _aimingBasic = false;
+            if (_planner.IsPlanned(index)) { _planner.Unplay(index); _selectedCard = null; Redraw(); return; }
+            var card = _planner.Card(index);
+            if (card.Energy > _planner.EnergyLeft) { _selectedCard = null; Act("No alcanza la energía"); return; }
+            if (!Planner.NeedsTarget(card)) { _selectedCard = null; Act(_planner.Play(index)); return; }
+            _selectedCard = _selectedCard == index ? (int?)null : index;
+            Redraw();
+        }
+
+        private void OnCell(Cell cell)
+        {
+            if (_aimingBasic)
+            {
+                var target = _planner.TargetFor(_planner.Weapon, cell);
+                if (target == null) { Act("Elegí una unidad rival"); return; }
+                var error = _planner.SetBasicAttack(target.Value);
+                if (error == null) _aimingBasic = false;
+                Act(error);
+            }
+            else if (_selectedCard.HasValue)
+            {
+                var card = _planner.Card(_selectedCard.Value);
+                var target = _planner.TargetFor(card, cell);
+                if (target == null) { Act(card.Effect == SupportEffect.TroopModule ? "Elegí una tropa tuya" : "Elegí un objetivo rival"); return; }
+                var error = _planner.Play(_selectedCard.Value, target.Value);
+                if (error == null) _selectedCard = null;
+                Act(error);
+            }
+            else
+            {
+                var unit = State.UnitAt(cell);
+                bool shoot = unit != null && unit.Owner != Viewer && _planner.Weapon.Aim == Aim.Guided;
+                Act(shoot ? _planner.SetBasicAttack(Target.Unit(unit.Id)) : _planner.MoveTo(cell));
+            }
+        }
+
+        private void Redraw()
+        {
+            _hud.Refresh(State, _planner, Viewer, _selectedCard, _aimingBasic, IsPlanning && State.Turn == 1 && !State.Players[Viewer].Mulliganed, _threats);
+            DrawBoard();
+            _hud.Prompt(PromptText());
+        }
+
+        private string PromptText()
+        {
+            if (!IsPlanning) return "";
+            if (_aimingBasic) return "Ataque básico: elegí el objetivo en el tablero";
+            if (_selectedCard.HasValue) return _planner.Card(_selectedCard.Value).Name + ": elegí el objetivo en el tablero (clic derecho cancela)";
+            string basic = _planner.Plan.BasicAttack == null ? " · Falta elegir el ataque básico" : "";
+            return $"Movimiento {_planner.Plan.Path.Count}/{_planner.MaxMove}: tocá casillas para moverte{basic}";
+        }
+
+        private void DrawBoard()
+        {
+            _board.ClearHighlights();
+            if (!IsPlanning) return;
+            var aimed = _aimingBasic ? _planner.Weapon : _selectedCard.HasValue ? _planner.Card(_selectedCard.Value).Attack : null;
+            var card = _selectedCard.HasValue ? _planner.Card(_selectedCard.Value) : null;
+
+            if (_threats) foreach (var cell in RivalThreats()) _board.Highlight(cell, Palette.Threat);
+            if (card != null && card.Kind != CardKind.Attack)
+            {
+                foreach (var cell in AllCells())
+                    if (_planner.TargetFor(card, cell) is Target target && CanPlay(_selectedCard.Value, target)) _board.Highlight(cell, Palette.Deploy);
+            }
+            else if (aimed != null)
+            {
+                foreach (var cell in AllCells()) if (_planner.InReach(aimed, cell)) _board.Highlight(cell, Palette.Aim);
+                if (_hover.HasValue && _planner.TargetFor(aimed, _hover.Value) is Target target)
+                    foreach (var cell in _planner.Area(aimed, target)) _board.Highlight(cell, Palette.Area);
+            }
+            else if (!_threats) foreach (var cell in _planner.Reachable().Keys) _board.Highlight(cell, Palette.Reach);
+
+            var from = _planner.Main.Cell;
+            foreach (var cell in _planner.Plan.Path) { _board.MarkLine(from, cell, Palette.Path); from = cell; }
+            if (_planner.Plan.Path.Count > 0) _board.MarkGhost(from, Palette.Path);
+
+            if (_planner.Plan.BasicAttack is Target basic) DrawAttack(_planner.Weapon, basic);
+            foreach (var play in _planner.Plan.Cards)
+            {
+                var planned = _planner.Card(play.HandIndex);
+                if (planned.Kind == CardKind.Attack) DrawAttack(planned.Attack, play.Target);
+                else if (planned.Kind != CardKind.Support) _board.MarkGhost(play.Target.Cell, Palette.Good);
+            }
+            foreach (var unit in State.Units)
+            {
+                if (unit.IsMain) continue;
+                var (cell, _) = TroopForecast.Of(State, unit);
+                _board.MarkLine(unit.Cell, cell, Palette.Of(unit.Owner), 0.2f);
+            }
+        }
+
+        private void DrawAttack(AttackDef attack, Target target)
+        {
+            if (attack.Aim == Aim.Guided)
+            {
+                var unit = State.UnitById(target.UnitId);
+                _board.MarkLine(_planner.Destination, unit.Cell, _planner.InReach(attack, unit.Cell) ? Palette.Area : Palette.Obstacle, 0.5f);
+            }
+            else foreach (var cell in _planner.Area(attack, target)) _board.Highlight(cell, Palette.Area);
+        }
+
+        private bool CanPlay(int index, Target target)
+        {
+            if (_planner.Play(index, target) != null) return false;
+            _planner.Plan.Cards.RemoveAt(_planner.Plan.Cards.Count - 1);
+            return true;
+        }
+
+        private IEnumerable<Cell> AllCells()
+        {
+            for (int x = 0; x < State.Board.Width; x++)
+                for (int y = 0; y < State.Board.Height; y++) yield return new Cell(x, y);
+        }
+
+        /// <summary>Casillas que el rival puede golpear con lo que está a la vista, contando su movimiento.</summary>
+        private HashSet<Cell> RivalThreats()
+        {
+            var cells = new HashSet<Cell>();
+            var main = State.MainOf(1 - Viewer);
+            var origins = new List<(Unit unit, Cell cell)> { (main, main.Cell) };
+            foreach (var cell in PathFinder.Reachable(State, main, Stats.Move(State, main), Stats.Leaps(State, main)).Keys) origins.Add((main, cell));
+            foreach (var unit in State.Units)
+                if (!unit.IsMain && unit.Owner != Viewer && unit.Troop.Attack != null) origins.Add((unit, TroopForecast.Of(State, unit).cell));
+            foreach (var (unit, origin) in origins)
+            {
+                var ghost = unit.Clone();
+                ghost.Cell = origin;
+                var attack = Stats.BasicAttack(State, unit);
+                foreach (var cell in AllCells())
+                    if (cell != origin && (attack.Aim != Aim.Line || cell.X == origin.X || cell.Y == origin.Y) && Stats.CanHit(State, ghost, attack, cell)) cells.Add(cell);
+            }
+            return cells;
+        }
+
+        // ---------- Resolver ----------
+
+        public void Confirm(PlayerPlan plan)
+        {
+            if (!IsPlanning) return;
+            var error = PlanValidator.Validate(State, Viewer, plan);
+            if (error != null) { _hud.Prompt(error, true); return; }
+            StartCoroutine(ResolveTurn(plan));
+        }
+
+        private IEnumerator ResolveTurn(PlayerPlan plan)
+        {
+            _planner = null;
+            CancelAim();
+            Redraw();
+            while (!_rivalPlan.IsCompleted) yield return null;
+            // Si la IA falló, el error se muestra en la consola en vez de colgar la partida.
+            var result = TurnResolver.Resolve(State, plan, _rivalPlan.Result);
+
+            foreach (var unit in State.Units) _names[unit.Id] = NameFor(unit.IsMain ? unit.Main.Name : unit.Troop.Name, unit.Owner);
+            _hud.Log($"Turno {State.Turn}", Palette.Text);
+            yield return Animate(result.Events);
+            State = result.State;
+            _board.Sync(State);
+            if (State.Outcome == Outcome.Ongoing) StartPlanning();
+            else
+            {
+                Redraw();
+                _finished(State.Outcome);
+            }
+        }
+
+        private static string NameFor(string name, int owner) => owner == Viewer ? "Tu " + name : name + " rival";
+        private string NameOf(int id) => _names.TryGetValue(id, out var name) ? name : "?";
+
+        private IEnumerator Animate(List<GameEvent> events)
+        {
+            for (int i = 0; i < events.Count; i++)
+            {
+                var e = events[i];
+                _hud.SetPhase((int)e.Phase);
+                if (e.Type == EventType.Deployed && e.UnitId != 0) _names[e.UnitId] = NameFor(Texts.NameOf(State.Catalog, e.Ref), e.Player);
+                var line = Texts.Event(e, State.Catalog, NameOf, Viewer);
+                if (line != null) _hud.Log(line, e.Type == EventType.Damaged || e.Type == EventType.Destroyed ? Palette.Bad : (Color?)null);
+
+                switch (e.Type)
+                {
+                    case EventType.Moved:
+                        // Los pasos seguidos de unidades distintas se muestran a la vez.
+                        var moving = new HashSet<int> { e.UnitId };
+                        StartCoroutine(_board.Slide(_board.Units[e.UnitId].Root, e.To, Step));
+                        while (i + 1 < events.Count && events[i + 1].Type == EventType.Moved && moving.Add(events[i + 1].UnitId))
+                        {
+                            i++;
+                            StartCoroutine(_board.Slide(_board.Units[events[i].UnitId].Root, events[i].To, Step));
+                        }
+                        yield return Wait(1.1f);
+                        break;
+                    case EventType.Pushed:
+                        yield return _board.Slide(_board.Units[e.TargetId].Root, e.To, Step * 0.6f);
+                        break;
+                    case EventType.Deployed:
+                        if (e.UnitId == 0) _board.AddMine(e.To, e.Player);
+                        else
+                        {
+                            var troop = State.Catalog.Cards[e.Ref].Troop;
+                            _board.Add(new Unit { Id = e.UnitId, Owner = e.Player, Troop = troop, Cell = e.To, Hp = troop.Hp, MaxHp = troop.Hp });
+                        }
+                        yield return Wait(1.2f);
+                        break;
+                    case EventType.MineTriggered:
+                        _board.RemoveMine(e.To);
+                        break;
+                    case EventType.AttackFired:
+                        var attack = e.Ref == "arma_serie" ? State.Catalog.StockWeapon
+                            : State.Catalog.Pieces.TryGetValue(e.Ref, out var piece) ? piece.Attack
+                            : State.Catalog.Cards[e.Ref].Attack ?? State.Catalog.Cards[e.Ref].Troop.Attack;
+                        _board.ShowBeam(e.From, e.To, Palette.Of(attack.Type), Step * 2);
+                        yield return Wait(1.4f);
+                        break;
+                    case EventType.AttackMissed:
+                        _hud.Float("Falla", Palette.Muted, _board.World(e.To), _camera, 0.9f);
+                        break;
+                    case EventType.Damaged:
+                    case EventType.Overload:
+                        ChangeHp(e.TargetId, -e.Amount, Palette.Bad);
+                        yield return Wait(0.8f);
+                        break;
+                    case EventType.Repaired:
+                        ChangeHp(e.TargetId, e.Amount, Palette.Good);
+                        yield return Wait(0.8f);
+                        break;
+                    case EventType.PieceEquipped:
+                    case EventType.EffectApplied:
+                    case EventType.EffectResisted:
+                        int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
+                        _hud.Float(Texts.NameOf(State.Catalog, e.Ref), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
+                        yield return Wait(2.8f);
+                        break;
+                    case EventType.Destroyed:
+                        if (!_board.Units[e.UnitId].IsMain) _board.Remove(e.UnitId);
+                        yield return Wait(1f);
+                        break;
+                }
+            }
+            yield return Wait(1f);
+        }
+
+        private void ChangeHp(int id, int amount, Color color)
+        {
+            var view = _board.Units[id];
+            view.Hp += amount;
+            _hud.Float((amount > 0 ? "+" : "") + amount, color, view.Root.position + Vector3.up * view.Height, _camera, 0.9f);
+        }
+
+        private object Wait(float steps) => Step <= 0 ? null : new WaitForSeconds(Step * steps);
+
+        // ---------- Entrada ----------
+
+        private void Update()
+        {
+            if (_hud == null) return;
+            _hud.TrackUnits(_board.Units.Values, _camera);
+            var mouse = Mouse.current;
+            if (mouse == null || _hud.Root.panel == null) return;
+
+            var screen = mouse.position.ReadValue();
+            var panelPoint = RuntimePanelUtils.ScreenToPanel(_hud.Root.panel, new Vector2(screen.x, Screen.height - screen.y));
+            bool overUi = _hud.Root.panel.Pick(panelPoint) != null;
+            var cell = overUi ? null : _board.CellAt(_camera.ScreenPointToRay(screen));
+            if (cell != _hover)
+            {
+                _hover = cell;
+                if (IsPlanning && (_aimingBasic || _selectedCard.HasValue)) DrawBoard();
+            }
+            ShowTip(cell, panelPoint);
+
+            if (!IsPlanning) return;
+            if (mouse.rightButton.wasPressedThisFrame && (_aimingBasic || _selectedCard.HasValue)) { CancelAim(); Redraw(); }
+            else if (mouse.leftButton.wasPressedThisFrame && cell.HasValue) OnCell(cell.Value);
+        }
+
+        private void ShowTip(Cell? cell, Vector2 at)
+        {
+            var unit = cell.HasValue && IsPlanning ? State.UnitAt(cell.Value) : null;
+            if (unit == null)
+            {
+                if (cell.HasValue && IsPlanning && State.HasMine(cell.Value)) _hud.Tip(at, "Mina", "Daña a la primera unidad enemiga de su dueño que la pise.");
+                else if (cell.HasValue && IsPlanning && State.Board.IsDepot(cell.Value)) _hud.Tip(at, "Depósito " + cell, "Da chatarra extra a quien esté encima al final del turno.");
+                else _hud.Tip(null);
+                return;
+            }
+            string body = $"Vida {unit.Hp}/{unit.MaxHp} · Armadura {Stats.Defense(State, unit, DamageType.Ballistic)} · Escudo {Stats.Defense(State, unit, DamageType.Energy)}";
+            if (unit.IsMain) body += "\n" + Texts.Passive(unit.Main, State.Catalog.Rules);
+            else
+            {
+                var (goal, target) = TroopForecast.Of(State, unit);
+                body += "\n" + Texts.Behaviour(unit.Troop) + (goal != unit.Cell ? $"\nIría a {goal}" : "\nSe quedaría en su lugar");
+                if (target != null) body += " y atacaría a " + (target.IsMain ? target.Main.Name : target.Troop.Name);
+            }
+            _hud.Tip(at, NameFor(unit.IsMain ? unit.Main.Name : unit.Troop.Name, unit.Owner), body);
+        }
+    }
+}

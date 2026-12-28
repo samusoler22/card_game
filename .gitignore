@@ -19,3 +19,10 @@
 # Blender (copias automáticas)
 *.blend[0-9]
 *.blend[0-9][0-9]
+
+# Capturas del editor
+/Game/Captures/
+/Game/Assets/Screenshots*
+
+# Escenas temporales del Test Runner
+/Game/Assets/InitTestScene*

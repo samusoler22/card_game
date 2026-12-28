@@ -19,8 +19,8 @@ Reglas en [mecanicas.md](mecanicas.md); costos, piezas y mazos en [cartas.md](ca
 
 | Nombre | Arquetipo | Vida | Movimiento | Pasiva |
 |---|---|---|---|---|
-| Vanta | Duelista móvil | 34 | 3 | **Estela:** si recorrió 3 casillas o más este turno, el golpe más fuerte que recibe al atacar le hace 2 menos |
-| Bastión | Fortaleza | 44 | 2 | **Anclaje:** si no se movió este turno, tiene +1 armadura y +1 escudo |
+| Vanta | Duelista móvil | 30 | 3 | **Estela:** si recorrió 3 casillas o más este turno, el golpe más fuerte que recibe al atacar le hace 2 menos |
+| Bastión | Fortaleza | 36 | 2 | **Anclaje:** si no se movió este turno, tiene +1 armadura y +1 escudo |
 
 Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
@@ -53,7 +53,8 @@ Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Animación:** pasos pesados; al anclarse baja el cuerpo y clava soportes en el piso.
 
 **Enfrentamiento:** Vanta decide cuándo y dónde se pelea; Bastión decide cuánto cuesta acercarse. La meta es que cada
-uno gane entre el 45 y el 55 % de las partidas.
+uno gane entre el 45 y el 55 % de las partidas. La vida inicial (34 y 44) se bajó a 30 y 36 porque, simulando partidas
+de la IA con el mismo mazo en ambos robots, Vanta ganaba solo el 39 %; con estos valores gana cerca del 50 %.
 
 ## Tropas
 

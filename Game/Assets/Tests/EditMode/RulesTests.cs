@@ -15,7 +15,7 @@ namespace CardGame.Core.Tests
         {
             var s = new Scenario(at: "C2", rivalAt: "D6", energy: 6).Equip(1, "blindaje_compuesto");
             s.Me.Hp = 30;
-            s.Rival.Hp = 40;
+            s.Rival.Hp = 34;
             s.State.Players[0].Scrap = 5;
             s.State.Players[1].Scrap = 3;
             var bird = s.Troop(1, "colibri", "E5");
@@ -24,7 +24,7 @@ namespace CardGame.Core.Tests
             s.Play(1, "muralla", "D5").Play(1, "granada", "D3").Shoot(1);
             s.Resolve();
 
-            Assert.AreEqual(34, s.Rival.Hp);
+            Assert.AreEqual(28, s.Rival.Hp);
             Assert.AreEqual(23, s.Me.Hp);
             Assert.AreEqual(C("D4"), s.Me.Cell);
             Assert.AreEqual(C("E5"), s.Find(bird).Cell);
@@ -204,6 +204,7 @@ namespace CardGame.Core.Tests
             s.Basic(0, Target.Unit(bird.Id)).Resolve();
             Assert.IsNull(s.Find(bird));
             Assert.AreEqual(32, s.Me.Hp);
+            Assert.AreEqual(bird.Id, s.Events.Single(e => e.Type == EventType.Destroyed).UnitId);
             Assert.AreEqual(4, s.State.Players[0].Scrap, "2 + depósito + baja");
         }
 
@@ -225,11 +226,11 @@ namespace CardGame.Core.Tests
             Assert.AreEqual(expected, s.Shoot(0).Shoot(1).Resolve().State.Outcome);
         }
 
-        [TestCase(12, 0), TestCase(13, 2), TestCase(14, 4), TestCase(15, 6)]
-        public void Sobrecarga_DesdeElTurno13(int turn, int loss)
+        [TestCase(-1, 0), TestCase(0, 2), TestCase(1, 4), TestCase(2, 6)]
+        public void Cierre_QuitaVidaCrecienteAPartirDelTurnoLimite(int offset, int loss)
         {
             var s = new Scenario();
-            s.State.Turn = turn;
+            s.State.Turn = s.State.Catalog.Rules.OverloadTurn + offset;
             s.Resolve();
             Assert.AreEqual(34 - loss, s.Me.Hp);
             Assert.AreEqual(44 - loss, s.Rival.Hp);

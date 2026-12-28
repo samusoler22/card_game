@@ -7,8 +7,8 @@ namespace CardGame.Core
         {
             var c = new Catalog { StockWeapon = Attack(3, DamageType.Ballistic, Aim.Guided, 3) };
 
-            c.Add(new MainDef { Id = "vanta", Name = "Vanta", Hp = 34, Move = 3, Passive = Passive.Trail });
-            c.Add(new MainDef { Id = "bastion", Name = "Bastión", Hp = 44, Move = 2, Passive = Passive.Anchor });
+            c.Add(new MainDef { Id = "vanta", Name = "Vanta", Hp = 30, Move = 3, Passive = Passive.Trail });
+            c.Add(new MainDef { Id = "bastion", Name = "Bastión", Hp = 36, Move = 2, Passive = Passive.Anchor });
 
             var rail = Attack(5, DamageType.Ballistic, Aim.Line, 5);
             rail.Penetration = 2;
@@ -52,7 +52,51 @@ namespace CardGame.Core
             c.AddSupport("corrosion", "Corrosión", 2, SupportEffect.Corrosion, 2, range: 3, turns: 2);
             c.AddSupport("interferencia", "Interferencia", 2, SupportEffect.Interference, 2);
             c.AddSupport("pulso_emp", "Pulso EMP", 3, SupportEffect.Emp, 2, range: 3);
+            c.AddLoadouts();
             return c;
+        }
+
+        private void AddLoadouts()
+        {
+            var starterPieces = new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas" };
+            StarterLoadouts.Add(Build("Asalto veloz", "vanta", starterPieces,
+                "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
+            StarterLoadouts.Add(Build("Línea firme", "bastion", starterPieces,
+                "colibri:1 muralla:2 chatarrero:1 nodriza:2 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2 municion_perforante:1"));
+
+            Rivals.Add(new RivalDef
+            {
+                Id = "oxido", Name = "Óxido", Description = "Agresivo y casi todo balístico. Comprá armadura a tiempo.",
+                Aggression = 1.3f, Adaptation = 0.6f,
+                Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras" },
+                    "colibri:2 rafaga:2 granada:2 golpe_piston:2 misil_cazador:2 mina:2 impulso:2 municion_perforante:2 sobremarcha:2 corrosion:1 placas_emergencia:1")
+            });
+            Rivals.Add(new RivalDef
+            {
+                Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
+                Aggression = 0.9f, Adaptation = 0.8f,
+                Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas" },
+                    "lince:2 nodriza:1 faro:1 muralla:1 colibri:2 lanza_termica:2 granada:2 misil_cazador:2 barrera:2 placas_emergencia:2 reparacion:1 interferencia:1 chatarrero:1")
+            });
+            Rivals.Add(new RivalDef
+            {
+                Id = "relevo", Name = "Relevo", Description = "Cambia de piezas según las tuyas. Adaptate más de una vez.",
+                Aggression = 1f, Adaptation = 1.6f,
+                Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras" },
+                    "lince:2 nodriza:2 faro:1 chatarrero:1 modulo_combate:1 lanza_termica:2 misil_cazador:2 sobrecarga:1 barrera:1 placas_emergencia:1 reparacion:2 corrosion:1 pulso_emp:1 interferencia:1 impulso:1")
+            });
+        }
+
+        private static Loadout Build(string name, string main, string[] hangar, string deck)
+        {
+            var loadout = new Loadout { Name = name, MainId = main };
+            loadout.Hangar.AddRange(hangar);
+            foreach (var entry in deck.Split(' '))
+            {
+                var parts = entry.Split(':');
+                for (int i = 0; i < int.Parse(parts[1]); i++) loadout.Deck.Add(parts[0]);
+            }
+            return loadout;
         }
 
         private static AttackDef Attack(int damage, DamageType type, Aim aim, int range) =>
