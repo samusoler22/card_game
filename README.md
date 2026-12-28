@@ -1,0 +1,108 @@
+<div align="center">
+
+# Duelo de Mechas
+
+**Combate táctico de cartas entre robots, en una arena holográfica.**
+
+Planeás en secreto, tu rival también, y después todo se resuelve a la vez.
+
+![Un turno completo: los robots se equipan, se mueven y se cruzan disparos de plasma](docs/imagenes/turno.gif)
+
+![Unity 6](https://img.shields.io/badge/Unity-6000.7-35C9E8?style=flat-square&logo=unity&logoColor=white)
+![Blender](https://img.shields.io/badge/Blender-5.3-FF8A3D?style=flat-square&logo=blender&logoColor=white)
+![Estado: en desarrollo](https://img.shields.io/badge/estado-en%20desarrollo-F2C94C?style=flat-square)
+
+</div>
+
+## La idea
+
+Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot principal y gana quien destruye al otro.
+
+- **Anticipate.** Los dos planean al mismo tiempo. Un ataque fijo pega en la casilla que elegiste, esté quien esté: hay que adivinar adónde va a ir el rival.
+- **El mazo pelea.** 20 cartas de ataques, defensas, trampas y tropas que actúan solas. Se pagan con energía.
+- **El hangar adapta.** Con la chatarra que juntás comprás armas, armaduras y piernas en plena partida. ¿Te atacan con energía? Poné escudo. ¿Se cubre detrás de los obstáculos? Comprá el mortero.
+
+## Elegí tu robot
+
+![Menú con los robots Vanta y Bastión y los tres rivales](docs/imagenes/menu.png)
+
+| Robot | Vida | Movimiento | Pasiva | Cómo se juega |
+|---|---|---|---|---|
+| **Vanta** | 30 | 3 | Si recorre 3 o más casillas, el golpe más fuerte le hace 2 menos | Flanquear, esquivar y no quedarse quieto |
+| **Bastión** | 36 | 2 | Si no se mueve, suma 1 de armadura y 1 de escudo | Plantarse en una zona y sostenerla |
+
+Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
+
+## Armá tu mazo
+
+![Hangar con las piezas y todas las cartas](docs/imagenes/hangar.png)
+
+Hay 25 cartas y 9 piezas. Las ilustraciones son renders de Blender hechos con los mismos modelos del juego:
+
+![Doce ilustraciones de cartas](docs/imagenes/cartas.png)
+
+## Cómo se resuelve un turno
+
+| Fase | Qué pasa |
+|---|---|
+| **1. Equipar** | Se revelan las piezas compradas |
+| **2. Soporte** | Reparaciones, defensas, mejoras y debilitamientos |
+| **3. Desplegar** | Aparecen tropas y minas |
+| **4. Mover** | Primero los robots principales, a la vez; después las tropas |
+| **5. Atacar** | Todo el daño es simultáneo |
+| **6. Cierre** | Se controlan los depósitos, se cobra chatarra y se roba una carta |
+
+Al terminar, el juego te cuenta cómo se definió y qué podrías cambiar:
+
+![Pantalla de victoria con la comparación entre los dos robots](docs/imagenes/victoria.png)
+
+## Cómo probarlo
+
+Todavía no hay una versión para descargar: se juega desde Unity.
+
+1. Instalá [Git LFS](https://git-lfs.com) y **Unity 6000.7.1f1** desde Unity Hub.
+2. Cloná el repositorio:
+   ```bash
+   git lfs install
+   git clone https://github.com/samusoler22/card_game.git
+   ```
+3. En Unity Hub elegí **Add project from disk** y seleccioná la carpeta `Game`.
+4. Abrí la escena `Assets/Scenes/Partida.unity` y apretá ▶.
+
+### Controles
+
+| Tecla | Acción |
+|---|---|
+| Mouse | Moverse, elegir cartas y objetivos |
+| `1` a `8` | Elegir una carta de la mano |
+| `Q` | Ataque básico |
+| `E` | Ver las casillas que amenaza el rival |
+| `C` | Limpiar el plan |
+| `Espacio` | Resolver el turno |
+| `Esc` | Cancelar |
+
+En **Opciones** se puede reducir el movimiento de la interfaz y la cámara.
+
+## Cómo está hecho
+
+| Carpeta | Contenido |
+|---|---|
+| `Game/Assets/Scripts/Core` | Las reglas, en C# puro: con el mismo plan, siempre el mismo resultado |
+| `Game/Assets/Scripts/AI` | El rival. No ve tu plan: simula los suyos contra tus respuestas probables |
+| `Game/Assets/Scripts/View` | Tablero, animaciones e interfaz. Muestra lo que pasó, no decide reglas |
+| `Game/Assets/Tests` | Pruebas de reglas y partidas completas en la escena real |
+| `Art/Blender` | Los modelos y las ilustraciones, generados con scripts de Python |
+| `docs` | El diseño: [mecánicas](docs/mecanicas.md), [personajes](docs/personajes.md) y [cartas](docs/cartas.md) |
+
+## Estado
+
+- [x] Reglas completas, IA y tres rivales
+- [x] Modelos, ilustraciones, interfaz y animaciones
+- [ ] Torneo con desbloqueos
+- [ ] Sonido, tutorial y versiones para Mac y Windows
+- [ ] Partidas online
+
+## Créditos
+
+Inspirado en *Custom Robo*, con nombres, robots y diseños originales. Tipografía
+[Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch), con licencia OFL.
