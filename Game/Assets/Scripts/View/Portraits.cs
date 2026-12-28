@@ -12,6 +12,7 @@ namespace CardGame.View
         private static readonly Vector3 Studio = new Vector3(0, -500, 0);
 
         private readonly Dictionary<(string, int, int, int), RenderTexture> _photos = new Dictionary<(string, int, int, int), RenderTexture>();
+        private readonly Dictionary<string, StageActor> _actors = new Dictionary<string, StageActor>();
         private readonly ModelPainter _painter;
 
         public Portraits(ArtSet art) { _painter = new ModelPainter(art); }
@@ -26,6 +27,35 @@ namespace CardGame.View
             return view;
         }
 
+        /// <summary>Recuadro con el robot en vivo. Con el mismo lugar devuelve el mismo robot, así no arranca de nuevo al redibujar.</summary>
+        public VisualElement Live(string place, string id, int owner, bool selected, float width, float height)
+        {
+            if (!_actors.TryGetValue(place, out var actor))
+            {
+                actor = StageActor.Create(_painter, id, owner, _actors.Count, Mathf.RoundToInt(width), Mathf.RoundToInt(height));
+                if (actor == null) return View(id, owner, width, height);
+                _actors[place] = actor;
+            }
+            actor.Selected = selected;
+            var view = Ui.Box(Palette.Art).Size(width, height);
+            view.pickingMode = PickingMode.Ignore;
+            view.style.backgroundImage = Background.FromRenderTexture(actor.Photo);
+            return view;
+        }
+
+        /// <summary>El robot de ese lugar se luce; no hace nada si no hay.</summary>
+        public void Perform(string place)
+        {
+            if (_actors.TryGetValue(place, out var actor)) actor.Perform();
+        }
+
+        /// <summary>Al salir del menú se apagan los robots en vivo, para no gastar en lo que no se ve.</summary>
+        public void CloseStage()
+        {
+            foreach (var actor in _actors.Values) if (actor != null) UnityEngine.Object.Destroy(actor.gameObject);
+            _actors.Clear();
+        }
+
         private RenderTexture Take(string id, int owner, int width, int height)
         {
             var key = (id, owner, width, height);
@@ -36,22 +66,10 @@ namespace CardGame.View
 
             // De espaldas al eje, para que la luz de la escena le dé de frente.
             model.transform.SetPositionAndRotation(Studio, Quaternion.Euler(0, 180, 0));
-            var bounds = new Bounds();
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
-                if (bounds.size == Vector3.zero) bounds = renderer.bounds; else bounds.Encapsulate(renderer.bounds);
-
-            photo = new RenderTexture(width * 2, height * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4, name = "Retrato " + id };
-            var camera = new GameObject("Retratista").AddComponent<Camera>();
+            var camera = Shoot(BoundsOf(model), width, height, 0.86f);
+            photo = camera.targetTexture;
+            photo.name = "Retrato " + id;
             camera.enabled = false;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Palette.Art;
-            camera.fieldOfView = 24;
-            camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = 40;
-            camera.targetTexture = photo;
-            camera.aspect = width / (float)height;
-            camera.transform.rotation = Quaternion.LookRotation(new Vector3(0.5f, -0.42f, 1));
-            camera.transform.position = bounds.center - camera.transform.forward * Fit(camera, bounds) * 0.86f;
             camera.Render();
             camera.targetTexture = null;
             // Destroy recién actúa al final del cuadro; apagarlos evita que salgan en la foto siguiente.
@@ -61,6 +79,30 @@ namespace CardGame.View
             UnityEngine.Object.Destroy(model);
             _photos[key] = photo;
             return photo;
+        }
+
+        internal static Bounds BoundsOf(GameObject model)
+        {
+            var bounds = new Bounds();
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                if (bounds.size == Vector3.zero) bounds = renderer.bounds; else bounds.Encapsulate(renderer.bounds);
+            return bounds;
+        }
+
+        /// <summary>Cámara que encuadra esa caja y dibuja en una textura propia. Con más margen entra también el movimiento.</summary>
+        internal static Camera Shoot(Bounds bounds, int width, int height, float margin)
+        {
+            var camera = new GameObject("Retratista").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Palette.Art;
+            camera.fieldOfView = 24;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = 15;
+            camera.targetTexture = new RenderTexture(width * 2, height * 2, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            camera.aspect = width / (float)height;
+            camera.transform.rotation = Quaternion.LookRotation(new Vector3(0.5f, -0.42f, 1));
+            camera.transform.position = bounds.center - camera.transform.forward * (Fit(camera, bounds) * margin);
+            return camera;
         }
 
         /// <summary>Distancia justa para que el modelo entre entero, con un margen que se recorta después: las esquinas de la caja suelen estar vacías.</summary>
@@ -78,6 +120,7 @@ namespace CardGame.View
 
         public void Dispose()
         {
+            CloseStage();
             foreach (var photo in _photos.Values)
             {
                 photo.Release();

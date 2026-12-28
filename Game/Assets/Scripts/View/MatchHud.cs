@@ -27,6 +27,8 @@ namespace CardGame.View
         private readonly Label[] _lifeTexts = new Label[2];
         private readonly Portraits _portraits;
         private readonly Shortcuts _keys;
+        private bool _deal;
+        private int _phase = int.MinValue;
 
         /// <summary>Vida que flota sobre una unidad.</summary>
         private sealed class Tag
@@ -105,7 +107,13 @@ namespace CardGame.View
 
             _hand.Clear();
             var hand = state.Players[viewer].Hand;
-            for (int i = 0; i < hand.Count; i++) _hand.Add(HandCard(state, planner, i, selectedCard == i, hand.Count));
+            for (int i = 0; i < hand.Count; i++)
+            {
+                var face = HandCard(state, planner, i, selectedCard == i, hand.Count);
+                if (_deal) face.Appear(i * 45, face.style.opacity.value);
+                _hand.Add(face);
+            }
+            _deal = false;
 
             _actions.Clear();
             if (!planning) return;
@@ -285,6 +293,22 @@ namespace CardGame.View
             _prompt.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
+        /// <summary>La próxima vez que se dibuje, la mano se reparte carta por carta.</summary>
+        public void Deal() => _deal = true;
+
+        /// <summary>Cartel breve sobre el tablero, que no intercepta el mouse.</summary>
+        public void Announce(string text)
+        {
+            var label = Ui.Text(text.ToUpper(), 64, bold: true).Outlined();
+            label.style.letterSpacing = 8;
+            var layer = Ui.Layer();
+            layer.style.alignItems = Align.Center;
+            layer.style.top = 300;
+            _overlay.Add(layer.With(label.Appear()));
+            layer.schedule.Execute(() => label.style.opacity = 0).StartingIn(750);
+            layer.schedule.Execute(layer.RemoveFromHierarchy).StartingIn(1000);
+        }
+
         /// <summary>Marca la fase en curso; -1 es el momento de planear.</summary>
         public void SetPhase(int active)
         {
@@ -294,9 +318,14 @@ namespace CardGame.View
                 var ink = i == active ? Palette.Background : i < active ? Palette.Text : Palette.Muted;
                 var chip = Ui.Row(i < active ? new IconView(Icon.Check, Ui.Body, Palette.Good) : new IconView(IconView.Of(i), Ui.Body, ink),
                     Ui.Text(i < 0 ? "Planear" : Texts.Phases[i], Ui.Body, ink, i == active).Gap(0, 7)).Pad(8).Gap(0, 4);
-                if (i == active) chip.Skin(Palette.Scrap, Palette.Scrap, cut: 8);
+                if (i == active)
+                {
+                    chip.Skin(Palette.Scrap, Palette.Scrap, cut: 8);
+                    if (active != _phase) chip.Appear();
+                }
                 _phases.Add(chip);
             }
+            _phase = active;
         }
 
         public void SetSpeed(int speed) => _speed.text = "x" + speed;
@@ -374,6 +403,8 @@ namespace CardGame.View
                 float t = (Time.time - start) / seconds;
                 label.style.top = Mathf.Max(point.y - 60, TopBar + 54) - (Preferences.LessMotion ? 0 : 50 * t);
                 label.style.opacity = 1 - t * t;
+                // Entra grande y se asienta, para llamar la atención sobre el golpe.
+                if (!Preferences.LessMotion) label.style.scale = new Scale(Vector2.one * Mathf.Lerp(1.5f, 1, Mathf.Clamp01(t * 6)));
                 if (t >= 1) label.RemoveFromHierarchy();
             }).Every(16).Until(() => label.parent == null);
         }

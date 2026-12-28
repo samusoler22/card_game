@@ -120,3 +120,12 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 - [N] Atajos: 1 a 8 eligen carta, Q ataca, E muestra amenazas, C limpia, Espacio resuelve y Esc cancela.
 - [N] Los retratos se sacan de los modelos al abrir el juego: si cambia un modelo, su retrato se actualiza solo.
 - [N] Letra Chakra Petch, de uso libre (licencia OFL, incluida en `Game/Assets/Art/Fonts/`).
+
+### Animaciones
+
+- [N] Cada ataque viaja distinto: ráfaga guiada balística, enjambre de energía en abanico, proyectil en arco si es de área o ignora obstáculos, y rayo con carga previa si es en línea.
+- [N] Un anillo sube por la unidad si el efecto la ayuda y baja si la perjudica: la dirección se entiende sin depender del color.
+- [N] Vanta deja estela al deslizarse. Bastión camina con pasos pesados y se ancla al quedarse quieto.
+- [N] Los efectos no cambian reglas ni resultados: solo muestran lo que ya se resolvió.
+- [N] "Reducir movimiento" apaga el temblor de cámara y los crecimientos y desplazamientos de la interfaz; quedan los fundidos.
+- [N] En el menú los robots están vivos: el elegido, o el que tenga el mouse encima, corre o marcha en el lugar y dispara. Con "Reducir movimiento" quedan quietos, y se apagan al salir del menú.

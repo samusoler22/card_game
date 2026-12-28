@@ -92,7 +92,10 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
 
+            // Los dos robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
+            Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
+            Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "los robots del menú siguen gastando durante la partida");
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             app.Match.StepSeconds = 0;
             var own = app.Match.State.Players[0];
@@ -124,6 +127,8 @@ namespace CardGame.PlayTests
             yield return Press(keyboard, Key.Space);
             Assert.AreEqual(2, app.Match.State.Turn, "el atajo resolvió el turno detrás del cartel");
             while (root.Q("dialogo") != null) { root.Q("dialogo").RemoveFromHierarchy(); yield return null; }
+            // Este turno se juega animado, para que también se prueben los efectos.
+            app.Match.StepSeconds = 0.06f;
             yield return Press(keyboard, Key.Space);
             limit = Time.realtimeSinceStartup + 10;
             while (app.Match.State.Turn == 2 && Time.realtimeSinceStartup < limit) yield return null;

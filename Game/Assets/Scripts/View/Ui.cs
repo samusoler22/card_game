@@ -241,6 +241,21 @@ namespace CardGame.View
             return e;
         }
 
+        /// <summary>Aparece con un fundido corto y un crecimiento mínimo. Con menos movimiento queda solo el fundido.</summary>
+        public static T Appear<T>(this T e, int delay = 0, float opacity = 1) where T : VisualElement
+        {
+            e.style.opacity = 0;
+            if (!Preferences.LessMotion) e.style.scale = new Scale(Vector2.one * 0.95f);
+            e.schedule.Execute(() =>
+            {
+                e.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { "opacity", "scale" };
+                e.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(180, TimeUnit.Millisecond) };
+                e.style.opacity = opacity;
+                e.style.scale = new Scale(Vector2.one);
+            }).StartingIn(delay + 20);
+            return e;
+        }
+
         /// <summary>Crece apenas bajo el mouse, salvo que el jugador pida menos movimiento.</summary>
         public static T Grow<T>(this T e) where T : VisualElement
         {

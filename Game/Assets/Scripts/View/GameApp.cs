@@ -25,7 +25,7 @@ namespace CardGame.View
         private readonly List<FontAsset> _fonts = new List<FontAsset>();
         private Portraits _portraits;
         private VisualElement _help;
-        private string _hovered;
+        private string _hovered, _screen;
         private float _hoverStart;
         private LoadoutEditor[] _editors;
         private int _loadout, _rival;
@@ -86,7 +86,7 @@ namespace CardGame.View
                 if (left) style.left = at.xMax + 8; else style.right = area.width - at.xMin + 8;
                 if (top) style.top = Mathf.Max(8, at.yMin); else style.bottom = Mathf.Max(8, area.height - at.yMax);
             }
-            _root.Add(_help);
+            _root.Add(_help.Appear());
         }
 
         /// <summary>Fuentes propias por sesión: la predeterminada comparte su textura con el editor y puede quedar ilegible.</summary>
@@ -146,7 +146,7 @@ namespace CardGame.View
                     Ui.Text(Texts.Passive(main, _catalog.Rules), Ui.Body).Gap(8),
                     Ui.Text($"Mazo: {(_editors[i].IsOriginal ? _catalog.StarterLoadouts[i].Name : "armado por vos")}", Ui.Body, Palette.Muted).Gap(8));
                 text.pickingMode = PickingMode.Ignore;
-                robots.Add(Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(420).With(_portraits.View(main.Id, 0, 410, 390), text));
+                robots.Add(Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(420).With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 410, 390), text));
             }
             var problem = _editors[_loadout].Problem;
             var mine = Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots,
@@ -165,7 +165,7 @@ namespace CardGame.View
                 text.style.flexBasis = 0;
                 var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(height: 198).Gap(8);
                 option.style.flexDirection = FlexDirection.Row;
-                rivals.Add(option.With(_portraits.View(main.Id, 1, 210, 188), text));
+                rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, main.Id, 1, _rival == i, 210, 188), text));
             }
             var levels = Ui.Row(Ui.Text("Dificultad", Ui.Strong, Palette.Muted, true));
             foreach (var (level, name) in new[] { (Difficulty.Easy, "Fácil"), (Difficulty.Normal, "Normal"), (Difficulty.Hard, "Difícil") })
@@ -178,6 +178,9 @@ namespace CardGame.View
             var body = Ui.Box(row: true).Gap(28).With(mine, theirs);
             page.With(header, body, Ui.Space(), Ui.Row(Ui.Space(), start));
             _root.Add(page);
+            // Solo al entrar: si se cambió una opción, la pantalla ya estaba a la vista.
+            if (_screen != "menu") page.Appear();
+            _screen = "menu";
             Focus(page, focused ?? "jugar");
         }
 
@@ -209,20 +212,25 @@ namespace CardGame.View
         public void ShowHangar()
         {
             Clear();
+            _portraits.CloseStage();
             var hangar = new HangarScreen(_catalog, _editors[_loadout], _portraits, ShowMenu);
-            _root.Add(hangar.Root);
+            _root.Add(hangar.Root.Appear());
+            _screen = "hangar";
         }
 
         private VisualElement Option(string name, bool selected, Color color, Action choose)
         {
             var box = Ui.Box().Pad(5).Skin(selected ? Palette.PanelLight : Palette.Panel, selected ? color : Palette.Line, selected ? 4 : 1, 0, interactive: true).OnPress(() => { choose(); ShowMenu(); });
             box.style.marginRight = 16;
+            box.RegisterCallback<PointerEnterEvent>(_ => _portraits.Perform(name));
             return Named(box, name);
         }
 
         public void StartMatch(int seed)
         {
             Clear();
+            _portraits.CloseStage();
+            _screen = "partida";
             var rival = _catalog.Rivals[_rival];
             var state = MatchFactory.Create(_catalog, Board.Default(), _editors[_loadout].Current, rival.Loadout, unchecked((uint)seed));
             var keys = new Shortcuts();
@@ -261,7 +269,7 @@ namespace CardGame.View
 
         private void ShowOptions()
         {
-            Dialog("Opciones", Palette.Mine, "Reducir movimiento quita el crecimiento de las cartas, la caída de las barras y el desplazamiento de los números.", true,
+            Dialog("Opciones", Palette.Mine, "Reducir movimiento deja quietos a los robots del menú y quita el crecimiento de las cartas, la caída de las barras, el desplazamiento de los números y el temblor de la cámara.", true,
                 Ui.Button("Reducir movimiento: " + (Preferences.LessMotion ? "sí" : "no"), () =>
                 {
                     Preferences.LessMotion = !Preferences.LessMotion;
@@ -284,7 +292,7 @@ namespace CardGame.View
             var row = Ui.Row().Gap(24);
             if (closable) row.Add(Ui.Button("Entendido", Close, Palette.Good));
             row.With(buttons);
-            shade.Add(Ui.Box(padding: 34).Size(860).Skin(Palette.Panel, color, 2, 22).With(Ui.Text(title, 38, color, true), Ui.Text(body, Ui.Strong).Gap(14), row));
+            shade.Add(Ui.Box(padding: 34).Size(860).Skin(Palette.Panel, color, 2, 22).With(Ui.Text(title, 38, color, true), Ui.Text(body, Ui.Strong).Gap(14), row).Appear());
             if (closable) shade.RegisterCallback<NavigationCancelEvent>(_ => Close());
             _root.Add(shade);
             shade.schedule.Execute(() => row.Q<Button>()?.Focus());

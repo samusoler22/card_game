@@ -27,12 +27,16 @@ namespace CardGame.View
         public readonly Dictionary<int, UnitView> Units = new Dictionary<int, UnitView>();
 
         private ModelPainter _painter;
+        public Effects Effects { get; private set; }
         private Board _board;
 
         public void Build(Board board, ArtSet art)
         {
             _board = board;
             _painter = new ModelPainter(art);
+            Effects = new GameObject("Efectos").AddComponent<Effects>();
+            Effects.transform.SetParent(transform, false);
+            Effects.Setup(_painter);
             Model("mesa", transform, 0);
             for (int x = 0; x < board.Width; x++)
                 for (int y = 0; y < board.Height; y++)
@@ -131,6 +135,7 @@ namespace CardGame.View
             view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
             view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza");
+            view.Animator.Gait(unit.DefId == "bastion", unit.DefId == "vanta" ? Effects : null, Effects, Palette.Of(unit.Owner));
             Units[unit.Id] = view;
             return view;
         }
@@ -151,7 +156,11 @@ namespace CardGame.View
             var anchors = slot == Slot.Weapon ? new[] { "Ancla_Arma" } : slot == Slot.Armor ? new[] { "Ancla_Armadura" } : new[] { "Ancla_Pierna_D", "Ancla_Pierna_I" };
             if (pieceId != null)
                 foreach (var name in anchors)
-                    if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner) is GameObject piece) view.WornModels[index].Add(piece);
+                    if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner) is GameObject piece)
+                    {
+                        view.WornModels[index].Add(piece);
+                        view.Animator.Pop(piece.transform);
+                    }
             if (slot == Slot.Weapon && view.Animator.Part("Arma_serie") is Transform stock) stock.gameObject.SetActive(view.WornModels[index].Count == 0);
             view.Animator.Refresh();
         }
@@ -190,9 +199,6 @@ namespace CardGame.View
             }
             if (target != null) target.position = end;
         }
-
-        public void ShowBeam(Vector3 from, Cell to, Color color, float seconds) =>
-            Destroy(Beam(from, World(to) + Vector3.up * 0.4f, color, 0.07f, 4), seconds);
 
         private GameObject Beam(Vector3 from, Vector3 to, Color color, float width, float glow = 1.2f)
         {

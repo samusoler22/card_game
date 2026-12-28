@@ -24,6 +24,9 @@ namespace CardGame.View
         private BoardView _board;
         private MatchHud _hud;
         private Camera _camera;
+        private Vector3 _cameraHome;
+        private float _shake;
+        private bool _shaken;
         private RivalDef _rival;
         private Difficulty _difficulty;
         private System.Random _random;
@@ -48,6 +51,7 @@ namespace CardGame.View
             _hud = hud;
             _keys = keys;
             _camera = camera;
+            _cameraHome = camera.transform.position;
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();
             _board.transform.SetParent(transform);
@@ -79,6 +83,8 @@ namespace CardGame.View
             var random = new System.Random(_random.Next());
             _rivalPlan = Task.Run(() => AiPlayer.Choose(snapshot, 1 - Viewer, _rival, _difficulty, random));
             _hud.SetPhase(-1);
+            _hud.Deal();
+            if (StepSeconds > 0) _hud.Announce("Turno " + State.Turn);
             Redraw();
         }
 
@@ -297,6 +303,7 @@ namespace CardGame.View
                         else
                         {
                             var troop = State.Catalog.Cards[e.Ref].Troop;
+                            if (Step > 0) _board.Effects.Projection(_board.World(e.To), Palette.Of(e.Player));
                             _board.Add(new Unit { Id = e.UnitId, Owner = e.Player, Troop = troop, Cell = e.To, Hp = troop.Hp, MaxHp = troop.Hp });
                         }
                         yield return Wait(1.2f);
@@ -304,10 +311,12 @@ namespace CardGame.View
                     case EventType.MineDestroyed:
                         _hud.Float("¡Explota!", Palette.Energy, _board.World(e.To), _camera, 0.9f);
                         _board.RemoveMine(e.To);
+                        Explode(_board.World(e.To) + Vector3.up * 0.1f, Palette.Energy, 0.8f);
                         yield return Wait(0.8f);
                         break;
                     case EventType.MineTriggered:
                         _board.RemoveMine(e.To);
+                        Explode(_board.World(e.To) + Vector3.up * 0.1f, Palette.Energy, 0.8f);
                         break;
                     case EventType.AttackFired:
                         if (_board.Units.TryGetValue(e.UnitId, out var shooter))
@@ -315,8 +324,9 @@ namespace CardGame.View
                             shooter.Animator.Face(_board.World(e.To) - _board.World(e.From));
                             shooter.Animator.Recoil();
                         }
-                        _board.ShowBeam(shooter != null ? shooter.Animator.Muzzle : _board.World(e.From) + Vector3.up * 0.7f, e.To, Palette.Of(Texts.AttackOf(State.Catalog, e.Ref).Type), Step * 2);
-                        yield return Wait(1.4f);
+                        var muzzle = shooter != null ? shooter.Animator.Muzzle : _board.World(e.From) + Vector3.up * 0.7f;
+                        if (Step > 0) yield return _board.Effects.Shoot(muzzle, _board.World(e.To) + Vector3.up * 0.45f, Texts.AttackOf(State.Catalog, e.Ref), Step * 1.3f);
+                        yield return Wait(0.2f);
                         break;
                     case EventType.AttackMissed:
                         _hud.Float(Texts.ShortMiss(e.Reason), Palette.Muted, _board.World(e.To), _camera, 0.9f);
@@ -335,10 +345,16 @@ namespace CardGame.View
                     case EventType.EffectResisted:
                         if (e.Type == EventType.PieceEquipped) _board.Wear(_board.Units[e.UnitId], State.Catalog.Pieces[e.Ref].Slot, e.Ref);
                         int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
+                        bool harmful = State.Catalog.Cards.TryGetValue(e.Ref, out var played) && Texts.Kind(played) == "Debuff";
+                        if (Step > 0) _board.Effects.Aura(_board.Units[subject].Root.position, harmful ? Palette.Bad : Palette.Of(e.Player), _board.Units[subject].Height, !harmful);
                         _hud.Float(Texts.NameOf(State.Catalog, e.Ref), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
                         yield return Wait(2.8f);
                         break;
+                    case EventType.DepotControlled:
+                        if (Step > 0) _board.Effects.Projection(_board.World(e.To), Palette.Scrap);
+                        break;
                     case EventType.Destroyed:
+                        Explode(_board.Units[e.UnitId].Root.position + Vector3.up * 0.4f, Palette.Of(_board.Units[e.UnitId].Owner), _board.Units[e.UnitId].IsMain ? 2 : 1);
                         if (_board.Units[e.UnitId].IsMain) _board.Units[e.UnitId].Animator.Dissolve();
                         else _board.Remove(e.UnitId);
                         yield return Wait(1f);
@@ -353,8 +369,26 @@ namespace CardGame.View
             var view = _board.Units[id];
             view.Hp += amount;
             if (amount < 0) view.Animator.Hit();
+            if (Step > 0)
+            {
+                if (amount < 0) _board.Effects.Burst(view.Root.position + Vector3.up * (view.Height * 0.55f), color, 8 - amount * 2, 2.6f);
+                else _board.Effects.Aura(view.Root.position, color, view.Height, true);
+            }
+            if (amount < 0 && view.IsMain) Shake(-amount * 0.02f);
             if (view.IsMain) _hud.SetLife(view.Owner, view.Hp, view.MaxHp);
             _hud.Float((amount > 0 ? "+" : "") + amount, color, view.Root.position + Vector3.up * view.Height, _camera, 0.9f);
+        }
+
+        private void Explode(Vector3 at, Color color, float force)
+        {
+            if (Step <= 0) return;
+            _board.Effects.Explosion(at, color, force);
+            Shake(0.06f * force);
+        }
+
+        private void Shake(float strength)
+        {
+            if (Step > 0 && !Preferences.LessMotion) _shake = Mathf.Min(0.16f, Mathf.Max(_shake, strength));
         }
 
         private object Wait(float steps) => Step <= 0 ? null : new WaitForSeconds(Step * steps);
@@ -364,6 +398,8 @@ namespace CardGame.View
         private void Update()
         {
             if (_hud == null) return;
+            // El temblor se aplica después de ubicar la interfaz, para que solo se mueva el tablero.
+            if (_shaken) { _camera.transform.position = _cameraHome; _shaken = false; }
             _hud.TrackUnits(_board.Units.Values, _camera);
             if (IsPlanning && !_hud.Blocked) Keyboard();
             var mouse = Mouse.current;
@@ -397,7 +433,19 @@ namespace CardGame.View
                     if (_keys.Cards[i].WasPressedThisFrame()) { OnCard(i); return; }
         }
 
-        private void OnDestroy() => _keys?.Dispose();
+        private void LateUpdate()
+        {
+            if (_shake <= 0) return;
+            _camera.transform.position = _cameraHome + (Vector3)(UnityEngine.Random.insideUnitCircle * _shake);
+            _shaken = true;
+            _shake = Mathf.MoveTowards(_shake, 0, Time.deltaTime * 0.35f);
+        }
+
+        private void OnDestroy()
+        {
+            _keys?.Dispose();
+            if (_shaken && _camera != null) _camera.transform.position = _cameraHome;
+        }
 
         private void ShowTip(Cell? cell, Vector2 at)
         {

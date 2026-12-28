@@ -6,7 +6,7 @@ namespace CardGame.View
     /// <summary>Vida de un modelo hecho por código: respira, se inclina al moverse, gira, retrocede y se materializa.</summary>
     public sealed class UnitAnimator : MonoBehaviour
     {
-        private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight");
+        private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight"), RevealBase = Shader.PropertyToID("_RevealBase");
 
         private readonly Dictionary<string, (Transform part, Vector3 position, Quaternion rotation)> _parts = new Dictionary<string, (Transform, Vector3, Quaternion)>();
         private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>();
@@ -16,7 +16,14 @@ namespace CardGame.View
         private MaterialPropertyBlock _block;
         private Vector3 _last, _velocity;
         private float _yaw, _recoil, _flash, _reveal, _revealSpeed = 2.2f, _phase, _height;
-        private bool _flies, _vanishing;
+        private bool _flies, _vanishing, _heavy;
+        private Effects _trail, _effects;
+        private Color _color;
+        private float _stride, _rest, _trailClock, _soles;
+        private readonly List<(Transform part, Vector3 size, float age)> _pops = new List<(Transform, Vector3, float)>();
+
+        /// <summary>Velocidad fingida, para correr o marchar sin salir del lugar.</summary>
+        public Vector3 March;
 
         public void Setup(Transform body, float yaw, float height, bool flies)
         {
@@ -37,6 +44,23 @@ namespace CardGame.View
                 if (part.name.StartsWith("Pata")) _legs.Add(part.name);
             }
             Refresh();
+        }
+
+        /// <summary>Cómo se desplaza: con pasos pesados, o deslizándose y dejando una estela.</summary>
+        public void Gait(bool heavy, Effects trail, Effects effects, Color color)
+        {
+            _heavy = heavy;
+            _trail = trail;
+            _effects = effects;
+            _color = color;
+            if (heavy) _soles = LowestFoot();
+        }
+
+        /// <summary>Una pieza recién puesta crece hasta su tamaño.</summary>
+        public void Pop(Transform part)
+        {
+            _pops.Add((part, part.localScale, 0));
+            part.localScale = Vector3.one * 0.01f;
         }
 
         /// <summary>Hay que llamarlo al agregar o quitar partes.</summary>
@@ -74,7 +98,7 @@ namespace CardGame.View
         {
             float dt = Time.deltaTime;
             if (dt <= 0 || _body == null) return;
-            var speed = (transform.position - _last) / dt;
+            var speed = (transform.position - _last) / dt + March;
             _last = transform.position;
             _velocity = Vector3.Lerp(_velocity, Vector3.ClampMagnitude(speed, 4), 1 - Mathf.Exp(-10 * dt));
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, _yaw, 0), 1 - Mathf.Exp(-12 * dt));
@@ -89,14 +113,10 @@ namespace CardGame.View
             _body.localRotation = Quaternion.Euler(local.z * 7f - _recoil * 5, 0, -local.x * 7f);
             _body.localPosition = new Vector3(0, _flies ? Mathf.Sin(time * 2.6f) * 0.035f : 0, -_recoil * 0.05f);
 
-            Turn("Torso", breath * 1.2f + moving * 8, Mathf.Sin(time * 0.7f) * 2.5f, 0);
             Turn("Cabeza", -moving * 8, Mathf.Sin(time * 0.9f + 1) * 7, 0);
-            Turn("Brazo_D", breath * 1.5f - _recoil * 14, 0, 0);
-            Turn("Brazo_I", breath * -1.5f + moving * 22, 0, 0);
-            Turn("Muslo_D", -moving * 16, 0, 0);
-            Turn("Muslo_I", moving * 12, 0, 0);
-            Turn("Canilla_I", moving * 14, 0, 0);
-            Shift("Cadera", new Vector3(0, breath * 0.006f - moving * 0.05f, 0));
+            if (_heavy) Stomp(dt, moving, breath);
+            else Glide(dt, moving, breath, time);
+            Grow(dt);
             Turn("Grua", 0, Mathf.Sin(time * 0.8f) * 14, 0);
             // Trote: se mueven juntas las patas opuestas (delantera derecha con trasera izquierda).
             foreach (var leg in _legs) Turn(leg, Mathf.Sin(time * 16 + (leg == "Pata_AD" || leg == "Pata_TI" ? 0 : Mathf.PI)) * 26 * moving, 0, 0);
@@ -104,6 +124,74 @@ namespace CardGame.View
             foreach (var halo in _halos) halo.Rotate(0, 50 * dt, 0, Space.Self);
             foreach (var rotor in _rotors) rotor.Rotate(0, 1400 * dt, 0, Space.Self);
             Apply();
+        }
+
+        /// <summary>Se desliza con las piernas en posición de carrera.</summary>
+        private void Glide(float dt, float moving, float breath, float time)
+        {
+            Turn("Torso", breath * 1.2f + moving * 8, Mathf.Sin(time * 0.7f) * 2.5f, 0);
+            Turn("Brazo_D", breath * 1.5f - _recoil * 14, 0, 0);
+            Turn("Brazo_I", breath * -1.5f + moving * 22, 0, 0);
+            Turn("Muslo_D", -moving * 16, 0, 0);
+            Turn("Muslo_I", moving * 12, 0, 0);
+            Turn("Canilla_I", moving * 14, 0, 0);
+            Shift("Cadera", new Vector3(0, breath * 0.006f - moving * 0.05f, 0));
+            _trailClock -= dt;
+            if (_trail == null || moving < 0.35f || _trailClock > 0) return;
+            _trailClock = 0.02f;
+            foreach (float height in new[] { 0.12f, 0.55f, 1.05f })
+                _trail.Emit(transform.position + Vector3.up * height + Random.insideUnitSphere * 0.12f, -_velocity * 0.15f, _color, 0.06f, 0.4f);
+        }
+
+        /// <summary>Camina paso a paso; quieto, baja el cuerpo y se ancla.</summary>
+        private void Stomp(float dt, float moving, float breath)
+        {
+            float before = Mathf.Sin(_stride);
+            _stride += dt * 11 * moving;
+            float swing = Mathf.Sin(_stride);
+            // Un pie toca el piso cada vez que las piernas se cruzan.
+            if (moving > 0.3f && before * swing < 0) _effects?.Wave(transform.position, _color, 0.45f, 12);
+            float rest = _rest;
+            _rest = Mathf.MoveTowards(_rest, moving < 0.1f ? 1 : 0, dt * 3.5f);
+            if (rest < 1 && _rest >= 1) _effects?.Wave(transform.position, _color, 0.55f, 16);
+
+            float bend = 24 * _rest;
+            foreach (var (side, phase) in new[] { ("D", swing), ("I", -swing) })
+            {
+                float lift = Mathf.Max(0, phase) * 26 * moving;
+                Turn("Muslo_" + side, -bend - phase * 24 * moving, 0, 0);
+                Turn("Canilla_" + side, bend * 2 + lift, 0, 0);
+                Turn("Pie_" + side, -bend, 0, 0);
+            }
+            // La cadera baja lo justo para que el pie de apoyo toque siempre el piso.
+            Shift("Cadera", Vector3.zero);
+            Shift("Cadera", new Vector3(0, _soles - LowestFoot(), 0));
+            Turn("Torso", breath * 0.8f + moving * 5 + 3 * _rest, swing * 6 * moving, 0);
+            Turn("Brazo_D", breath - _recoil * 14 + swing * 12 * moving, 0, 0);
+            Turn("Brazo_I", -breath - swing * 12 * moving, 0, 0);
+        }
+
+        private float LowestFoot()
+        {
+            float lowest = float.MaxValue;
+            foreach (var foot in new[] { "Pie_D", "Pie_I" })
+                if (_parts.TryGetValue(foot, out var entry) && entry.part != null) lowest = Mathf.Min(lowest, _body.InverseTransformPoint(entry.part.position).y);
+            return lowest == float.MaxValue ? 0 : lowest;
+        }
+
+        private void Grow(float dt)
+        {
+            for (int i = _pops.Count - 1; i >= 0; i--)
+            {
+                var (part, size, age) = _pops[i];
+                age += dt / 0.3f;
+                if (part == null) { _pops.RemoveAt(i); continue; }
+                // Se pasa un poco del tamaño final y vuelve.
+                float t = Mathf.Clamp01(age) - 1;
+                part.localScale = size * (1 + 2.2f * t * t * t + 1.2f * t * t);
+                if (age >= 1) { part.localScale = size; _pops.RemoveAt(i); }
+                else _pops[i] = (part, size, age);
+            }
         }
 
         private void Turn(string name, float x, float y, float z)
@@ -126,6 +214,7 @@ namespace CardGame.View
                 _block.SetFloat(Reveal, _reveal);
                 _block.SetFloat(Flash, _flash);
                 _block.SetFloat(RevealHeight, _height);
+                _block.SetFloat(RevealBase, transform.position.y);
                 renderer.SetPropertyBlock(_block);
             }
         }
