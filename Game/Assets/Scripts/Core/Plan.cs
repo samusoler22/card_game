@@ -42,6 +42,9 @@ namespace CardGame.Core
         Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded
     }
 
+    /// <summary>Por qué falló un ataque.</summary>
+    public enum MissReason { None, OutOfRange, Interference, Obstacle, Decoy, Empty, MineGone }
+
     /// <summary>Algo que pasó al resolver el turno. La vista los anima en orden.</summary>
     public sealed class GameEvent
     {
@@ -51,6 +54,8 @@ namespace CardGame.Core
         public int UnitId, TargetId;
         public Cell From, To;
         public int Amount;
+        /// <summary>Solo en AttackMissed. Amount lleva la distancia al objetivo.</summary>
+        public MissReason Reason;
         /// <summary>Carta, pieza o efecto que lo causó.</summary>
         public string Ref;
 

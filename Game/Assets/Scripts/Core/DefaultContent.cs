@@ -31,9 +31,9 @@ namespace CardGame.Core
             c.AddTroop(3, new TroopDef { Id = "nodriza", Name = "Nodriza", Hp = 5, Move = 2, Behaviour = TroopBehaviour.FollowMain, Repair = 2 });
             c.AddTroop(3, new TroopDef { Id = "faro", Name = "Faro", Hp = 4, Behaviour = TroopBehaviour.Hold, AuraDamage = 1, AuraRange = 2 });
 
-            var turret = Attack(2, DamageType.Ballistic, Aim.Guided, 4);
+            var turret = Attack(3, DamageType.Ballistic, Aim.Guided, 4);
             turret.IgnoresObstacles = true;
-            c.AddTroop(3, new TroopDef { Id = "torreta", Name = "Torreta", Hp = 3, Behaviour = TroopBehaviour.Hold, Attack = turret });
+            c.AddTroop(3, new TroopDef { Id = "torreta", Name = "Torreta", Hp = 3, Behaviour = TroopBehaviour.HuntMain, Attack = turret });
 
             var piston = Attack(5, DamageType.Ballistic, Aim.Guided, 1);
             piston.Push = 1;

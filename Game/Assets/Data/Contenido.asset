@@ -430,14 +430,14 @@ MonoBehaviour:
         Move: 0
         Armor: 0
         Attack:
-          Damage: 2
+          Damage: 3
           Type: 0
           Aim: 0
           Range: 4
           Penetration: 0
           IgnoresObstacles: 1
           Push: 0
-        Behaviour: 0
+        Behaviour: 2
         Repair: 0
         AuraDamage: 0
         AuraRange: 0

@@ -439,7 +439,12 @@ namespace CardGame.Core
                         foreach (var direction in Board.Directions) StrikeCell(target.Cell.Step(direction));
                 }
             }
-            if (hits.Count == before && !cleared) Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, cause: cause).To = fired.To;
+            if (hits.Count == before && !cleared)
+            {
+                var missed = Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, source.Cell.DistanceTo(fired.To), cause);
+                missed.To = fired.To;
+                missed.Reason = WhyMissed(source, attack, target, fired.To);
+            }
 
             void StrikeCell(Cell cell)
             {
@@ -461,6 +466,18 @@ namespace CardGame.Core
                 Source = source, Target = unit, Push = attack.Push, Cause = cause,
                 Amount = Stats.FinalDamage(damage, Stats.Defense(_state, unit, attack.Type), penetration)
             });
+        }
+
+        private MissReason WhyMissed(Unit source, AttackDef attack, Target target, Cell aimed)
+        {
+            if (attack.Aim == Aim.Line) return MissReason.Empty;
+            bool atUnit = attack.Aim == Aim.Guided && target.UnitId != 0;
+            if (atUnit && _state.UnitById(target.UnitId).Sum(SupportEffect.Decoy) > 0) return MissReason.Decoy;
+            int distance = source.Cell.DistanceTo(aimed);
+            if (distance > attack.Range) return MissReason.OutOfRange;
+            if (distance > Stats.Range(_state, source, attack)) return MissReason.Interference;
+            if (!Stats.CanHit(_state, source, attack, aimed)) return MissReason.Obstacle;
+            return attack.Aim == Aim.Guided ? MissReason.MineGone : MissReason.Empty;
         }
 
         /// <summary>Estela: reduce el golpe más fuerte.</summary>

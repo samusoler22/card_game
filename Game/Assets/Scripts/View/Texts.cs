@@ -84,7 +84,7 @@ namespace CardGame.View
             switch (t.Behaviour)
             {
                 case TroopBehaviour.HuntNearest: return "Ataca al más cercano";
-                case TroopBehaviour.HuntMain: return "Persigue al robot rival";
+                case TroopBehaviour.HuntMain: return t.Move > 0 ? "Persigue al robot rival" : "Inmóvil: prioriza al robot rival";
                 case TroopBehaviour.SeekDepot: return "Ocupa el depósito más cercano";
                 case TroopBehaviour.FollowMain: return $"Sigue a tu robot y repara {t.Repair}";
                 default: return t.Attack != null ? "Inmóvil: ataca al más cercano" : "Bloquea su casilla";
@@ -116,6 +116,42 @@ namespace CardGame.View
             return id == "arma_serie" ? "Arma de serie" : id;
         }
 
+        /// <summary>Motivo de un fallo, para el registro.</summary>
+        private static string Miss(GameEvent e, Catalog catalog)
+        {
+            string goal = e.TargetId != 0 ? "el objetivo" : "la casilla " + e.To;
+            switch (e.Reason)
+            {
+                case MissReason.OutOfRange: return $"{goal} quedó a {e.Amount} casillas y alcanza {AttackOf(catalog, e.Ref).Range}";
+                case MissReason.Interference: return $"la Interferencia le acortó el alcance ({goal} quedó a {e.Amount} casillas)";
+                case MissReason.Obstacle: return $"un obstáculo tapaba {goal}";
+                case MissReason.Decoy: return "lo desvió un Señuelo";
+                case MissReason.MineGone: return "la mina ya no estaba";
+                default: return AttackOf(catalog, e.Ref).Aim == Aim.Line ? "no había rivales en la línea" : "no había rivales donde apuntó";
+            }
+        }
+
+        /// <summary>Versión corta, para mostrar sobre el tablero.</summary>
+        public static string ShortMiss(MissReason reason)
+        {
+            switch (reason)
+            {
+                case MissReason.OutOfRange: return "Falla: lejos";
+                case MissReason.Interference: return "Falla: Interferencia";
+                case MissReason.Obstacle: return "Falla: tapado";
+                case MissReason.Decoy: return "Falla: Señuelo";
+                default: return "Falla: vacío";
+            }
+        }
+
+        /// <summary>Ataque de una carta, tropa, pieza o el arma de serie, según su identificador.</summary>
+        public static AttackDef AttackOf(Catalog catalog, string id)
+        {
+            if (id == "arma_serie") return catalog.StockWeapon;
+            if (catalog.Pieces.TryGetValue(id, out var piece)) return piece.Attack;
+            return catalog.Cards[id].Attack ?? catalog.Cards[id].Troop.Attack;
+        }
+
         /// <summary>Línea del registro, o nulo si el evento no se cuenta.</summary>
         public static string Event(GameEvent e, Catalog catalog, System.Func<int, string> unit, int viewer)
         {
@@ -132,7 +168,7 @@ namespace CardGame.View
                 case EventType.MoveBlocked: return $"{unit(e.UnitId)} frena: {e.To} está bloqueada";
                 case EventType.MineTriggered: return $"{unit(e.TargetId)} pisa una mina en {e.To}";
                 case EventType.MineDestroyed: return $"{unit(e.UnitId)} destruye la mina de {e.To} ({cause})";
-                case EventType.AttackMissed: return $"{unit(e.UnitId)} falla {cause}";
+                case EventType.AttackMissed: return $"{unit(e.UnitId)} falla {cause}: {Miss(e, catalog)}";
                 case EventType.Damaged: return $"{unit(e.TargetId)} recibe {e.Amount} ({cause})";
                 case EventType.Pushed: return $"{unit(e.TargetId)} es empujado a {e.To}";
                 case EventType.Overload: return $"Sobrecarga de la arena: {unit(e.TargetId)} pierde {e.Amount}";

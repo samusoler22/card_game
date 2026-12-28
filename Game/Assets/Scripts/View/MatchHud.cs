@@ -131,6 +131,8 @@ namespace CardGame.View
                 var piece = id == null ? null : state.Catalog.Pieces[id];
                 string detail = piece != null ? Texts.Piece(piece) : i == 0 ? Texts.Attack(state.Catalog.StockWeapon).Replace("\n", " · ") : "Sin bonos";
                 var row = Ui.Box(Palette.PanelLight, 6).Round(5).Gap(5).Border(changing ? Palette.Good : Palette.Line, 1);
+                if (piece != null) row.Help(piece.Name, Details.Piece(piece));
+                else if (i == 0) row.Help("Arma de serie", Details.StockWeapon(state.Catalog.StockWeapon));
                 panel.Add(row.With(Ui.Text($"{Texts.Slot((Slot)i)}: {piece?.Name ?? (i == 1 ? "ninguna" : "de serie")}", 16, bold: true), Ui.Text(detail, 14, Palette.Muted)));
             }
         }
@@ -158,6 +160,7 @@ namespace CardGame.View
                 head.style.justifyContent = Justify.SpaceBetween;
                 head.pickingMode = PickingMode.Ignore;
                 row.With(head, Ui.Text($"{Texts.Slot(piece.Slot)} · {Texts.Piece(piece)}", 14, Palette.Muted));
+                row.Help(piece.Name, Details.Piece(piece));
                 row.style.opacity = affordable || chosen ? 1 : 0.45f;
                 if (planner != null) row.RegisterCallback<ClickEvent>(_ => PieceClicked?.Invoke(id));
                 _mine.Add(row);
@@ -184,6 +187,8 @@ namespace CardGame.View
             face.style.marginLeft = face.style.marginRight = 4;
             face.style.opacity = affordable ? 1 : 0.5f;
             FillCard(face, card);
+            face.name = "mano-" + index;
+            face.Help(card.Name, Details.Card(card, state.Catalog.Rules), true);
             if (planned && Planner.NeedsTarget(card))
             {
                 var play = planner.Plan.Cards.Find(x => x.HandIndex == index);

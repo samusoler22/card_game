@@ -188,6 +188,8 @@ terminar en el depósito te dejó dentro de la Granada.
 ## Cómo se ve una partida
 
 - [D] Mesa que proyecta la arena holográfica; cámara diagonal con acercamientos en golpes fuertes, [P] desactivables.
+- [D] Al pasar el mouse por una carta o pieza aparece una explicación completa, en la partida y en el Hangar.
+- [D] El registro dice por qué falló cada ataque: lejos, tapado, Señuelo, Interferencia o casilla vacía.
 - [P] Abajo, tu mano y energía. A la izquierda, tu robot y hangar. A la derecha, el rival, sus piezas y chatarra.
 - [P] Al planear se ven tu destino, las casillas amenazadas y lo que hará cada tropa.
 - [P] Al resolver hay una barra con las 6 fases, velocidad x1 o x2 y un registro de lo ocurrido.

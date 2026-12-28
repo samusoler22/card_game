@@ -28,8 +28,17 @@ namespace CardGame.Core.Tests
         public void Textos_TodasLasCartasYPiezasTienenDescripcion()
         {
             var catalog = Catalog.Default();
-            foreach (var card in catalog.Cards.Values) Assert.IsNotEmpty(Texts.Card(card), card.Id);
-            foreach (var piece in catalog.Pieces.Values) Assert.IsNotEmpty(Texts.Piece(piece), piece.Id);
+            foreach (var card in catalog.Cards.Values)
+            {
+                Assert.IsNotEmpty(Texts.Card(card), card.Id);
+                Assert.Greater(Details.Card(card, catalog.Rules).Length, 80, card.Id);
+                StringAssert.DoesNotEndWith("\n", Details.Card(card, catalog.Rules), card.Id);
+            }
+            foreach (var piece in catalog.Pieces.Values)
+            {
+                Assert.IsNotEmpty(Texts.Piece(piece), piece.Id);
+                Assert.Greater(Details.Piece(piece).Length, 80, piece.Id);
+            }
         }
 
         [Test]
@@ -123,6 +132,29 @@ namespace CardGame.Core.Tests
                 UnityEngine.PlayerPrefs.DeleteKey("pruebas.edit.vanta");
                 LoadoutEditor.SavePrefix = prefix;
             }
+        }
+
+        private static string MissText(Scenario s, MissReason expected)
+        {
+            s.Resolve();
+            var e = s.Events.Single(x => x.Type == EventType.AttackMissed);
+            Assert.AreEqual(expected, e.Reason);
+            return Texts.Event(e, s.State.Catalog, id => "X", 0);
+        }
+
+        [Test]
+        public void Fallos_ElRegistroDiceElMotivo()
+        {
+            StringAssert.Contains("quedó a 6 casillas y alcanza 3", MissText(new Scenario().Shoot(0), MissReason.OutOfRange));
+            StringAssert.Contains("obstáculo", MissText(new Scenario(at: "C3", rivalAt: "C5").Shoot(0), MissReason.Obstacle));
+            StringAssert.Contains("Señuelo", MissText(new Scenario(at: "D4", rivalAt: "D6").Shoot(0).Play(1, "senuelo"), MissReason.Decoy));
+            StringAssert.Contains("Interferencia", MissText(new Scenario(at: "D3", rivalAt: "D6").Shoot(0).Play(1, "interferencia"), MissReason.Interference));
+            StringAssert.Contains("donde apuntó", MissText(new Scenario(at: "D3").Play(0, "granada", "D4"), MissReason.Empty));
+            StringAssert.Contains("en la línea", MissText(new Scenario(at: "A1").Play(0, "lanza_termica", Target.Toward(Direction.North)), MissReason.Empty));
+            StringAssert.Contains("la casilla D6 quedó a 5", MissText(new Scenario().Play(0, "granada", "D6"), MissReason.OutOfRange));
+            var mined = new Scenario(at: "D2").Walk(0, "D3").Basic(0, Target.At(C("D3")));
+            mined.State.Mines.Add(new Mine { Owner = 1, Cell = C("D3"), CardId = "mina" });
+            StringAssert.Contains("la mina ya no estaba", MissText(mined, MissReason.MineGone));
         }
 
         [Test]

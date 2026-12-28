@@ -77,6 +77,10 @@ namespace CardGame.PlayTests
 
             // Hangar: cambia una carta y una pieza, y comprueba que lleguen a la partida.
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Hover(mouse, Center(root, root.Q("carta-colibri")));
+            Assert.IsNotNull(root.Q("ayuda"), "la carta del hangar no se explica");
+            yield return Hover(mouse, new Vector2(2, 2));
+            Assert.IsNull(root.Q("ayuda"), "la explicación queda colgada");
             yield return Click(mouse, Center(root, FindButton(root.Q("carta-colibri"), "-")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 19 cartas");
@@ -96,6 +100,9 @@ namespace CardGame.PlayTests
             yield return null;
             yield return null;
 
+            yield return Hover(mouse, Center(root, root.Q("mano-0")));
+            Assert.IsNotNull(root.Q("ayuda"), "la carta de la mano no se explica");
+
             var board = Object.FindAnyObjectByType<BoardView>();
             yield return Click(mouse, app.BoardCamera.WorldToScreenPoint(board.World(Cell.Parse("C1"))));
             yield return Click(mouse, Center(root, FindButton(root, "Resolver turno")));
@@ -114,6 +121,14 @@ namespace CardGame.PlayTests
             var panel = root.panel.visualTree.worldBound;
             var point = element.worldBound.center;
             return new Vector2(point.x / panel.width * Screen.width, Screen.height - point.y / panel.height * Screen.height);
+        }
+
+        private static IEnumerator Hover(Mouse mouse, Vector2 at)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+            yield return null;
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return null;
         }
 
         private static IEnumerator Click(Mouse mouse, Vector2 at)

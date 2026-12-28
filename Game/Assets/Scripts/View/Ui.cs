@@ -4,6 +4,14 @@ using UnityEngine.UIElements;
 
 namespace CardGame.View
 {
+    /// <summary>Explicación que aparece al pasar el mouse por un elemento.</summary>
+    public sealed class HelpNote
+    {
+        public string Title, Body;
+        /// <summary>Se muestra arriba del elemento en vez de al costado.</summary>
+        public bool Above;
+    }
+
     /// <summary>Atajos para construir la interfaz por código con un estilo parejo.</summary>
     public static class Ui
     {
@@ -50,6 +58,12 @@ namespace CardGame.View
             button.style.paddingTop = button.style.paddingBottom = 10;
             button.style.marginLeft = button.style.marginRight = button.style.marginTop = button.style.marginBottom = 4;
             return button.Round(6).Border(color ?? Palette.Line, 1);
+        }
+
+        public static T Help<T>(this T e, string title, string body, bool above = false) where T : VisualElement
+        {
+            e.userData = new HelpNote { Title = title, Body = body, Above = above };
+            return e;
         }
 
         public static T Pad<T>(this T e, float all) where T : VisualElement

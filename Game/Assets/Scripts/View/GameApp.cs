@@ -2,6 +2,7 @@ using System;
 using CardGame.AI;
 using CardGame.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 
@@ -20,6 +21,9 @@ namespace CardGame.View
         private Catalog _catalog;
         private VisualElement _root;
         private FontAsset _font;
+        private VisualElement _help;
+        private string _hovered;
+        private float _hoverStart;
         private LoadoutEditor[] _editors;
         private int _loadout, _rival;
         private Difficulty _difficulty = Difficulty.Normal;
@@ -33,7 +37,53 @@ namespace CardGame.View
             // Fuente propia por sesión: la predeterminada comparte su textura con el editor y puede quedar ilegible.
             _font = FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             _root.style.unityFontDefinition = FontDefinition.FromSDFFont(_font);
+            _help = Ui.Box(Palette.Panel, 14).Round(8).Border(Palette.Mine, 2).Size(400);
+            _help.name = "ayuda";
+            _help.pickingMode = PickingMode.Ignore;
+            _help.style.position = Position.Absolute;
             ShowMenu();
+        }
+
+        private void Update()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || _root?.panel == null) return;
+            var screen = mouse.position.ReadValue();
+            var element = _root.panel.Pick(RuntimePanelUtils.ScreenToPanel(_root.panel, new Vector2(screen.x, Screen.height - screen.y)));
+            while (element != null && !(element.userData is HelpNote)) element = element.parent;
+            ShowHelpNote(element);
+        }
+
+        /// <summary>Explica la carta o pieza bajo el mouse, tras una pausa corta para no molestar al pasar.</summary>
+        private void ShowHelpNote(VisualElement element)
+        {
+            var note = element?.userData as HelpNote;
+            if (note?.Title != _hovered)
+            {
+                _hovered = note?.Title;
+                _hoverStart = Time.unscaledTime;
+                _help.RemoveFromHierarchy();
+            }
+            if (note == null || Time.unscaledTime - _hoverStart < 0.25f || _help.parent != null) return;
+
+            _help.Clear();
+            _help.With(Ui.Text(note.Title, 22, Palette.Mine, true), Ui.Text(note.Body, 16).Gap(8));
+            // Del lado con más lugar, sin tapar el elemento.
+            Rect at = _root.WorldToLocal(element.worldBound), area = _root.contentRect;
+            bool left = at.center.x < area.width / 2, top = !note.Above && at.center.y < area.height / 2;
+            var style = _help.style;
+            style.left = style.right = style.top = style.bottom = StyleKeyword.Auto;
+            if (note.Above)
+            {
+                style.left = Mathf.Clamp(at.center.x - 200, 8, area.width - 408);
+                style.bottom = area.height - at.yMin + 8;
+            }
+            else
+            {
+                if (left) style.left = at.xMax + 8; else style.right = area.width - at.xMin + 8;
+                if (top) style.top = Mathf.Max(8, at.yMin); else style.bottom = Mathf.Max(8, area.height - at.yMax);
+            }
+            _root.Add(_help);
         }
 
         private void OnDestroy()
@@ -44,6 +94,7 @@ namespace CardGame.View
         private void Clear()
         {
             _root.Clear();
+            _hovered = null;
             if (Match != null) Destroy(Match.gameObject);
             Match = null;
         }
@@ -132,6 +183,7 @@ namespace CardGame.View
                 "Los dos planean a la vez y en secreto. Después el turno se resuelve en 6 fases: equipar, soporte, desplegar, mover, atacar y cierre.\n\n" +
                 "• Moverte: tocá casillas celestes. Tocá tu robot para cancelar.\n" +
                 "• Ataque básico: es gratis todos los turnos. Con un arma guiada, tocá al enemigo; con las demás, usá el botón Ataque.\n" +
+                "• Pasá el mouse por una carta, pieza o unidad para ver qué hace.\n" +
                 "• Cartas: cuestan energía, que sube cada turno y no se guarda. Tocá una y elegí el objetivo. Tocala de nuevo para sacarla.\n" +
                 $"• Piezas: cuestan chatarra. Ganás {r.ScrapPerTurn} por turno, +{r.ScrapPerDepot} por cada depósito amarillo que ocupes y +{r.ScrapPerKill} por cada tropa que destruyas.\n\n" +
                 "Guiado sigue al objetivo si queda en alcance y a la vista. Fijo pega en las casillas elegidas, haya quien haya.\n" +

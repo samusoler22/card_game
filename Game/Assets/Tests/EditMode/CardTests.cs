@@ -177,10 +177,21 @@ namespace CardGame.Core.Tests
         {
             var s = new Scenario(at: "A1", rival: "vanta", rivalAt: "C6");
             s.Troop(0, "torreta", "C2");
-            Assert.AreEqual(32, s.Resolve().Rival.Hp, "C4 es un obstáculo");
+            Assert.AreEqual(31, s.Resolve().Rival.Hp, "C4 es un obstáculo");
             var far = new Scenario(at: "A1", rivalAt: "D6");
             far.Troop(0, "torreta", "D1");
             Assert.AreEqual(44, far.Resolve().Rival.Hp, "a 5 casillas");
+        }
+
+        [Test]
+        public void Torreta_PrefiereAlRobotAunqueHayaTropasMasCerca()
+        {
+            var s = new Scenario(at: "A1", rival: "vanta", rivalAt: "D6");
+            s.Troop(0, "torreta", "D2");
+            var drone = s.Troop(1, "nodriza", "D3");
+            s.Resolve();
+            Assert.AreEqual(31, s.Rival.Hp);
+            Assert.AreEqual(5, s.Find(drone).Hp);
         }
 
         [Test]

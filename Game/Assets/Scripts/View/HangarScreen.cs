@@ -76,6 +76,7 @@ namespace CardGame.View
                     bool chosen = _editor.HasPiece(id);
                     var row = Ui.Box(chosen ? Palette.PanelLight : Palette.Background, 8).Round(6).Gap(6).Border(chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1);
                     row.name = "pieza-" + id;
+                    row.Help(piece.Name, Details.Piece(piece));
                     var head = Ui.Box(row: true).With(Ui.Text(piece.Name, 18, bold: true), Ui.Text(piece.Cost.ToString(), 20, Palette.Scrap, true));
                     head.style.justifyContent = Justify.SpaceBetween;
                     head.pickingMode = PickingMode.Ignore;
@@ -110,6 +111,7 @@ namespace CardGame.View
             int copies = _editor.Copies(card.Id);
             var face = Ui.Box(copies > 0 ? Palette.PanelLight : Palette.Panel, 8).Round(8).Border(copies > 0 ? Palette.Good : Palette.Line, copies > 0 ? 2 : 1).Size(192, 206);
             face.name = "carta-" + card.Id;
+            face.Help(card.Name, Details.Card(card, _catalog.Rules));
             face.style.marginLeft = face.style.marginRight = face.style.marginTop = face.style.marginBottom = 4;
             MatchHud.FillCard(face, card);
 

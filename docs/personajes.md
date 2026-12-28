@@ -68,7 +68,7 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Chatarrero | Recolector | 5 | 2 | No ataca | Va al depósito libre más cercano y lo ocupa |
 | Nodriza | Apoyo | 5 | 2 | No ataca | Sigue a su principal; repara 2 al aliado adyacente más dañado |
 | Faro | Potenciador | 4 | 0 | No ataca | Los aliados a 2 casillas o menos hacen +1 daño |
-| Torreta | Artillera | 3 | 0 | 2 balístico, alcance 4, ignora obstáculos | Dispara al enemigo más cercano sin moverse |
+| Torreta | Artillera | 3 | 0 | 3 balístico, alcance 4, ignora obstáculos | No se mueve. Prioriza al principal rival; si no lo alcanza, dispara al más cercano |
 
 | Nombre | Por qué existe | Cómo se le responde | Silueta |
 |---|---|---|---|

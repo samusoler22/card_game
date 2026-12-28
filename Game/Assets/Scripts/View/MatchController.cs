@@ -304,14 +304,11 @@ namespace CardGame.View
                         _board.RemoveMine(e.To);
                         break;
                     case EventType.AttackFired:
-                        var attack = e.Ref == "arma_serie" ? State.Catalog.StockWeapon
-                            : State.Catalog.Pieces.TryGetValue(e.Ref, out var piece) ? piece.Attack
-                            : State.Catalog.Cards[e.Ref].Attack ?? State.Catalog.Cards[e.Ref].Troop.Attack;
-                        _board.ShowBeam(e.From, e.To, Palette.Of(attack.Type), Step * 2);
+                        _board.ShowBeam(e.From, e.To, Palette.Of(Texts.AttackOf(State.Catalog, e.Ref).Type), Step * 2);
                         yield return Wait(1.4f);
                         break;
                     case EventType.AttackMissed:
-                        _hud.Float("Falla", Palette.Muted, _board.World(e.To), _camera, 0.9f);
+                        _hud.Float(Texts.ShortMiss(e.Reason), Palette.Muted, _board.World(e.To), _camera, 0.9f);
                         break;
                     case EventType.Damaged:
                     case EventType.Overload:
