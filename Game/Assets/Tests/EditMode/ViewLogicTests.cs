@@ -66,6 +66,33 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
+        public void Resumen_CuentaElFinalYAconseja()
+        {
+            var s = new Scenario(at: "D3", rivalAt: "D5");
+            s.Rival.Hp = 2;
+            var before = s.State;
+            var summary = new MatchSummary();
+            s.Shoot(0).Resolve();
+            summary.Add(before, s.Events);
+            Assert.AreEqual(Outcome.Player0Wins, s.State.Outcome);
+            Assert.AreEqual("Destruiste a Óxido con tu arma de serie en el turno\u00A05.", summary.Ending(s.State, "Óxido"));
+            StringAssert.Contains("Arma de serie", summary.Advice(s.State));
+            Assert.AreEqual(1, summary.Sides[0].Fired);
+            Assert.AreEqual(0, summary.Sides[0].Missed);
+
+            s = new Scenario(at: "D3", rivalAt: "D5");
+            s.Me.Hp = 3;
+            before = s.State;
+            summary = new MatchSummary();
+            s.Play(1, "misil_cazador", Target.Unit(s.Me.Id)).Resolve();
+            summary.Add(before, s.Events);
+            Assert.AreEqual("Voltaje te destruyó con Misil Cazador en el turno\u00A05.", summary.Ending(s.State, "Voltaje"));
+            StringAssert.StartsWith("El 100% del daño que recibiste fue balístico. Probá sumar Blindaje Compuesto", summary.Advice(s.State));
+            s.State.Players[0].Hangar.Add("blindaje_compuesto");
+            StringAssert.Contains("en el hangar", summary.Advice(s.State));
+        }
+
+        [Test]
         public void Planificador_QuitarImpulsoAcortaElRecorrido()
         {
             var s = new Scenario();

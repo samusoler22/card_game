@@ -32,7 +32,7 @@ namespace CardGame.View
         }
 
         /// <summary>Recuadro con el robot en vivo. Con el mismo lugar devuelve el mismo robot, así no arranca de nuevo al redibujar.</summary>
-        public VisualElement Live(string place, string id, int owner, bool selected, float width, float height)
+        public VisualElement Live(string place, string id, int owner, bool selected, float width, float height, bool defeated = false)
         {
             if (!_actors.TryGetValue(place, out var actor))
             {
@@ -41,6 +41,7 @@ namespace CardGame.View
                 _actors[place] = actor;
             }
             actor.Selected = selected;
+            actor.Defeated = defeated;
             var view = Ui.Box(Palette.Art).Size(width, height);
             view.pickingMode = PickingMode.Ignore;
             view.style.backgroundImage = Background.FromRenderTexture(actor.Photo);

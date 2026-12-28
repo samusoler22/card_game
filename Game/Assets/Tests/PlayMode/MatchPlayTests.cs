@@ -32,6 +32,15 @@ namespace CardGame.PlayTests
             LoadoutEditor.SavePrefix = _prefix;
         }
 
+        private readonly System.Collections.Generic.List<InputDevice> _paused = new System.Collections.Generic.List<InputDevice>();
+
+        [TearDown]
+        public void RestoreInput()
+        {
+            foreach (var device in _paused) if (device.added) InputSystem.EnableDevice(device);
+            _paused.Clear();
+        }
+
         private static void DeleteSaves()
         {
             foreach (var main in new[] { "vanta", "bastion" }) PlayerPrefs.DeleteKey("pruebas." + main);
@@ -58,6 +67,15 @@ namespace CardGame.PlayTests
             }
             yield return null;
             Assert.IsFalse(match.IsPlanning);
+            yield return null;
+            var root = app.GetComponent<UIDocument>().rootVisualElement;
+            Assert.IsNotNull(root.Q("resultado"), "no se mostró el resultado");
+            string title = match.State.Outcome == Outcome.Player0Wins ? "VICTORIA" : match.State.Outcome == Outcome.Player1Wins ? "DERROTA" : "EMPATE";
+            Assert.AreEqual(title, root.Q<Label>("titulo").text);
+            CheckTexts(root);
+            app.ShowMenu();
+            yield return null;
+            Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
         }
 
         /// <summary>Maneja el juego con un mouse simulado: menú, casilla, carta y resolver.</summary>
@@ -67,6 +85,9 @@ namespace CardGame.PlayTests
             // Las pruebas corren sin foco en la ventana de juego.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // El mouse de verdad también le llega al juego: si alguien lo mueve, la prueba falla sin motivo.
+            foreach (var real in InputSystem.devices)
+                if (real is Pointer && real.enabled) { InputSystem.DisableDevice(real); _paused.Add(real); }
             var mouse = InputSystem.AddDevice<Mouse>();
             mouse.MakeCurrent();
             yield return SceneManager.LoadSceneAsync("Partida");
@@ -105,8 +126,8 @@ namespace CardGame.PlayTests
             // Los dos robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
             Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
-            Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "los robots del menú siguen gastando durante la partida");
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
+            Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "los robots del menú siguen gastando durante la partida");
             app.Match.StepSeconds = 0;
             var own = app.Match.State.Players[0];
             Assert.Contains("mortero_nova", own.Hangar);
@@ -199,7 +220,8 @@ namespace CardGame.PlayTests
             yield return null;
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
-            yield return null;
+            // Las pantallas entran creciendo: hasta que terminan, los botones se están moviendo y el próximo clic podría errar.
+            yield return new WaitForSecondsRealtime(0.25f);
             yield return null;
         }
     }

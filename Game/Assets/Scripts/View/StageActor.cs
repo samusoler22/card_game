@@ -16,7 +16,8 @@ namespace CardGame.View
         private UnitAnimator _animator;
         private Effects _effects;
         private Color _color;
-        private bool _heavy, _selected;
+        private bool _heavy, _selected, _defeated;
+        private float _spark;
         private float _still, _next, _age;
         private Coroutine _gesture;
 
@@ -59,10 +60,20 @@ namespace CardGame.View
             }
         }
 
+        /// <summary>El vencido queda caído y echando chispas.</summary>
+        public bool Defeated
+        {
+            set
+            {
+                _defeated = value;
+                _animator.Slump = value ? 1 : 0;
+            }
+        }
+
         /// <summary>Corre o marcha en el lugar y dispara. Si ya lo está haciendo, sigue.</summary>
         public void Perform()
         {
-            if (_gesture == null && !Preferences.LessMotion) _gesture = StartCoroutine(Gesture());
+            if (_gesture == null && !_defeated && !Preferences.LessMotion) _gesture = StartCoroutine(Gesture());
         }
 
         private void Update()
@@ -82,6 +93,15 @@ namespace CardGame.View
             _still = 0;
             _camera.enabled = true;
             if (_gesture != null) return;
+            if (_defeated)
+            {
+                Look(-18);
+                _spark -= Time.deltaTime;
+                if (_spark > 0) return;
+                _spark = Random.Range(0.25f, 0.9f);
+                _effects.Burst(transform.position + Vector3.up * Random.Range(0.6f, 1f) + transform.forward * 0.15f, Palette.Scrap, 5, 1.2f, 0.035f);
+                return;
+            }
             Look(Mathf.Sin(_age * 0.7f) * (_selected ? 14 : 7));
             if (!_selected || _age < _next) return;
             Perform();

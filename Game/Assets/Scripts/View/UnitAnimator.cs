@@ -22,6 +22,9 @@ namespace CardGame.View
         private float _stride, _rest, _trailClock, _soles;
         private readonly List<(Transform part, Vector3 size, float age)> _pops = new List<(Transform, Vector3, float)>();
 
+        /// <summary>De 0 a 1: vencido, con el cuerpo caído hacia adelante.</summary>
+        public float Slump;
+
         /// <summary>Velocidad fingida, para correr o marchar sin salir del lugar.</summary>
         public Vector3 March;
 
@@ -113,7 +116,7 @@ namespace CardGame.View
             _body.localRotation = Quaternion.Euler(local.z * 7f - _recoil * 5, 0, -local.x * 7f);
             _body.localPosition = new Vector3(0, _flies ? Mathf.Sin(time * 2.6f) * 0.035f : 0, -_recoil * 0.05f);
 
-            Turn("Cabeza", -moving * 8, Mathf.Sin(time * 0.9f + 1) * 7, 0);
+            Turn("Cabeza", -moving * 8 + Slump * 26, Mathf.Sin(time * 0.9f + 1) * 7 * (1 - Slump), Slump * 8);
             if (_heavy) Stomp(dt, moving, breath);
             else Glide(dt, moving, breath, time);
             Grow(dt);
@@ -129,9 +132,9 @@ namespace CardGame.View
         /// <summary>Se desliza con las piernas en posición de carrera.</summary>
         private void Glide(float dt, float moving, float breath, float time)
         {
-            Turn("Torso", breath * 1.2f + moving * 8, Mathf.Sin(time * 0.7f) * 2.5f, 0);
-            Turn("Brazo_D", breath * 1.5f - _recoil * 14, 0, 0);
-            Turn("Brazo_I", breath * -1.5f + moving * 22, 0, 0);
+            Turn("Torso", breath * 1.2f + moving * 8 + Slump * 24, Mathf.Sin(time * 0.7f) * 2.5f, 0);
+            Turn("Brazo_D", breath * 1.5f - _recoil * 14 + Slump * 22, 0, 0);
+            Turn("Brazo_I", breath * -1.5f + moving * 22 + Slump * 30, 0, 0);
             Turn("Muslo_D", -moving * 16, 0, 0);
             Turn("Muslo_I", moving * 12, 0, 0);
             Turn("Canilla_I", moving * 14, 0, 0);
@@ -166,7 +169,7 @@ namespace CardGame.View
             // La cadera baja lo justo para que el pie de apoyo toque siempre el piso.
             Shift("Cadera", Vector3.zero);
             Shift("Cadera", new Vector3(0, _soles - LowestFoot(), 0));
-            Turn("Torso", breath * 0.8f + moving * 5 + 3 * _rest, swing * 6 * moving, 0);
+            Turn("Torso", breath * 0.8f + moving * 5 + 3 * _rest + Slump * 16, swing * 6 * moving, 0);
             Turn("Brazo_D", breath - _recoil * 14 + swing * 12 * moving, 0, 0);
             Turn("Brazo_I", -breath - swing * 12 * moving, 0, 0);
         }

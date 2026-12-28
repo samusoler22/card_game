@@ -17,6 +17,7 @@ namespace CardGame.View
         private const int Viewer = 0;
 
         public MatchState State { get; private set; }
+        public MatchSummary Summary { get; } = new MatchSummary();
         public bool IsPlanning => _planner != null;
         /// <summary>Segundos por paso de animación. Las pruebas lo bajan a cero.</summary>
         public float StepSeconds = 0.32f;
@@ -255,6 +256,7 @@ namespace CardGame.View
             while (!_rivalPlan.IsCompleted) yield return null;
             // Si la IA falló, el error se muestra en la consola en vez de colgar la partida.
             var result = TurnResolver.Resolve(State, plan, _rivalPlan.Result);
+            Summary.Add(State, result.Events);
 
             foreach (var unit in State.Units) _names[unit.Id] = NameFor(unit.IsMain ? unit.Main.Name : unit.Troop.Name, unit.Owner);
             _hud.Log($"Turno {State.Turn}", Palette.Text);

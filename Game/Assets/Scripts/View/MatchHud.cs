@@ -221,7 +221,15 @@ namespace CardGame.View
             {
                 case SupportEffect.Overdrive: return $"Sobremarcha +{e.Amount}";
                 case SupportEffect.Corrosion: return $"Corrosión -{e.Amount}";
-                default: return e.Kind.ToString();
+                case SupportEffect.Move: return $"Movimiento +{e.Amount}";
+                case SupportEffect.Armor: return $"Armadura +{e.Amount}";
+                case SupportEffect.Shield: return $"Escudo +{e.Amount}";
+                case SupportEffect.Penetration: return $"Penetración +{e.Amount}";
+                case SupportEffect.Emp: return $"Pulso EMP -{e.Amount}";
+                case SupportEffect.Interference: return "Interferencia";
+                case SupportEffect.Decoy: return "Señuelo";
+                case SupportEffect.TroopModule: return "Módulo de Combate";
+                default: return "Reparación";
             }
         }
 

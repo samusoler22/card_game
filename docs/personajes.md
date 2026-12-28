@@ -129,3 +129,10 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 - [N] Los efectos no cambian reglas ni resultados: solo muestran lo que ya se resolvió.
 - [N] "Reducir movimiento" apaga el temblor de cámara y los crecimientos y desplazamientos de la interfaz; quedan los fundidos.
 - [N] En el menú los robots están vivos: el elegido, o el que tenga el mouse encima, corre o marcha en el lugar y dispara. Con "Reducir movimiento" quedan quietos, y se apagan al salir del menú.
+
+### Final de la partida
+
+- [N] Muestra a los dos robots (el vencido, caído y echando chispas), con qué terminó y en qué turno.
+- [N] Compara daño, tropas destruidas, chatarra y ataques fallados. El mejor valor lleva marca además de color.
+- [N] Si perdiste, da un consejo según lo que pasó: qué tipo de daño recibiste y qué pieza lo frena, o cuántos ataques fallaste.
+- [N] Si ganaste, el botón principal lleva al siguiente rival; si no, a la revancha.

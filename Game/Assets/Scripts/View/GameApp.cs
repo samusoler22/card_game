@@ -126,6 +126,8 @@ namespace CardGame.View
             // Al redibujar, el foco del teclado vuelve a donde estaba.
             string focused = (_root.focusController?.focusedElement as VisualElement)?.name;
             Clear();
+            // Los robots de la pantalla de resultado no son los del menú.
+            if (_screen != "menu") _portraits.CloseStage();
             var page = Ui.Layer();
             page.name = "menu";
             page.pickingMode = PickingMode.Position;
@@ -244,10 +246,22 @@ namespace CardGame.View
 
         private void ShowResult(Outcome outcome)
         {
-            string title = outcome == Outcome.Player0Wins ? "¡Ganaste!" : outcome == Outcome.Player1Wins ? "Perdiste" : "Empate";
-            var color = outcome == Outcome.Player0Wins ? Palette.Good : outcome == Outcome.Player1Wins ? Palette.Bad : Palette.Scrap;
-            Dialog(title, color, $"Contra {_catalog.Rivals[_rival].Name}, en {Match.State.Turn} turnos.", false,
-                Ui.Button("Revancha", () => StartMatch(Environment.TickCount), Palette.Good), Ui.Button("Hangar", ShowHangar), Ui.Button("Menú", ShowMenu));
+            var rival = _catalog.Rivals[_rival];
+            // La acción más probable va primero y con el foco: seguir si ganaste, volver a intentar si no.
+            var next = outcome == Outcome.Player0Wins && _rival + 1 < _catalog.Rivals.Count ? _catalog.Rivals[_rival + 1] : null;
+            var again = Ui.Button("Revancha", () => StartMatch(Environment.TickCount), next == null ? Palette.Good : (Color?)null, Ui.Title);
+            var buttons = new List<Button>();
+            if (next != null) buttons.Add(Ui.Button("Siguiente rival: " + next.Name, () => { _rival++; StartMatch(Environment.TickCount); }, Palette.Good, Ui.Title));
+            buttons.AddRange(new[] { again, Ui.Button("Hangar", ShowHangar, size: Ui.Title), Ui.Button("Menú", ShowMenu, size: Ui.Title) });
+
+            var shade = Named(Ui.Layer(), "dialogo");
+            shade.pickingMode = PickingMode.Position;
+            shade.style.backgroundColor = new Color(0, 0, 0, 0.75f);
+            shade.style.alignItems = Align.Center;
+            shade.style.justifyContent = Justify.Center;
+            shade.Add(Named(ResultScreen.Build(Match.State, Match.Summary, rival.Name, _portraits, buttons.ToArray()), "resultado").Appear());
+            _root.Add(shade);
+            shade.schedule.Execute(() => buttons[0].Focus());
         }
 
         private void ShowHelp()
