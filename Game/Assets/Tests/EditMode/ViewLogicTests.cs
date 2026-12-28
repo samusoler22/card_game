@@ -2,6 +2,7 @@ using System.Linq;
 using CardGame.View;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace CardGame.Core.Tests
 {
@@ -22,6 +23,27 @@ namespace CardGame.Core.Tests
             Assert.AreEqual(3, catalog.Cards["lince"].Troop.Attack.Damage);
             foreach (var loadout in catalog.Rivals.Select(r => r.Loadout).Concat(catalog.StarterLoadouts))
                 Assert.IsNull(MatchFactory.Validate(catalog, loadout), loadout.Name);
+        }
+
+        [Test]
+        public void Arte_TodoTieneModeloColoresYAnclajes()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtSet>("Assets/Data/Arte.asset");
+            var catalog = Asset.ToCatalog();
+            var ids = catalog.Mains.Keys.Concat(catalog.Pieces.Keys)
+                .Concat(catalog.Cards.Values.Where(c => c.Troop != null).Select(c => c.Troop.Id))
+                .Concat(new[] { "mina", "mesa", "casilla", "obstaculo_a", "obstaculo_b", "deposito" });
+            foreach (var id in ids)
+            {
+                var model = art.Find(id);
+                Assert.IsNotNull(model, id + " no tiene modelo");
+                foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                    foreach (var material in renderer.sharedMaterials)
+                        Assert.IsNotNull(art.PaintOf(material.name), id + ": falta el color " + material.name);
+            }
+            foreach (var id in catalog.Mains.Keys)
+                foreach (var part in new[] { "Ancla_Arma", "Ancla_Armadura", "Ancla_Pierna_D", "Ancla_Pierna_I", "Arma_serie", "Torso" })
+                    Assert.IsTrue(art.Find(id).GetComponentsInChildren<Transform>().Any(t => t.name == part), id + ": falta " + part);
         }
 
         [Test]

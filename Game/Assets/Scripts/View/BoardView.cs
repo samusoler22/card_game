@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CardGame.View
 {
-    /// <summary>Lo que se ve de una unidad. Las que no tienen modelo usan un cuerpo de bloques.</summary>
+    /// <summary>Lo que se ve de una unidad.</summary>
     public sealed class UnitView
     {
         public int Id, Owner, Hp, MaxHp;
@@ -22,18 +22,17 @@ namespace CardGame.View
     public sealed class BoardView : MonoBehaviour
     {
         private readonly Dictionary<Cell, Renderer> _tiles = new Dictionary<Cell, Renderer>();
-        private readonly Dictionary<(Color, float), Material> _materials = new Dictionary<(Color, float), Material>();
         private readonly Dictionary<Cell, GameObject> _mines = new Dictionary<Cell, GameObject>();
         private readonly List<GameObject> _marks = new List<GameObject>();
         public readonly Dictionary<int, UnitView> Units = new Dictionary<int, UnitView>();
 
-        private ArtSet _art;
+        private ModelPainter _painter;
         private Board _board;
 
         public void Build(Board board, ArtSet art)
         {
             _board = board;
-            _art = art;
+            _painter = new ModelPainter(art);
             Model("mesa", transform, 0);
             for (int x = 0; x < board.Width; x++)
                 for (int y = 0; y < board.Height; y++)
@@ -52,27 +51,7 @@ namespace CardGame.View
             return model;
         }
 
-        /// <summary>Crea un modelo con los colores de su bando, o devuelve nulo si todavía no existe.</summary>
-        private GameObject Model(string id, Transform parent, int owner)
-        {
-            var source = _art.Find(id);
-            if (source == null) return null;
-            var model = Instantiate(source, parent, false);
-            model.name = id;
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
-            {
-                var materials = renderer.sharedMaterials;
-                for (int i = 0; i < materials.Length; i++)
-                {
-                    string name = materials[i].name;
-                    var paint = _art.PaintOf(name);
-                    var color = name == "Equipo" || name == "Luz" ? Palette.Of(owner) : name == "LuzRival" ? Palette.Rival : paint?.Color ?? Color.magenta;
-                    materials[i] = Paint(color, paint?.Glow ?? 0);
-                }
-                renderer.sharedMaterials = materials;
-            }
-            return model;
-        }
+        private GameObject Model(string id, Transform parent, int owner) => _painter.Create(id, parent, owner);
 
         public Vector3 World(Cell cell) => new Vector3(cell.X - (_board.Width - 1) / 2f, 0, cell.Y - (_board.Height - 1) / 2f);
 
@@ -145,25 +124,18 @@ namespace CardGame.View
                 Id = unit.Id, Owner = unit.Owner, Hp = unit.Hp, MaxHp = unit.MaxHp, DefId = unit.DefId, IsMain = unit.IsMain,
                 Name = unit.IsMain ? unit.Main.Name : unit.Troop.Name, Root = root
             };
-            var body = Model(unit.DefId, root, unit.Owner)?.transform;
-            if (body != null)
-            {
-                view.Height = unit.IsMain ? 1.8f : 0.85f;
-                if (unit.IsMain) body.localScale = Vector3.one * 1.2f;
-            }
-            else
-            {
-                body = new GameObject("Cuerpo").transform;
-                body.SetParent(root, false);
-                view.Height = BuildBody(view, body);
-            }
+            var body = Model(unit.DefId, root, unit.Owner).transform;
+            if (unit.IsMain) body.localScale = Vector3.one * (unit.DefId == "bastion" ? 1.15f : 1.2f);
+            float top = 0;
+            foreach (var renderer in body.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, renderer.bounds.max.y);
+            view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
-            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri");
+            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza");
             Units[unit.Id] = view;
             return view;
         }
 
-        /// <summary>Muestra una pieza puesta en su anclaje. Las que no tienen modelo todavía no se ven.</summary>
+        /// <summary>Muestra una pieza puesta en su anclaje.</summary>
         public void Wear(UnitView view, Slot slot, string pieceId)
         {
             int index = (int)slot;
@@ -194,7 +166,8 @@ namespace CardGame.View
         public void AddMine(Cell cell, int owner)
         {
             RemoveMine(cell);
-            _mines[cell] = Shape(PrimitiveType.Sphere, transform, World(cell) + Vector3.up * 0.08f, new Vector3(0.4f, 0.2f, 0.4f), Palette.Of(owner), 0.8f).gameObject;
+            _mines[cell] = Model("mina", transform, owner);
+            _mines[cell].transform.localPosition = World(cell);
         }
 
         public void RemoveMine(Cell cell)
@@ -202,63 +175,6 @@ namespace CardGame.View
             if (!_mines.TryGetValue(cell, out var mine)) return;
             Destroy(mine);
             _mines.Remove(cell);
-        }
-
-        // Siluetas provisorias, distintas entre sí, hasta tener los modelos de Blender.
-        private float BuildBody(UnitView view, Transform body)
-        {
-            var color = Palette.Of(view.Owner);
-            var dark = Color.Lerp(color, Color.black, 0.45f);
-            void Part(PrimitiveType type, float x, float y, float z, float sx, float sy, float sz, Color c) =>
-                Shape(type, body, new Vector3(x, y, z), new Vector3(sx, sy, sz), c);
-
-            switch (view.DefId)
-            {
-                case "vanta":
-                    Part(PrimitiveType.Cube, -0.13f, 0.3f, 0, 0.1f, 0.6f, 0.14f, dark);
-                    Part(PrimitiveType.Cube, 0.13f, 0.3f, 0, 0.1f, 0.6f, 0.14f, dark);
-                    Part(PrimitiveType.Cube, 0, 0.78f, 0, 0.46f, 0.38f, 0.28f, color);
-                    Part(PrimitiveType.Cube, 0, 1.08f, 0, 0.2f, 0.16f, 0.22f, Palette.Text);
-                    Part(PrimitiveType.Cube, 0, 0.95f, -0.25f, 0.05f, 0.5f, 0.22f, color);
-                    return 1.35f;
-                case "bastion":
-                    Part(PrimitiveType.Cube, -0.22f, 0.18f, 0, 0.24f, 0.36f, 0.34f, dark);
-                    Part(PrimitiveType.Cube, 0.22f, 0.18f, 0, 0.24f, 0.36f, 0.34f, dark);
-                    Part(PrimitiveType.Cube, 0, 0.62f, 0, 0.62f, 0.55f, 0.46f, color);
-                    Part(PrimitiveType.Cube, -0.4f, 0.75f, 0, 0.22f, 0.36f, 0.44f, dark);
-                    Part(PrimitiveType.Cube, 0.4f, 0.75f, 0, 0.22f, 0.36f, 0.44f, dark);
-                    Part(PrimitiveType.Cube, 0, 0.95f, 0.06f, 0.2f, 0.14f, 0.2f, Palette.Text);
-                    return 1.2f;
-                case "colibri":
-                    Part(PrimitiveType.Sphere, 0, 0.55f, 0, 0.26f, 0.2f, 0.34f, color);
-                    Part(PrimitiveType.Cylinder, -0.24f, 0.62f, 0, 0.26f, 0.01f, 0.26f, dark);
-                    Part(PrimitiveType.Cylinder, 0.24f, 0.62f, 0, 0.26f, 0.01f, 0.26f, dark);
-                    return 0.8f;
-                case "lince":
-                    Part(PrimitiveType.Cube, 0, 0.25f, 0, 0.3f, 0.2f, 0.6f, color);
-                    Part(PrimitiveType.Cube, 0, 0.44f, 0.12f, 0.1f, 0.1f, 0.6f, dark);
-                    return 0.7f;
-                case "muralla":
-                    Part(PrimitiveType.Cube, 0, 0.38f, 0, 0.86f, 0.76f, 0.24f, color);
-                    return 0.95f;
-                case "torreta":
-                    Part(PrimitiveType.Cylinder, 0, 0.12f, 0, 0.5f, 0.12f, 0.5f, dark);
-                    Part(PrimitiveType.Sphere, 0, 0.4f, 0, 0.36f, 0.36f, 0.36f, color);
-                    Part(PrimitiveType.Cube, 0, 0.62f, 0.14f * (view.Owner == 0 ? 1 : -1), 0.12f, 0.42f, 0.12f, color);
-                    return 1f;
-                case "chatarrero":
-                    Part(PrimitiveType.Cube, 0, 0.24f, 0, 0.42f, 0.3f, 0.42f, color);
-                    Part(PrimitiveType.Cube, 0.1f, 0.52f, 0, 0.07f, 0.36f, 0.07f, Palette.Scrap);
-                    return 0.85f;
-                case "nodriza":
-                    Part(PrimitiveType.Sphere, 0, 0.42f, 0, 0.46f, 0.46f, 0.46f, color);
-                    Part(PrimitiveType.Cube, 0, 0.42f, 0.2f, 0.26f, 0.08f, 0.12f, Palette.Good);
-                    return 0.85f;
-                default:
-                    Part(PrimitiveType.Cylinder, 0, 0.45f, 0, 0.1f, 0.45f, 0.1f, dark);
-                    Part(PrimitiveType.Cylinder, 0, 0.85f, 0, 0.42f, 0.03f, 0.42f, color);
-                    return 1.1f;
-            }
         }
 
         // ---------- Animaciones ----------
@@ -299,18 +215,8 @@ namespace CardGame.View
             return renderer;
         }
 
-        private Material Paint(Color color, float glow = 0)
-        {
-            if (_materials.TryGetValue((color, glow), out var material)) return material;
-            material = new Material(_art.Shader) { color = color };
-            material.SetColor("_Emission", color.linear * glow);
-            _materials[(color, glow)] = material;
-            return material;
-        }
+        private Material Paint(Color color, float glow = 0) => _painter.Paint(color, glow);
 
-        private void OnDestroy()
-        {
-            foreach (var material in _materials.Values) Destroy(material);
-        }
+        private void OnDestroy() => _painter?.Dispose();
     }
 }

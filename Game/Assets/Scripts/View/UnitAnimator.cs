@@ -9,7 +9,8 @@ namespace CardGame.View
         private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight");
 
         private readonly Dictionary<string, (Transform part, Vector3 position, Quaternion rotation)> _parts = new Dictionary<string, (Transform, Vector3, Quaternion)>();
-        private readonly List<Transform> _rotors = new List<Transform>();
+        private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>();
+        private readonly List<string> _legs = new List<string>();
         private Transform _body;
         private Renderer[] _renderers;
         private MaterialPropertyBlock _block;
@@ -31,6 +32,9 @@ namespace CardGame.View
             {
                 _parts[part.name] = (part, part.localPosition, part.localRotation);
                 if (part.name.StartsWith("Helice")) _rotors.Add(part);
+                if (part.name.StartsWith("Rueda")) _wheels.Add(part);
+                if (part.name.StartsWith("Aro")) _halos.Add(part);
+                if (part.name.StartsWith("Pata")) _legs.Add(part.name);
             }
             Refresh();
         }
@@ -93,6 +97,11 @@ namespace CardGame.View
             Turn("Muslo_I", moving * 12, 0, 0);
             Turn("Canilla_I", moving * 14, 0, 0);
             Shift("Cadera", new Vector3(0, breath * 0.006f - moving * 0.05f, 0));
+            Turn("Grua", 0, Mathf.Sin(time * 0.8f) * 14, 0);
+            // Trote: se mueven juntas las patas opuestas (delantera derecha con trasera izquierda).
+            foreach (var leg in _legs) Turn(leg, Mathf.Sin(time * 16 + (leg == "Pata_AD" || leg == "Pata_TI" ? 0 : Mathf.PI)) * 26 * moving, 0, 0);
+            foreach (var wheel in _wheels) wheel.Rotate(local.z * 600 * dt, 0, 0, Space.Self);
+            foreach (var halo in _halos) halo.Rotate(0, 50 * dt, 0, Space.Self);
             foreach (var rotor in _rotors) rotor.Rotate(0, 1400 * dt, 0, Space.Self);
             Apply();
         }

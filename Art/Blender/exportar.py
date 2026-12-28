@@ -6,10 +6,12 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import bpy
 from mathutils import Matrix
-import arena, colibri, vanta
+import arena, bastion, colibri, piezas, tropas, vanta
 
 OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
 BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thruster, colibri.build,
+            bastion.build, piezas.build_rail, piezas.build_mortar, piezas.build_phase, piezas.build_mixed, piezas.build_tracks, piezas.build_jumpers,
+            tropas.build_lynx, tropas.build_wall, tropas.build_scrapper, tropas.build_nurse, tropas.build_beacon, tropas.build_turret, piezas.build_mine,
             arena.build_table, arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot]
 
 def turn(root):
@@ -35,6 +37,9 @@ for build in BUILDERS:
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, root.name + ".fbx"), use_selection=True, object_types={"EMPTY", "MESH"},
                              axis_forward="Y", axis_up="Z", apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", bake_anim=False)
     print("EXPORTADO", root.name)
+    # Blender no repite nombres: se liberan para que el próximo modelo no exporte "Torso.001".
+    for obj in root.children_recursive:
+        obj.name = root.name + "/" + obj.name
     turn(root)
     # En el .blend quedan uno al lado del otro.
     if root.name == "mesa":

@@ -14,15 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: CardGame.View::CardGame.View.ArtSet
   Shader: {fileID: 4800000, guid: 647b86744bc904240b4362322f453f8c, type: 3}
   Models:
+  - {fileID: 919132149155446097, guid: 0759221a10f3e440a8b60de0bb762ead, type: 3}
   - {fileID: 919132149155446097, guid: 62502dd22759f4badbab016eb52de83d, type: 3}
+  - {fileID: 919132149155446097, guid: 1d893eef90ead46a8b7220eacdc62a5a, type: 3}
   - {fileID: 919132149155446097, guid: 13972a569c54f42438aeffdb36bf8c91, type: 3}
+  - {fileID: 919132149155446097, guid: 8b2b24f085b9d416b918214b54383d55, type: 3}
   - {fileID: 919132149155446097, guid: a67fdd49a2ae94014abca59a9fc4d38b, type: 3}
   - {fileID: 919132149155446097, guid: a91acbef8da364a018e0c5ce637ed266, type: 3}
   - {fileID: 919132149155446097, guid: 69c9817d540a54378aa102d2accecaa0, type: 3}
+  - {fileID: 919132149155446097, guid: 8153bea74cd154a17aaaa2d9466c654f, type: 3}
+  - {fileID: 919132149155446097, guid: 827f6015441074b34a44a98ef2d987f7, type: 3}
+  - {fileID: 919132149155446097, guid: 369f6eced05f14d5880f83c86720737a, type: 3}
   - {fileID: 919132149155446097, guid: 0345571ce583c4be388b288b07aaf3f3, type: 3}
+  - {fileID: 919132149155446097, guid: 1cd96095845c44ded92667e7d252e8b7, type: 3}
+  - {fileID: 919132149155446097, guid: 02028470e5347444aa43abc78247ce48, type: 3}
+  - {fileID: 919132149155446097, guid: ea204e432aa7d4c75b48b75fae0746e1, type: 3}
+  - {fileID: 919132149155446097, guid: 4b44f17e408e74da09382ed59b60e735, type: 3}
   - {fileID: 919132149155446097, guid: 8bf686bcede5940959296fa1caeb9a49, type: 3}
   - {fileID: 919132149155446097, guid: a19bfb85441664c418670790ae1e3e82, type: 3}
+  - {fileID: 919132149155446097, guid: 174f47b122b2e4d87b6b7a7af720b502, type: 3}
+  - {fileID: 919132149155446097, guid: 9d971f5b73411401289ba0ce12c1e013, type: 3}
   - {fileID: 919132149155446097, guid: 030868b335ebb48489005e00cb2e4790, type: 3}
+  - {fileID: 919132149155446097, guid: e5c1e603d37154df2ad4bdcc699275a0, type: 3}
+  - {fileID: 919132149155446097, guid: eadca32572c7941c5a4220350ae8cf51, type: 3}
   - {fileID: 919132149155446097, guid: 88e7ea9dc445746cdad1e251671d2672, type: 3}
   Paints:
   - Name: Cuerpo

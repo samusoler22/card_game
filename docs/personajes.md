@@ -106,8 +106,9 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 
 ### Modelos y colores
 
-- [N] Hechos en la muestra de arte: Vanta, Colibrí, Enjambre de Plasma, Blindaje Compuesto, Propulsores y la arena.
-  Las demás unidades usan bloques y las demás piezas todavía no se ven puestas.
+- [N] Tienen modelo los dos principales, las 7 tropas, las 9 piezas, la mina y la arena. Una prueba avisa si se agrega
+  contenido sin modelo, sin color o sin anclajes.
+- [N] En Bastión los anclajes agrandan la pieza, para que la misma sirva en los dos robots.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
   `muestra.blend`. Un cambio hecho a mano en ese archivo se pierde al volver a exportar.
 - [N] Los colores y el brillo se editan en `Game/Assets/Data/Arte.asset`; el brillo general, en `Imagen.asset`.

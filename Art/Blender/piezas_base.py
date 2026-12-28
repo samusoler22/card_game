@@ -118,18 +118,20 @@ class Part:
 
 
 def place(obj, parent, world):
-    """Ubica en coordenadas del modelo, aunque tenga padre. Ningún objeto lleva rotación ni escala."""
+    """Ubica en coordenadas del modelo, aunque tenga padre. Ningún objeto lleva rotación; solo los anclajes llevan escala."""
     obj.parent = parent
     obj["pivote"] = list(world)
     base = Vector(parent["pivote"]) if parent else Vector()
     obj.location = Vector(world) - base
 
 
-def anchor(name, collection, parent=None, at=(0, 0, 0)):
+def anchor(name, collection, parent=None, at=(0, 0, 0), scale=(1, 1, 1)):
+    """Punto de enganche. La escala agranda lo que se cuelgue de él, para robots más anchos."""
     obj = bpy.data.objects.new(name, None)
     obj.empty_display_size = 0.06
     collection.objects.link(obj)
     place(obj, parent, Vector(at))
+    obj.scale = scale
     return obj
 
 
