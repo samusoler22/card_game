@@ -14,9 +14,12 @@ namespace CardGame.View
         public readonly Loadout Current;
         private readonly Catalog _catalog;
         private readonly Loadout _original;
+        private readonly Tournament _tournament;
 
-        public LoadoutEditor(Catalog catalog, Loadout original)
+        /// <summary>Con un torneo, solo deja usar lo desbloqueado y se guarda aparte del armado libre.</summary>
+        public LoadoutEditor(Catalog catalog, Loadout original, Tournament tournament = null)
         {
+            _tournament = tournament;
             _catalog = catalog;
             _original = original;
             Current = new Loadout { Name = original.Name, MainId = original.MainId };
@@ -24,7 +27,7 @@ namespace CardGame.View
             Copy(saved == "" ? original : JsonUtility.FromJson<Loadout>(saved));
         }
 
-        private string Key => SavePrefix + _original.MainId;
+        private string Key => SavePrefix + (_tournament == null ? "" : "torneo.") + _original.MainId;
         private Rules Rules => _catalog.Rules;
 
         /// <summary>Primer problema del armado, o nulo si se puede jugar.</summary>
@@ -32,10 +35,12 @@ namespace CardGame.View
         public bool IsOriginal => Current.Deck.OrderBy(id => id).SequenceEqual(_original.Deck.OrderBy(id => id))
             && new HashSet<string>(Current.Hangar).SetEquals(_original.Hangar);
 
+        /// <summary>Rival que todavía guarda esa carta o pieza, o nulo si se puede usar.</summary>
+        public RivalDef LockedBy(string id) => _tournament?.LockedBy(id);
         public int Copies(string card) => Current.Deck.Count(id => id == card);
         public bool HasPiece(string piece) => Current.Hangar.Contains(piece);
-        public bool CanAdd(string card) => Current.Deck.Count < Rules.DeckSize && Copies(card) < Rules.MaxCopies;
-        public bool CanToggle(string piece) => HasPiece(piece) || Current.Hangar.Count < Rules.HangarSize;
+        public bool CanAdd(string card) => LockedBy(card) == null && Current.Deck.Count < Rules.DeckSize && Copies(card) < Rules.MaxCopies;
+        public bool CanToggle(string piece) => HasPiece(piece) || LockedBy(piece) == null && Current.Hangar.Count < Rules.HangarSize;
 
         public void AddCard(string card)
         {

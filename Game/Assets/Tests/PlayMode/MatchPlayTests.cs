@@ -43,7 +43,7 @@ namespace CardGame.PlayTests
 
         private static void DeleteSaves()
         {
-            foreach (var main in new[] { "vanta", "bastion" }) PlayerPrefs.DeleteKey("pruebas." + main);
+            foreach (var key in new[] { "vanta", "bastion", "torneo.vanta", "torneo.bastion", "torneo.victorias" }) PlayerPrefs.DeleteKey("pruebas." + key);
         }
 
         /// <summary>Juega partidas enteras en la escena real, con la IA eligiendo también por el jugador.</summary>
@@ -73,9 +73,13 @@ namespace CardGame.PlayTests
             string title = match.State.Outcome == Outcome.Player0Wins ? "VICTORIA" : match.State.Outcome == Outcome.Player1Wins ? "DERROTA" : "EMPATE";
             Assert.AreEqual(title, root.Q<Label>("titulo").text);
             CheckTexts(root);
-            app.ShowMenu();
+            bool won = match.State.Outcome == Outcome.Player0Wins;
+            Assert.AreEqual(won, root.Q("premio") != null, "premio");
+            Assert.AreEqual(won ? 1 : 0, Progress.Wins, "avance guardado");
+            app.ShowSelection();
             yield return null;
             Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
+            Assert.AreEqual(won, root.Q("rival-voltaje").enabledSelf, "el segundo rival");
         }
 
         /// <summary>Maneja el juego con un mouse simulado: menú, casilla, carta y resolver.</summary>
@@ -96,6 +100,27 @@ namespace CardGame.PlayTests
             var app = Object.FindAnyObjectByType<GameApp>();
             var root = app.GetComponent<UIDocument>().rootVisualElement;
 
+            // El menú principal lleva a cada modo, y Escape vuelve.
+            CheckTexts(root);
+            Assert.IsNull(FindButton(root, "Jugar"), "el menú principal no elige partida");
+            yield return Click(mouse, Center(root, root.Q("ir-torneo")));
+            CheckTexts(root);
+            // En el torneo recién empezado, lo que guarda cada rival no se puede elegir.
+            Assert.IsFalse(root.Q("rival-voltaje").enabledSelf, "se puede saltear a Óxido");
+            yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            CheckTexts(root);
+            Assert.IsNull(FindButton(root.Q("carta-mina"), "+"), "una carta bloqueada se puede sumar");
+            yield return Click(mouse, Center(root, root.Q("pieza-orugas")));
+            yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
+            Assert.IsNotNull(root.Query<Label>().Where(l => l.text == "Piezas 5/6").First(), "una pieza bloqueada se puede elegir");
+            yield return Click(mouse, Center(root, FindButton(root, "Listo")));
+            CheckTexts(root);
+            Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 5 piezas");
+            yield return Click(mouse, Center(root, FindButton(root, "Volver")));
+            Assert.AreEqual(2, Object.FindObjectsByType<StageActor>().Length, "robots de la portada");
+            yield return Click(mouse, Center(root, root.Q("ir-libre")));
+            Assert.IsTrue(root.Q("rival-relevo").enabledSelf, "el modo libre bloquea rivales");
+            Assert.IsTrue(FindButton(root, "Jugar").enabledSelf, "el torneo cambió el armado del modo libre");
             CheckTexts(root);
             // Hangar: cambia una carta y una pieza, y comprueba que lleguen a la partida.
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));

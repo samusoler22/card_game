@@ -23,6 +23,18 @@ namespace CardGame.View
         }
     }
 
+    /// <summary>Avance del torneo. Comparte prefijo con los armados, así las pruebas no tocan los del jugador.</summary>
+    public static class Progress
+    {
+        private static string WinsKey => LoadoutEditor.SavePrefix + "torneo.victorias";
+
+        public static int Wins
+        {
+            get => PlayerPrefs.GetInt(WinsKey, 0);
+            set { PlayerPrefs.SetInt(WinsKey, value); PlayerPrefs.Save(); }
+        }
+    }
+
     /// <summary>Atajos para construir la interfaz por código con un estilo parejo.</summary>
     public static class Ui
     {

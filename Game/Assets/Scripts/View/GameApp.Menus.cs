@@ -1,0 +1,276 @@
+using System;
+using CardGame.AI;
+using CardGame.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace CardGame.View
+{
+    /// <summary>Menú principal y la pantalla propia de cada modo.</summary>
+    public sealed partial class GameApp
+    {
+        /// <summary>Menú principal: solo lleva a otras pantallas.</summary>
+        public void ShowMenu()
+        {
+            var page = Page("menu", Palette.Art);
+            // Se miran de frente, detrás de la lista.
+            page.With(_portraits.Live("portada-vanta", "vanta", 0, true, 640, 900).At(right: 560, bottom: 40),
+                _portraits.Live("portada-bastion", "bastion", 1, true, 640, 900).At(right: 0, bottom: 40));
+
+            var list = Ui.Box().Size(520).Gap(56);
+            list.With(
+                Entry("Torneo", _tournament.Finished ? "Ganado: todo desbloqueado" : $"{_tournament.Wins} de {_catalog.Rivals.Count} rivales vencidos", "ir-torneo", Icon.Flag, Palette.Scrap, () => OpenMode(false)),
+                Entry("Modo libre", "Cualquier rival, con todas las cartas y piezas", "ir-libre", Icon.Target, Palette.Mine, () => OpenMode(true)),
+                Entry("Cómo se juega", null, "ayuda-general", Icon.Cards, Palette.Muted, ShowHelp),
+                Entry("Opciones", null, "opciones", Icon.Chip, Palette.Muted, ShowOptions),
+                Entry("Salir", null, "salir", Icon.Clear, Palette.Muted, Quit));
+            page.With(Ui.Text("DUELO DE MECHAS", 84, bold: true).Gap(110), Ui.Text("Combate táctico de cartas", 26, Palette.Muted), list);
+            Present(page, "menu", "ir-torneo");
+        }
+
+        private static VisualElement Entry(string title, string detail, string name, Icon icon, Color color, Action go)
+        {
+            var text = Ui.Box().Gap(0, 20).With(Ui.Text(title, 30, bold: true), detail == null ? null : Ui.Text(detail, Ui.Strong, Palette.Muted));
+            text.pickingMode = PickingMode.Ignore;
+            var entry = Ui.Row(new IconView(icon, 32, color), text).Size(520, detail == null ? 72 : 104).Gap(12);
+            entry.style.paddingLeft = 28;
+            entry.pickingMode = PickingMode.Position;
+            return Named(entry.Skin(Palette.Panel, Palette.Line, 1, 14, color, interactive: true).OnPress(go), name);
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>Entra a un modo desde el menú principal.</summary>
+        public void OpenMode(bool free)
+        {
+            _free = free;
+            // En el torneo se propone el próximo rival; si ya se ganó, el primero.
+            if (!free) _rival = _tournament.Finished ? 0 : _tournament.Wins;
+            ShowSelection();
+        }
+
+        /// <summary>Pantalla del modo actual, donde se elige robot y rival.</summary>
+        public void ShowSelection()
+        {
+            // Al redibujar, el foco del teclado vuelve a donde estaba.
+            string focused = (_root.focusController?.focusedElement as VisualElement)?.name;
+            string screen = _free ? "libre" : "torneo";
+            var page = Page(screen, new Color(Palette.Background.r, Palette.Background.g, Palette.Background.b, 0.6f));
+            page.RegisterCallback<NavigationCancelEvent>(_ => ShowMenu());
+            if (_free) FreeMode(page); else TournamentMode(page);
+            Present(page, screen, focused ?? "jugar");
+        }
+
+        private void TournamentMode(VisualElement page)
+        {
+            int count = _catalog.Rivals.Count;
+            page.Add(Header("TORNEO", "Vencé a los rivales en orden. Cada uno entrega cartas y piezas.",
+                Ui.Text(_tournament.Finished ? "¡Torneo ganado!" : $"{_tournament.Wins} de {count} vencidos", Ui.Title, Palette.Scrap, true),
+                _tournament.Wins > 0 ? Named(Ui.Button("Reiniciar torneo", AskReset).Gap(0, 20), "reiniciar") : null));
+
+            var route = Ui.Box(row: true).Gap(24);
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var rival = _catalog.Rivals[i];
+                bool open = _tournament.CanFace(i), beaten = i < _tournament.Wins;
+                if (i > 0)
+                {
+                    var arrow = Ui.Box().Size(48).With(new IconView(Icon.Move, 28, open ? Palette.Scrap : Palette.Line));
+                    arrow.style.alignItems = Align.Center;
+                    arrow.style.justifyContent = Justify.Center;
+                    route.Add(arrow);
+                }
+                var text = RivalText(rival, i);
+                text.Add(!open ? State(Icon.Lock, $"Vencé a {_catalog.Rivals[i - 1].Name} para enfrentarlo", Palette.Rival)
+                    : beaten ? State(Icon.Check, "Vencido", Palette.Good) : State(Icon.Target, "Próximo rival", Palette.Scrap));
+                text.Add(Ui.Text((beaten ? "Ya ganaste: " : "Premio: ") + PrizeNames(rival), Ui.Body, beaten ? Palette.Muted : Palette.Scrap).Gap(6));
+                var view = _portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 546, 370);
+                view.style.opacity = open ? 1 : 0.3f;
+                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(560, 580);
+                Lock(option, open);
+                route.Add(option.With(view, text));
+            }
+
+            var robots = Ui.Box(row: true).Gap(10);
+            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
+            {
+                int index = i;
+                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
+                var text = Ui.Box(padding: 14).With(Head(main.Name, _loadout == i, Palette.Mine), Stats(main).Gap(8), DeckName(i));
+                text.pickingMode = PickingMode.Ignore;
+                text.style.flexGrow = 1;
+                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(440, 190).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
+                option.style.flexDirection = FlexDirection.Row;
+                option.style.marginRight = 16;
+                robots.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 150, 178), text));
+            }
+            var bottom = Ui.Box(row: true).With(Ui.Box().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots),
+                Ui.Box().Gap(0, 16).With(HangarButton(true), Levels().Gap(12)), Ui.Space(), PlayButton());
+            bottom.style.alignItems = Align.FlexEnd;
+            page.With(route, Ui.Space(), bottom);
+        }
+
+        private void FreeMode(VisualElement page)
+        {
+            page.Add(Header("MODO LIBRE", "Elegí cualquier rival. Tenés todas las cartas y piezas."));
+            var robots = Ui.Box(row: true).Gap(12);
+            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
+            {
+                int index = i;
+                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
+                var text = Ui.Box(padding: 14).With(Head(main.Name, _loadout == i, Palette.Mine), Stats(main).Gap(8),
+                    Ui.Text(Texts.Passive(main, _catalog.Rules), Ui.Body).Gap(8), DeckName(i));
+                text.pickingMode = PickingMode.Ignore;
+                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(420);
+                option.style.marginRight = 16;
+                robots.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 410, 390), text));
+            }
+            var rivals = Ui.Box().Gap(4);
+            for (int i = 0; i < _catalog.Rivals.Count; i++)
+            {
+                int index = i;
+                var rival = _catalog.Rivals[i];
+                var text = RivalText(rival, i);
+                text.style.flexGrow = text.style.flexShrink = 1;
+                text.style.flexBasis = 0;
+                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(height: 198).Gap(8);
+                option.style.flexDirection = FlexDirection.Row;
+                rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 210, 188), text));
+            }
+            page.With(Ui.Box(row: true).Gap(28).With(
+                    Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots, HangarButton().Gap(12)),
+                    Column().Gap(0, 48).With(Ui.Heading("Rival", Icon.Enemy, Palette.Rival), rivals, Levels().Gap(12))),
+                Ui.Space(), Ui.Row(Ui.Space(), PlayButton()));
+        }
+
+        /// <summary>Página vacía a pantalla completa. Los robots solo se conservan al redibujar la misma pantalla.</summary>
+        private VisualElement Page(string screen, Color background)
+        {
+            Clear();
+            if (_screen != screen) _portraits.CloseStage();
+            var page = Named(Ui.Layer(), "pagina");
+            page.pickingMode = PickingMode.Position;
+            page.style.backgroundColor = background;
+            page.style.paddingLeft = page.style.paddingRight = 72;
+            page.style.paddingTop = page.style.paddingBottom = 40;
+            return page;
+        }
+
+        private void Present(VisualElement page, string screen, string focus)
+        {
+            _root.Add(page);
+            // Solo al entrar: si se cambió una opción, la pantalla ya estaba a la vista.
+            if (_screen != screen) page.Appear();
+            _screen = screen;
+            // El foco recién se puede dar cuando el elemento ya está ubicado.
+            page.schedule.Execute(() => (page.Q(focus) ?? page.Q("jugar"))?.Focus());
+        }
+
+        private VisualElement Header(string title, string detail, params VisualElement[] right)
+        {
+            var header = Ui.Row(Named(Ui.Button("Volver", ShowMenu, key: "Esc"), "volver"),
+                Ui.Box().Gap(0, 24).With(Ui.Text(title, 48, bold: true), Ui.Text(detail, Ui.Strong, Palette.Muted)), Ui.Space());
+            return header.With(right);
+        }
+
+        private VisualElement RivalText(RivalDef rival, int index)
+        {
+            var text = Ui.Box(padding: 14).With(Head($"{index + 1}. {rival.Name}", _rival == index, Palette.Rival),
+                Ui.Text("Usa a " + _catalog.Mains[rival.Loadout.MainId].Name, Ui.Body, Palette.Muted).Gap(2), Ui.Text(rival.Description, Ui.Strong).Gap(6));
+            text.pickingMode = PickingMode.Ignore;
+            return text;
+        }
+
+        private static VisualElement Stats(MainDef main) =>
+            Ui.Row(Ui.Stat(Icon.Life, main.Hp.ToString(), Palette.Good, 20, "Vida"), Ui.Stat(Icon.Move, main.Move.ToString(), Palette.Good, 20, "Movimiento").Gap(0, 20));
+
+        private Label DeckName(int loadout) =>
+            Ui.Text($"Mazo: {(_editors[loadout].IsOriginal ? _catalog.StarterLoadouts[loadout].Name : "armado por vos")}", Ui.Body, Palette.Muted).Gap(8);
+
+        /// <summary>Botón del hangar y, si el armado no se puede jugar, el motivo al lado o arriba.</summary>
+        private VisualElement HangarButton(bool stacked = false)
+        {
+            var problem = _editors[_loadout].Problem;
+            var button = Named(Ui.Button("Hangar: elegir piezas y cartas", ShowHangar, Palette.Mine, icon: Icon.Chip), "hangar");
+            var reason = problem == null ? null : Ui.Row(new IconView(Icon.Threat, 20, Palette.Bad), Ui.Text(problem, Ui.Body, Palette.Bad, true).Gap(0, 8)).Gap(0, 12);
+            return stacked ? Ui.Box().With(reason, button) : Ui.Row(button, reason);
+        }
+
+        private VisualElement Levels()
+        {
+            var levels = Ui.Row(Ui.Text("Dificultad", Ui.Strong, Palette.Muted, true));
+            foreach (var (level, name) in new[] { (Difficulty.Easy, "Fácil"), (Difficulty.Normal, "Normal"), (Difficulty.Hard, "Difícil") })
+                levels.Add(Named(Ui.Button(name, () => { _difficulty = level; ShowSelection(); }, _difficulty == level ? Palette.Scrap : (Color?)null, icon: _difficulty == level ? Icon.Check : Icon.None).Gap(4, 12), "nivel-" + level));
+            return levels;
+        }
+
+        private Button PlayButton()
+        {
+            bool ready = _editors[_loadout].Problem == null;
+            var start = Named(Ui.Button("Jugar", () => StartMatch(Environment.TickCount), Palette.Good, 32).Size(360, 76), "jugar");
+            start.SetEnabled(ready);
+            start.style.opacity = ready ? 1 : 0.4f;
+            return start;
+        }
+
+        private static void Lock(VisualElement option, bool open)
+        {
+            option.SetEnabled(open);
+            // El tema atenúa todo lo deshabilitado; acá el texto explica cómo desbloquearlo.
+            option.style.opacity = open ? 1 : 0.85f;
+        }
+
+        private void AskReset() =>
+            Dialog("¿Reiniciar el torneo?", Palette.Bad, $"Volvés a empezar desde {_catalog.Rivals[0].Name} y se bloquean otra vez las cartas y piezas que ganaste. Los mazos del torneo vuelven al original. Los del modo libre no cambian.", true,
+                Named(Ui.Button("Reiniciar", () =>
+                {
+                    _tournament.Reset();
+                    Progress.Wins = 0;
+                    foreach (var editor in _tournamentEditors) editor.Restore();
+                    OpenMode(false);
+                }, Palette.Bad), "confirmar-reinicio"));
+
+        private static VisualElement State(Icon icon, string text, Color color) =>
+            Ui.Row(new IconView(icon, Ui.Body, color), Ui.Text(text, Ui.Body, color, true).Gap(0, 8)).Gap(6);
+
+        private string PrizeNames(RivalDef rival) =>
+            string.Join(", ", rival.PrizeCards.ConvertAll(id => _catalog.Cards[id].Name)) + " y " + string.Join(", ", rival.PrizePieces.ConvertAll(id => _catalog.Pieces[id].Name));
+
+        private static VisualElement Column()
+        {
+            var column = Ui.Box();
+            column.style.flexGrow = column.style.flexShrink = 1;
+            column.style.flexBasis = 0;
+            return column;
+        }
+
+        private static T Named<T>(T element, string name) where T : VisualElement
+        {
+            element.name = name;
+            return element;
+        }
+
+        /// <summary>Título de una opción; la elegida lleva marca y texto, además del color.</summary>
+        private static VisualElement Head(string title, bool selected, Color color)
+        {
+            var head = Ui.Row(Ui.Text(title, 26, color, true), Ui.Space());
+            if (selected) head.With(new IconView(Icon.Check, Ui.Strong, color), Ui.Text("Elegido", Ui.Body, color, true).Gap(0, 6));
+            return head;
+        }
+
+        private VisualElement Option(string name, bool selected, Color color, Action choose)
+        {
+            var box = Ui.Box().Pad(5).Skin(selected ? Palette.PanelLight : Palette.Panel, selected ? color : Palette.Line, selected ? 4 : 1, 0, interactive: true).OnPress(() => { choose(); ShowSelection(); });
+            box.RegisterCallback<PointerEnterEvent>(_ => _portraits.Perform(name));
+            return Named(box, name);
+        }
+    }
+}

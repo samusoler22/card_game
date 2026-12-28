@@ -31,11 +31,10 @@ namespace CardGame.View
             }
         }
 
-        public static void Fill(VisualElement face, CardDef card, Portraits portraits, float width)
+        /// <summary>Ilustración de la carta: su modelo si es una tropa o mina, o su imagen.</summary>
+        public static VisualElement Art(CardDef card, Portraits portraits, float inner, float height)
         {
             var color = ColorOf(card);
-            // En el hangar las cartas son más anchas y les sobra alto: la ilustración aprovecha ese lugar.
-            float inner = width - 6, height = width > 180 ? 96 : 84;
             var id = card.Kind == CardKind.Troop ? card.Troop.Id : card.Kind == CardKind.Mine ? "mina" : null;
             VisualElement art;
             if (id != null) art = portraits.View(id, 0, inner, height);
@@ -56,6 +55,15 @@ namespace CardGame.View
                     art.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
                 }
             }
+            return art;
+        }
+
+        public static void Fill(VisualElement face, CardDef card, Portraits portraits, float width)
+        {
+            var color = ColorOf(card);
+            // En el hangar las cartas son más anchas y les sobra alto: la ilustración aprovecha ese lugar.
+            float inner = width - 6, height = width > 180 ? 96 : 84;
+            var art = Art(card, portraits, inner, height);
             art.style.borderBottomColor = color;
             art.style.borderBottomWidth = 2;
 

@@ -72,6 +72,7 @@ namespace CardGame.Core
             {
                 Id = "oxido", Name = "Óxido", Description = "Agresivo y casi todo balístico. Comprá armadura a tiempo.",
                 Aggression = 1.3f, Adaptation = 0.6f,
+                PrizeCards = { "mina", "modulo_combate", "corrosion" }, PrizePieces = { "placa_mixta" },
                 Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras" },
                     "colibri:2 rafaga:2 granada:2 golpe_piston:2 misil_cazador:2 mina:2 impulso:2 municion_perforante:2 sobremarcha:2 corrosion:1 placas_emergencia:1")
             });
@@ -79,6 +80,7 @@ namespace CardGame.Core
             {
                 Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
                 Aggression = 0.9f, Adaptation = 0.8f,
+                PrizeCards = { "lince", "senuelo", "interferencia" }, PrizePieces = { "saltadoras" },
                 Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas" },
                     "lince:2 nodriza:1 faro:1 muralla:1 colibri:2 lanza_termica:2 granada:2 misil_cazador:2 barrera:2 placas_emergencia:2 reparacion:1 interferencia:1 chatarrero:1")
             });
@@ -86,6 +88,7 @@ namespace CardGame.Core
             {
                 Id = "relevo", Name = "Relevo", Description = "Cambia de piezas según las tuyas. Adaptate más de una vez.",
                 Aggression = 1f, Adaptation = 1.6f,
+                PrizeCards = { "faro", "sobrecarga", "pulso_emp" }, PrizePieces = { "mortero_nova" },
                 Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras" },
                     "lince:2 nodriza:2 faro:1 chatarrero:1 modulo_combate:1 lanza_termica:2 misil_cazador:2 sobrecarga:1 barrera:1 placas_emergencia:1 reparacion:2 corrosion:1 pulso_emp:1 interferencia:1 impulso:1")
             });

@@ -134,7 +134,8 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 | Vencer a Voltaje | Lince, Señuelo, Interferencia | Saltadoras |
 | Vencer a Relevo | Faro, Sobrecarga, Pulso EMP | Mortero Nova |
 
-[N] Mientras no exista el torneo (etapa 4), la pantalla Hangar ofrece todas las cartas y piezas, sin desbloqueos.
+- [N] En el torneo, el Hangar muestra lo bloqueado atenuado y con el rival que lo guarda.
+- [D] El modo libre ofrece todas las cartas y piezas. Sus mazos se guardan aparte de los del torneo.
 
 ## Mazos iniciales de ejemplo
 

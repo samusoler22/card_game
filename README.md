@@ -22,9 +22,11 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 - **El mazo pelea.** 20 cartas de ataques, defensas, trampas y tropas que actúan solas. Se pagan con energía.
 - **El hangar adapta.** Con la chatarra que juntás comprás armas, armaduras y piernas en plena partida. ¿Te atacan con energía? Poné escudo. ¿Se cubre detrás de los obstáculos? Comprá el mortero.
 
+![Menú principal con Vanta y Bastión frente a frente](docs/imagenes/portada.png)
+
 ## Elegí tu robot
 
-![Menú con los robots Vanta y Bastión y los tres rivales](docs/imagenes/menu.png)
+![Modo libre: los robots Vanta y Bastión y los tres rivales](docs/imagenes/menu.png)
 
 | Robot | Vida | Movimiento | Pasiva | Cómo se juega |
 |---|---|---|---|---|
@@ -32,6 +34,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 | **Bastión** | 36 | 2 | Si no se mueve, suma 1 de armadura y 1 de escudo | Plantarse en una zona y sostenerla |
 
 Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
+En el **torneo** los enfrentás en orden y cada victoria desbloquea 3 cartas y 1 pieza; en el **modo libre** está todo disponible.
 
 ## Armá tu mazo
 
@@ -98,7 +101,7 @@ En **Opciones** se puede reducir el movimiento de la interfaz y la cámara.
 
 - [x] Reglas completas, IA y tres rivales
 - [x] Modelos, ilustraciones, interfaz y animaciones
-- [ ] Torneo con desbloqueos
+- [x] Torneo con desbloqueos y modo libre
 - [ ] Sonido, tutorial y versiones para Mac y Windows
 - [ ] Partidas online
 

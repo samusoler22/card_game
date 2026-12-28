@@ -185,6 +185,67 @@ namespace CardGame.Core.Tests
             }
         }
 
+        [Test]
+        public void Torneo_DesbloqueaEnOrdenYNoRepitePremios()
+        {
+            var catalog = Asset.ToCatalog();
+            var cup = new Tournament(catalog);
+            Assert.AreEqual(16, catalog.Cards.Keys.Count(id => cup.LockedBy(id) == null), "cartas del inicio");
+            Assert.AreEqual(6, catalog.Pieces.Keys.Count(id => cup.LockedBy(id) == null), "piezas del inicio");
+            foreach (var loadout in catalog.StarterLoadouts)
+                foreach (var id in loadout.Deck.Concat(loadout.Hangar)) Assert.IsNull(cup.LockedBy(id), loadout.Name + " usa algo bloqueado: " + id);
+
+            Assert.IsFalse(cup.CanFace(1));
+            Assert.IsFalse(cup.Win(1), "salteó un rival");
+            Assert.AreEqual("oxido", cup.LockedBy("mina").Id);
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(3, catalog.Rivals[i].PrizeCards.Count);
+                Assert.AreEqual(1, catalog.Rivals[i].PrizePieces.Count);
+                Assert.IsTrue(cup.CanFace(i));
+                Assert.IsTrue(cup.Win(i));
+                Assert.IsNull(cup.LockedBy(catalog.Rivals[i].PrizeCards[0]));
+                Assert.IsFalse(cup.Win(i), "premio repetido");
+            }
+            Assert.IsTrue(cup.Finished);
+            Assert.IsTrue(catalog.Cards.Keys.Concat(catalog.Pieces.Keys).All(id => cup.LockedBy(id) == null));
+            Assert.IsTrue(new Tournament(catalog, 99).Finished, "un avance guardado inválido se corrige");
+            cup.Reset();
+            Assert.IsNotNull(cup.LockedBy("faro"));
+        }
+
+        [Test]
+        public void Torneo_ElArmadoVaAparteYRespetaLoBloqueado()
+        {
+            var catalog = Catalog.Default();
+            string prefix = LoadoutEditor.SavePrefix;
+            LoadoutEditor.SavePrefix = "pruebas.edit.";
+            try
+            {
+                var cup = new Tournament(catalog);
+                var editor = new LoadoutEditor(catalog, catalog.StarterLoadouts[0], cup);
+                editor.RemoveCard("colibri");
+                editor.AddCard("mina");
+                editor.TogglePiece("orugas");
+                editor.TogglePiece("placa_mixta");
+                Assert.AreEqual(0, editor.Copies("mina"));
+                Assert.IsFalse(editor.HasPiece("placa_mixta"));
+                Assert.IsTrue(new LoadoutEditor(catalog, catalog.StarterLoadouts[0]).IsOriginal, "cambió el modo libre");
+
+                cup.Win(0);
+                editor.AddCard("mina");
+                editor.TogglePiece("placa_mixta");
+                Assert.IsNull(editor.Problem);
+                Assert.AreEqual(1, new LoadoutEditor(catalog, catalog.StarterLoadouts[0], cup).Copies("mina"));
+                Assert.AreEqual(0, new LoadoutEditor(catalog, catalog.StarterLoadouts[0], new Tournament(catalog)).Copies("mina"), "conserva una carta bloqueada");
+            }
+            finally
+            {
+                UnityEngine.PlayerPrefs.DeleteKey("pruebas.edit.torneo.vanta");
+                LoadoutEditor.SavePrefix = prefix;
+            }
+        }
+
         private static string MissText(Scenario s, MissReason expected)
         {
             s.Resolve();

@@ -8,7 +8,7 @@ namespace CardGame.View
     public enum Icon
     {
         None, Ballistic, Energy, Armor, Shield, Move, Scrap, Life, Target, Threat, Clear, Cards, Troop, Up, Down, Mine, Blast, Fist, Missile,
-        Decoy, Repair, Pierce, Chip, Drop, NoSignal, Pulse, Flag, Deploy, Plan, You, Enemy, Speed, Check
+        Decoy, Repair, Pierce, Chip, Drop, NoSignal, Pulse, Flag, Deploy, Plan, You, Enemy, Speed, Check, Lock
     }
 
     /// <summary>Ícono dibujado con líneas: se ve nítido a cualquier tamaño y toma el color que haga falta.</summary>
@@ -184,6 +184,7 @@ namespace CardGame.View
                 case Icon.You: Fill(0.5f, 0.1f, 0.92f, 0.86f, 0.5f, 0.66f, 0.08f, 0.86f); break;
                 case Icon.Enemy: Fill(0.5f, 0.04f, 0.96f, 0.5f, 0.5f, 0.96f, 0.04f, 0.5f); break;
                 case Icon.Speed: Fill(0.08f, 0.15f, 0.5f, 0.5f, 0.08f, 0.85f); Fill(0.5f, 0.15f, 0.92f, 0.5f, 0.5f, 0.85f); break;
+                case Icon.Lock: Fill(0.14f, 0.44f, 0.86f, 0.44f, 0.86f, 0.94f, 0.14f, 0.94f); Line(0.28f, 0.44f, 0.28f, 0.22f, 0.4f, 0.09f, 0.6f, 0.09f, 0.72f, 0.22f, 0.72f, 0.44f); break;
                 case Icon.Check: Line(0.12f, 0.52f, 0.4f, 0.8f, 0.88f, 0.2f); break;
             }
         }

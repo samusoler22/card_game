@@ -9,9 +9,9 @@ using UnityEngine.UIElements;
 
 namespace CardGame.View
 {
-    /// <summary>Punto de entrada: menú, partida y resultado.</summary>
+    /// <summary>Punto de entrada: arranque, partida y resultado. Las pantallas de menú están en GameApp.Menus.cs.</summary>
     [RequireComponent(typeof(UIDocument))]
-    public sealed class GameApp : MonoBehaviour
+    public sealed partial class GameApp : MonoBehaviour
     {
         public ContentAsset Content;
         public ArtSet Art;
@@ -27,14 +27,19 @@ namespace CardGame.View
         private VisualElement _help;
         private string _hovered, _screen;
         private float _hoverStart;
-        private LoadoutEditor[] _editors;
+        private LoadoutEditor[] _freeEditors, _tournamentEditors;
+        private LoadoutEditor[] _editors => _free ? _freeEditors : _tournamentEditors;
+        private Tournament _tournament;
+        private bool _free;
         private int _loadout, _rival;
         private Difficulty _difficulty = Difficulty.Normal;
 
         private void Start()
         {
             _catalog = Content.ToCatalog();
-            _editors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout)).ToArray();
+            _tournament = new Tournament(_catalog, Progress.Wins);
+            _freeEditors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout)).ToArray();
+            _tournamentEditors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout, _tournament)).ToArray();
             _root = GetComponent<UIDocument>().rootVisualElement;
             _root.pickingMode = PickingMode.Ignore;
             LoadFonts();
@@ -121,111 +126,13 @@ namespace CardGame.View
             Match = null;
         }
 
-        public void ShowMenu()
-        {
-            // Al redibujar, el foco del teclado vuelve a donde estaba.
-            string focused = (_root.focusController?.focusedElement as VisualElement)?.name;
-            Clear();
-            // Los robots de la pantalla de resultado no son los del menú.
-            if (_screen != "menu") _portraits.CloseStage();
-            var page = Ui.Layer();
-            page.name = "menu";
-            page.pickingMode = PickingMode.Position;
-            page.style.backgroundColor = new Color(Palette.Background.r, Palette.Background.g, Palette.Background.b, 0.6f);
-            page.style.paddingLeft = page.style.paddingRight = 72;
-            page.style.paddingTop = page.style.paddingBottom = 40;
-
-            var header = Ui.Row(Ui.Box().With(Ui.Text("DUELO DE MECHAS", 56, bold: true), Ui.Text("Combate táctico de cartas", 20, Palette.Muted)), Ui.Space(),
-                Named(Ui.Button("Opciones", ShowOptions), "opciones"), Named(Ui.Button("Cómo se juega", ShowHelp), "ayuda-general"));
-
-            var robots = Ui.Box(row: true).Gap(12);
-            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
-            {
-                int index = i;
-                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
-                var text = Ui.Box(padding: 14).With(Head(main.Name, _loadout == i, Palette.Mine),
-                    Ui.Row(Ui.Stat(Icon.Life, main.Hp.ToString(), Palette.Good, 20, "Vida"), Ui.Stat(Icon.Move, main.Move.ToString(), Palette.Good, 20, "Movimiento").Gap(0, 20)).Gap(8),
-                    Ui.Text(Texts.Passive(main, _catalog.Rules), Ui.Body).Gap(8),
-                    Ui.Text($"Mazo: {(_editors[i].IsOriginal ? _catalog.StarterLoadouts[i].Name : "armado por vos")}", Ui.Body, Palette.Muted).Gap(8));
-                text.pickingMode = PickingMode.Ignore;
-                robots.Add(Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(420).With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 410, 390), text));
-            }
-            var problem = _editors[_loadout].Problem;
-            var mine = Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots,
-                Ui.Row(Named(Ui.Button("Hangar: elegir piezas y cartas", ShowHangar, Palette.Mine, icon: Icon.Chip), "hangar"),
-                    problem == null ? null : Ui.Row(new IconView(Icon.Threat, 20, Palette.Bad), Ui.Text(problem, Ui.Body, Palette.Bad, true).Gap(0, 8)).Gap(0, 12)).Gap(12));
-
-            var rivals = Ui.Box().Gap(4);
-            for (int i = 0; i < _catalog.Rivals.Count; i++)
-            {
-                int index = i;
-                var rival = _catalog.Rivals[i];
-                var main = _catalog.Mains[rival.Loadout.MainId];
-                var text = Ui.Box(padding: 16).With(Head($"{i + 1}. {rival.Name}", _rival == i, Palette.Rival), Ui.Text("Usa a " + main.Name, Ui.Body, Palette.Muted).Gap(4), Ui.Text(rival.Description, 20).Gap(8));
-                text.pickingMode = PickingMode.Ignore;
-                text.style.flexGrow = text.style.flexShrink = 1;
-                text.style.flexBasis = 0;
-                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(height: 198).Gap(8);
-                option.style.flexDirection = FlexDirection.Row;
-                rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, main.Id, 1, _rival == i, 210, 188), text));
-            }
-            var levels = Ui.Row(Ui.Text("Dificultad", Ui.Strong, Palette.Muted, true));
-            foreach (var (level, name) in new[] { (Difficulty.Easy, "Fácil"), (Difficulty.Normal, "Normal"), (Difficulty.Hard, "Difícil") })
-                levels.Add(Named(Ui.Button(name, () => { _difficulty = level; ShowMenu(); }, _difficulty == level ? Palette.Scrap : (Color?)null, icon: _difficulty == level ? Icon.Check : Icon.None).Gap(4, 12), "nivel-" + level));
-            var theirs = Column().Gap(0, 48).With(Ui.Heading("Rival", Icon.Enemy, Palette.Rival), rivals, levels.Gap(12));
-
-            var start = Named(Ui.Button("Jugar", () => StartMatch(Environment.TickCount), Palette.Good, 32).Size(360, 76), "jugar");
-            start.SetEnabled(problem == null);
-            start.style.opacity = problem == null ? 1 : 0.4f;
-            var body = Ui.Box(row: true).Gap(28).With(mine, theirs);
-            page.With(header, body, Ui.Space(), Ui.Row(Ui.Space(), start));
-            _root.Add(page);
-            // Solo al entrar: si se cambió una opción, la pantalla ya estaba a la vista.
-            if (_screen != "menu") page.Appear();
-            _screen = "menu";
-            Focus(page, focused ?? "jugar");
-        }
-
-        private static VisualElement Column()
-        {
-            var column = Ui.Box();
-            column.style.flexGrow = column.style.flexShrink = 1;
-            column.style.flexBasis = 0;
-            return column;
-        }
-
-        private static T Named<T>(T element, string name) where T : VisualElement
-        {
-            element.name = name;
-            return element;
-        }
-
-        /// <summary>El foco recién se puede dar cuando el elemento ya está ubicado.</summary>
-        private static void Focus(VisualElement page, string name) => page.schedule.Execute(() => (page.Q(name) ?? page.Q("jugar"))?.Focus());
-
-        /// <summary>Título de una opción; la elegida lleva marca y texto, además del color.</summary>
-        private static VisualElement Head(string title, bool selected, Color color)
-        {
-            var head = Ui.Row(Ui.Text(title, 26, color, true), Ui.Space());
-            if (selected) head.With(new IconView(Icon.Check, Ui.Strong, color), Ui.Text("Elegido", Ui.Body, color, true).Gap(0, 6));
-            return head;
-        }
-
         public void ShowHangar()
         {
             Clear();
             _portraits.CloseStage();
-            var hangar = new HangarScreen(_catalog, _editors[_loadout], _portraits, ShowMenu);
+            var hangar = new HangarScreen(_catalog, _editors[_loadout], _portraits, _free ? "Modo libre" : "Torneo", ShowSelection);
             _root.Add(hangar.Root.Appear());
             _screen = "hangar";
-        }
-
-        private VisualElement Option(string name, bool selected, Color color, Action choose)
-        {
-            var box = Ui.Box().Pad(5).Skin(selected ? Palette.PanelLight : Palette.Panel, selected ? color : Palette.Line, selected ? 4 : 1, 0, interactive: true).OnPress(() => { choose(); ShowMenu(); });
-            box.style.marginRight = 16;
-            box.RegisterCallback<PointerEnterEvent>(_ => _portraits.Perform(name));
-            return Named(box, name);
         }
 
         public void StartMatch(int seed)
@@ -238,7 +145,7 @@ namespace CardGame.View
             var keys = new Shortcuts();
             var hud = new MatchHud(_portraits, keys);
             hud.HelpClicked += ShowHelp;
-            hud.MenuClicked += ShowMenu;
+            hud.MenuClicked += ShowSelection;
             _root.Add(hud.Root);
             Match = new GameObject("Partida").AddComponent<MatchController>();
             Match.Begin(state, rival, _difficulty, seed, hud, keys, Art, BoardCamera, ShowResult);
@@ -247,19 +154,27 @@ namespace CardGame.View
         private void ShowResult(Outcome outcome)
         {
             var rival = _catalog.Rivals[_rival];
+            VisualElement prize = null;
+            if (!_free && outcome == Outcome.Player0Wins && _tournament.Win(_rival))
+            {
+                Progress.Wins = _tournament.Wins;
+                prize = ResultScreen.Prize(_catalog, rival, _tournament.Finished, _portraits);
+            }
             // La acción más probable va primero y con el foco: seguir si ganaste, volver a intentar si no.
             var next = outcome == Outcome.Player0Wins && _rival + 1 < _catalog.Rivals.Count ? _catalog.Rivals[_rival + 1] : null;
             var again = Ui.Button("Revancha", () => StartMatch(Environment.TickCount), next == null ? Palette.Good : (Color?)null, Ui.Title);
             var buttons = new List<Button>();
             if (next != null) buttons.Add(Ui.Button("Siguiente rival: " + next.Name, () => { _rival++; StartMatch(Environment.TickCount); }, Palette.Good, Ui.Title));
-            buttons.AddRange(new[] { again, Ui.Button("Hangar", ShowHangar, size: Ui.Title), Ui.Button("Menú", ShowMenu, size: Ui.Title) });
+            buttons.AddRange(new[] { again, Ui.Button("Hangar", () => Leave(ShowHangar), size: Ui.Title), Ui.Button(_free ? "Modo libre" : "Torneo", () => Leave(ShowSelection), size: Ui.Title), Ui.Button("Menú principal", ShowMenu, size: Ui.Title) });
+            // Tras ganar en el torneo, su pantalla ya propone al próximo rival.
+            void Leave(Action go) { if (prize != null && next != null) _rival++; go(); }
 
             var shade = Named(Ui.Layer(), "dialogo");
             shade.pickingMode = PickingMode.Position;
             shade.style.backgroundColor = new Color(0, 0, 0, 0.75f);
             shade.style.alignItems = Align.Center;
             shade.style.justifyContent = Justify.Center;
-            shade.Add(Named(ResultScreen.Build(Match.State, Match.Summary, rival.Name, _portraits, buttons.ToArray()), "resultado").Appear());
+            shade.Add(Named(ResultScreen.Build(Match.State, Match.Summary, rival.Name, _portraits, prize, buttons.ToArray()), "resultado").Appear());
             _root.Add(shade);
             shade.schedule.Execute(() => buttons[0].Focus());
         }
@@ -300,11 +215,11 @@ namespace CardGame.View
             shade.style.alignItems = Align.Center;
             shade.style.justifyContent = Justify.Center;
             // Lo de atrás no puede recibir el foco mientras el cartel está abierto.
-            var behind = _root.Q("menu");
+            var behind = _root.Q("pagina");
             behind?.SetEnabled(false);
             void Close() { shade.RemoveFromHierarchy(); behind?.SetEnabled(true); }
             var row = Ui.Row().Gap(24);
-            if (closable) row.Add(Ui.Button("Entendido", Close, Palette.Good));
+            if (closable) row.Add(Ui.Button(color == Palette.Bad ? "Cancelar" : "Entendido", Close, color == Palette.Bad ? (Color?)null : Palette.Good));
             row.With(buttons);
             shade.Add(Ui.Box(padding: 34).Size(860).Skin(Palette.Panel, color, 2, 22).With(Ui.Text(title, 38, color, true), Ui.Text(body, Ui.Strong).Gap(14), row).Appear());
             if (closable) shade.RegisterCallback<NavigationCancelEvent>(_ => Close());

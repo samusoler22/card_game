@@ -1161,6 +1161,12 @@ MonoBehaviour:
         - placa_mixta
         - propulsores
         - saltadoras
+      PrizeCards:
+      - mina
+      - modulo_combate
+      - corrosion
+      PrizePieces:
+      - placa_mixta
       Aggression: 1.3
       Adaptation: 0.6
     - Id: voltaje
@@ -1197,6 +1203,12 @@ MonoBehaviour:
         - placa_mixta
         - propulsores
         - orugas
+      PrizeCards:
+      - lince
+      - senuelo
+      - interferencia
+      PrizePieces:
+      - saltadoras
       Aggression: 0.9
       Adaptation: 0.8
     - Id: relevo
@@ -1233,5 +1245,11 @@ MonoBehaviour:
         - escudo_fase
         - propulsores
         - saltadoras
+      PrizeCards:
+      - faro
+      - sobrecarga
+      - pulso_emp
+      PrizePieces:
+      - mortero_nova
       Aggression: 1
       Adaptation: 1.6

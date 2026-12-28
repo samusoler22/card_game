@@ -9,7 +9,7 @@ namespace CardGame.View
     {
         private const float Robot = 300;
 
-        public static VisualElement Build(MatchState state, MatchSummary summary, string rival, Portraits portraits, params Button[] buttons)
+        public static VisualElement Build(MatchState state, MatchSummary summary, string rival, Portraits portraits, VisualElement prize, params Button[] buttons)
         {
             bool won = state.Outcome == Outcome.Player0Wins, lost = state.Outcome == Outcome.Player1Wins;
             var color = won ? Palette.Good : lost ? Palette.Bad : Palette.Scrap;
@@ -41,7 +41,9 @@ namespace CardGame.View
 
             var panel = Ui.Box(padding: 32).Size(1240).Skin(Palette.Panel, color, 2, 22).With(top, table);
             var advice = summary.Advice(state);
-            if (advice != null)
+            // El premio ocupa el lugar del consejo: es la noticia de esa partida.
+            if (prize != null) panel.Add(prize.Gap(18).Appear(480));
+            else if (advice != null)
             {
                 var text = Ui.Text(advice, Ui.Strong).Gap(0, 12);
                 text.style.flexShrink = text.style.flexGrow = 1;
@@ -51,6 +53,37 @@ namespace CardGame.View
             row.style.justifyContent = Justify.Center;
             panel.Add(row);
             return panel;
+        }
+
+        /// <summary>Lo que se acaba de desbloquear en el torneo.</summary>
+        public static VisualElement Prize(Catalog catalog, RivalDef rival, bool finished, Portraits portraits)
+        {
+            var tiles = Ui.Box(row: true).Gap(10);
+            void Tile(string name, string kind, VisualElement art, string help)
+            {
+                var tile = Ui.Box().Skin(Palette.Background, Palette.Scrap, interactive: true).Pad(3);
+                tile.style.flexGrow = tile.style.flexShrink = 1;
+                tile.style.flexBasis = 0;
+                tile.style.marginRight = tiles.childCount < 3 ? 12 : 0;
+                tile.pickingMode = PickingMode.Position;
+                art.style.width = Length.Percent(100);
+                var text = Ui.Box(padding: 8).With(Ui.Text(name, Ui.Strong, bold: true), Ui.Text(kind, Ui.Body, Palette.Muted));
+                text.pickingMode = PickingMode.Ignore;
+                tiles.Add(tile.With(art, text).Help(name, help, true));
+            }
+            foreach (var id in rival.PrizeCards)
+            {
+                var card = catalog.Cards[id];
+                Tile(card.Name, "Carta · " + Texts.Kind(card), CardFace.Art(card, portraits, 270, 100), Details.Card(card, catalog.Rules));
+            }
+            foreach (var id in rival.PrizePieces)
+            {
+                var piece = catalog.Pieces[id];
+                Tile(piece.Name, "Pieza · " + Texts.Slot(piece.Slot), portraits.View(id, 0, 270, 100), Details.Piece(piece));
+            }
+            var box = Ui.Box().With(Ui.Heading(finished ? "¡Ganaste el torneo! Desbloqueaste lo último" : "Desbloqueaste", Icon.Up, Palette.Scrap), tiles);
+            box.name = "premio";
+            return box;
         }
 
         private static Label Centered(Label label)

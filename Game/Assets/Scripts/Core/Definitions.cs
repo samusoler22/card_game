@@ -93,6 +93,8 @@ namespace CardGame.Core
     {
         public string Id, Name, Description;
         public Loadout Loadout = new Loadout();
+        /// <summary>Lo que se desbloquea al vencerlo en el torneo.</summary>
+        public List<string> PrizeCards = new List<string>(), PrizePieces = new List<string>();
         /// <summary>Cuánto prefiere dañar antes que cuidarse. 1 es neutral.</summary>
         public float Aggression = 1f;
         /// <summary>Cuánto valora adaptar sus piezas a las tuyas. 1 es neutral.</summary>

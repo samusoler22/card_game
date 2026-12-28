@@ -18,8 +18,11 @@ namespace CardGame.View
         private readonly Action _close;
         private readonly Portraits _portraits;
 
-        public HangarScreen(Catalog catalog, LoadoutEditor editor, Portraits portraits, Action close)
+        private readonly string _mode;
+
+        public HangarScreen(Catalog catalog, LoadoutEditor editor, Portraits portraits, string mode, Action close)
         {
+            _mode = mode;
             _catalog = catalog;
             _editor = editor;
             _close = close;
@@ -59,7 +62,7 @@ namespace CardGame.View
             var deck = _editor.Current.Deck;
             var problem = _editor.Problem;
             var status = problem == null ? Palette.Good : Palette.Bad;
-            var title = Ui.Box().With(Ui.Text("Hangar de " + _catalog.Mains[_editor.Current.MainId].Name, 30, Palette.Mine, true),
+            var title = Ui.Box().With(Ui.Text("Hangar de " + _catalog.Mains[_editor.Current.MainId].Name + " · " + _mode, 30, Palette.Mine, true),
                 Ui.Row(new IconView(problem == null ? Icon.Check : Icon.Threat, Ui.Body, status), Ui.Text(problem ?? "Listo para jugar. Los cambios se guardan solos.", Ui.Body, status).Gap(0, 8)));
             title.style.flexGrow = 1;
             _top.With(title, Counter("Piezas", _editor.Current.Hangar.Count, rules.HangarSize), Counter("Cartas", deck.Count, rules.DeckSize), Curve().Gap(0, 28), Ui.Box().Size(24),
@@ -99,7 +102,8 @@ namespace CardGame.View
                 {
                     var id = piece.Id;
                     bool chosen = _editor.HasPiece(id);
-                    var text = Ui.Box().Gap(0, 12).With(Ui.Line(piece.Name, Ui.Strong, bold: true), Ui.Text(Texts.Piece(piece), Ui.Small, Palette.Muted));
+                    var holder = _editor.LockedBy(id);
+                    var text = Ui.Box().Gap(0, 12).With(Ui.Line(piece.Name, Ui.Strong, bold: true), holder == null ? Ui.Text(Texts.Piece(piece), Ui.Small, Palette.Muted) : Locked(holder));
                     text.pickingMode = PickingMode.Ignore;
                     text.style.flexGrow = text.style.flexShrink = 1;
                     text.style.flexBasis = 0;
@@ -110,7 +114,9 @@ namespace CardGame.View
                     row.Skin(chosen ? Palette.PanelLight : Palette.Background, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: true);
                     row.name = "pieza-" + id;
                     row.Help(piece.Name, Details.Piece(piece));
-                    row.style.opacity = _editor.CanToggle(id) ? 1 : 0.5f;
+                    // Lo bloqueado se atenúa solo en la foto: el texto dice cómo conseguirlo y tiene que leerse.
+                    if (holder != null) row[0].style.opacity = 0.35f;
+                    else row.style.opacity = _editor.CanToggle(id) ? 1 : 0.5f;
                     row.OnPress(() => Change(() => _editor.TogglePiece(id)));
                     _pieces.Add(row);
                 }
@@ -145,6 +151,15 @@ namespace CardGame.View
             face.style.marginLeft = face.style.marginRight = face.style.marginTop = face.style.marginBottom = 4;
             CardFace.Fill(face, card, _portraits, width);
 
+            var holder = _editor.LockedBy(card.Id);
+            if (holder != null)
+            {
+                face[0].style.opacity = 0.35f;
+                var locked = Locked(holder).Pad(8);
+                locked.style.marginTop = StyleKeyword.Auto;
+                return face.With(locked);
+            }
+
             var less = Step("-", "menos-" + card.Id, copies > 0, () => _editor.RemoveCard(card.Id));
             var more = Step("+", "mas-" + card.Id, _editor.CanAdd(card.Id), () => _editor.AddCard(card.Id));
             var row = Ui.Box(row: true).With(less, Ui.Text($"{copies}/{_catalog.Rules.MaxCopies}", 18, copies > 0 ? Palette.Text : Palette.Muted, true), more);
@@ -153,6 +168,9 @@ namespace CardGame.View
             row.style.marginTop = StyleKeyword.Auto;
             return face.With(row);
         }
+
+        private static VisualElement Locked(RivalDef holder) =>
+            Ui.Row(new IconView(Icon.Lock, Ui.Body, Palette.Rival), Ui.Text("Vencé a " + holder.Name, Ui.Body, Palette.Rival, true).Gap(0, 8));
 
         private Button Step(string text, string name, bool enabled, Action change)
         {
