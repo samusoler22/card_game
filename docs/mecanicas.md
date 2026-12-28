@@ -87,14 +87,18 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 ### Movimiento y choques
 
 - [P] Al planear marcás el recorrido casilla por casilla. Si algo lo bloquea, la unidad frena antes.
-- [P] Dos principales, o dos tropas, que van a la misma casilla o se cruzan: ambos frenan antes.
+- [P] Dos principales, o dos tropas rivales, que van a la misma casilla o se cruzan: ambos frenan antes.
 - [P] Como los principales se mueven primero, le ganan la casilla a cualquier tropa que quisiera entrar.
-- [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan y se gastan.
+- [N] Si dos tropas del mismo jugador van a la misma casilla, pasa la más antigua y la otra espera.
+- [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan y se gastan. También se activan
+  si la unidad llega empujada, pero no si las Saltadoras le pasan por encima.
+- [N] Si algo interrumpe un salto en el aire, la unidad vuelve a la última casilla libre de su recorrido.
 
 ### Conducta de las tropas
 
 - [D] Son automáticas y su conducta se muestra antes de confirmar.
 - [N] Toman el camino más corto. Si ya tienen a su objetivo en alcance y a la vista, no se mueven.
+- [N] Rodean a las demás unidades. Si no hay camino libre, se quedan quietas. No esquivan minas.
 - [N] Desempate de objetivo: el principal, luego la unidad con menos vida, luego la de más a la izquierda.
 
 ## Puntería
@@ -145,14 +149,14 @@ Turno 5: ambos tienen 6 de energía. No hay más unidades que estas:
 | Tropas | Ninguna | Colibrí en E5 |
 
 **Planes secretos**
-- **Vos:** comprás Enjambre de Plasma, jugás Sobremarcha (2), Colibrí en C3 (2) y Ráfaga a Bastión (1). Recorrido:
+- **Vos:** comprás Enjambre de Plasma, jugás Sobremarcha (2), Colibrí en B2 (2) y Ráfaga a Bastión (1). Recorrido:
   C2, D2, D3, D4. Ataque básico a Bastión.
 - **Rival:** no compra ni se mueve. Juega Muralla en D5 (3) y Granada fija con centro en D3 (2). Ataque básico a Vanta.
 
 **Resolución**
 1. **Equipar:** tu arma pasa a energía y te quedan 0 de chatarra.
 2. **Soporte:** tu ataque básico sube de 4 a 6.
-3. **Desplegar:** aparecen tu Colibrí en C3 y la Muralla en D5. Actúan desde el turno siguiente.
+3. **Desplegar:** aparecen tu Colibrí en B2 y la Muralla en D5. Actúan desde el turno siguiente.
 4. **Mover:** Vanta recorre 3 casillas, llega al depósito D4 y activa Estela. Bastión no se movió: tiene 3 de armadura y
    1 de escudo. El Colibrí rival ya te tiene a 2 casillas y no se mueve.
 5. **Atacar:**

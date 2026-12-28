@@ -1,0 +1,562 @@
+using System;
+using System.Collections.Generic;
+
+namespace CardGame.Core
+{
+    public sealed class TurnResult
+    {
+        public MatchState State;
+        public List<GameEvent> Events;
+    }
+
+    /// <summary>
+    /// Resuelve un turno: recibe el estado y los dos planes, y devuelve un estado nuevo y los eventos.
+    /// No modifica el estado recibido y no usa azar.
+    /// </summary>
+    public sealed class TurnResolver
+    {
+        private readonly MatchState _state;
+        private readonly PlayerPlan[] _plans;
+        private readonly List<GameEvent> _events = new List<GameEvent>();
+        private readonly CardDef[][] _cards = new CardDef[2][];
+        private Phase _phase;
+
+        private Rules Rules => _state.Catalog.Rules;
+
+        private TurnResolver(MatchState state, PlayerPlan[] plans) { _state = state; _plans = plans; }
+
+        public static TurnResult Resolve(MatchState state, PlayerPlan first, PlayerPlan second)
+        {
+            var plans = new[] { first, second };
+            for (int player = 0; player < 2; player++)
+            {
+                var error = PlanValidator.Validate(state, player, plans[player]);
+                if (error != null) throw new ArgumentException($"Plan inválido del jugador {player}: {error}");
+            }
+            var resolver = new TurnResolver(state.Clone(), plans);
+            resolver.Run();
+            return new TurnResult { State = resolver._state, Events = resolver._events };
+        }
+
+        private void Run()
+        {
+            foreach (var unit in _state.Units) unit.Steps = 0;
+            _phase = Phase.Equip; Equip();
+            TakeCards();
+            _phase = Phase.Support; Support();
+            _phase = Phase.Deploy; Deploy();
+            _phase = Phase.Move; MoveMains(); MoveTroops();
+            _phase = Phase.Attack; Attack();
+            _phase = Phase.Close; Close();
+        }
+
+        private GameEvent Emit(EventType type, int player = -1, int unit = 0, int target = 0, int amount = 0, string cause = null)
+        {
+            var e = new GameEvent { Phase = _phase, Type = type, Player = player, UnitId = unit, TargetId = target, Amount = amount, Ref = cause };
+            _events.Add(e);
+            return e;
+        }
+
+        // ---------- 1. Equipar ----------
+
+        private void Equip()
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                if (_plans[p].BuyPiece == null) continue;
+                var player = _state.Players[p];
+                var piece = _state.Catalog.Pieces[_plans[p].BuyPiece];
+                player.Scrap -= PlanValidator.NetCost(_state, p, piece);
+                var old = player.Equipped[(int)piece.Slot];
+                player.Hangar.Remove(piece.Id);
+                if (old != null) player.Hangar.Add(old);
+                player.Equipped[(int)piece.Slot] = piece.Id;
+                Emit(EventType.PieceEquipped, p, _state.MainOf(p).Id, cause: piece.Id);
+            }
+        }
+
+        /// <summary>Saca de la mano las cartas jugadas y paga su energía.</summary>
+        private void TakeCards()
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                var player = _state.Players[p];
+                var plays = _plans[p].Cards;
+                _cards[p] = new CardDef[plays.Count];
+                var indexes = new List<int>();
+                for (int i = 0; i < plays.Count; i++)
+                {
+                    _cards[p][i] = _state.Catalog.Cards[player.Hand[plays[i].HandIndex]];
+                    player.Energy -= _cards[p][i].Energy;
+                    indexes.Add(plays[i].HandIndex);
+                }
+                indexes.Sort();
+                for (int i = indexes.Count - 1; i >= 0; i--) player.Hand.RemoveAt(indexes[i]);
+            }
+        }
+
+        // ---------- 2. Soporte ----------
+
+        private void Support()
+        {
+            for (int p = 0; p < 2; p++)
+                for (int i = 0; i < _cards[p].Length; i++)
+                    if (_cards[p][i].Kind == CardKind.Support) ApplySupport(p, _cards[p][i], _plans[p].Cards[i].Target);
+
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                var armor = Stats.Piece(_state, main, Slot.Armor);
+                if (armor != null && armor.Repair > 0) Repair(main, main, armor.Repair, armor.Id);
+            }
+            foreach (var troop in _state.Units)
+                if (!troop.IsMain && troop.Troop.Repair > 0 && TroopBrain.RepairTarget(_state, troop) is Unit ally)
+                    Repair(troop, ally, troop.Troop.Repair, troop.DefId);
+        }
+
+        private void ApplySupport(int p, CardDef card, Target target)
+        {
+            var main = _state.MainOf(p);
+            var unit = main;
+            switch (card.Effect)
+            {
+                case SupportEffect.Repair:
+                    Repair(main, main, card.Amount, card.Id);
+                    return;
+                case SupportEffect.TroopModule:
+                    unit = _state.UnitById(target.UnitId);
+                    unit.MaxHp += card.Amount;
+                    unit.Hp += card.Amount;
+                    unit.BonusDamage++;
+                    Emit(EventType.EffectApplied, p, main.Id, unit.Id, card.Amount, card.Id);
+                    return;
+                case SupportEffect.Interference:
+                    unit = _state.MainOf(1 - p);
+                    break;
+                case SupportEffect.Corrosion:
+                case SupportEffect.Emp:
+                    unit = _state.UnitById(target.UnitId);
+                    break;
+            }
+            if (card.Effect == SupportEffect.Emp && Stats.IsSteady(_state, unit))
+            {
+                Emit(EventType.EffectResisted, p, main.Id, unit.Id, 0, card.Id);
+                return;
+            }
+            unit.Effects.Add(new ActiveEffect { Kind = card.Effect, Amount = card.Amount, LastTurn = _state.Turn + card.Turns - 1 });
+            Emit(EventType.EffectApplied, p, main.Id, unit.Id, card.Amount, card.Id);
+        }
+
+        private void Repair(Unit source, Unit target, int amount, string cause)
+        {
+            amount = Math.Min(amount, target.MaxHp - target.Hp);
+            if (amount <= 0) return;
+            target.Hp += amount;
+            Emit(EventType.Repaired, target.Owner, source.Id, target.Id, amount, cause);
+        }
+
+        // ---------- 3. Desplegar ----------
+
+        private void Deploy()
+        {
+            var contested = new HashSet<Cell>();
+            foreach (var (_, _, cell) in Deployments(0))
+                foreach (var (_, _, other) in Deployments(1))
+                    if (cell == other) contested.Add(cell);
+
+            for (int p = 0; p < 2; p++)
+                foreach (var (card, _, cell) in Deployments(p))
+                {
+                    if (contested.Contains(cell))
+                    {
+                        // La energía no se acumula, así que solo importa recuperar la carta.
+                        _state.Players[p].Hand.Add(card.Id);
+                        _state.Players[p].Energy += card.Energy;
+                        Emit(EventType.DeployCancelled, p, cause: card.Id).To = cell;
+                        continue;
+                    }
+                    int id = 0;
+                    if (card.Kind == CardKind.Mine) _state.Mines.Add(new Mine { Owner = p, Cell = cell, CardId = card.Id });
+                    else id = _state.AddUnit(p, null, card.Troop, cell, _state.Turn).Id;
+                    Emit(EventType.Deployed, p, id, cause: card.Id).To = cell;
+                }
+        }
+
+        private IEnumerable<(CardDef card, int index, Cell cell)> Deployments(int p)
+        {
+            for (int i = 0; i < _cards[p].Length; i++)
+                if (_cards[p][i].Kind == CardKind.Troop || _cards[p][i].Kind == CardKind.Mine)
+                    yield return (_cards[p][i], i, _plans[p].Cards[i].Target.Cell);
+        }
+
+        // ---------- 4. Mover ----------
+
+        private sealed class Traveler
+        {
+            public Unit Unit;
+            public List<Cell> Path;
+            public Cell Start;
+            public int Budget;
+            public bool Leaps, Active, Steps;
+            public bool Airborne => Leaps && Unit.Steps > 0 && Active;
+            public Cell Want => Path[Unit.Steps];
+            /// <summary>El próximo paso solo sobrevuela la casilla.</summary>
+            public bool Passing => Leaps && Unit.Steps + 1 < Budget;
+        }
+
+        private void MoveMains()
+        {
+            var travelers = new Traveler[2];
+            for (int p = 0; p < 2; p++)
+            {
+                var unit = _state.MainOf(p);
+                int budget = Math.Min(_plans[p].Path.Count, Stats.Move(_state, unit));
+                travelers[p] = new Traveler
+                {
+                    Unit = unit, Path = _plans[p].Path, Start = unit.Cell, Budget = budget,
+                    Leaps = Stats.Leaps(_state, unit), Active = budget > 0
+                };
+            }
+
+            Traveler a = travelers[0], b = travelers[1];
+            while (a.Active || b.Active)
+            {
+                foreach (var t in travelers) t.Steps = t.Active && (t.Passing || !BlockedByTerrainOrTroop(t.Want));
+                if (a.Steps && b.Steps && !a.Passing && !b.Passing
+                    && (a.Want == b.Want || (a.Want == b.Unit.Cell && b.Want == a.Unit.Cell)))
+                    a.Steps = b.Steps = false;
+                StopBehind(a, b);
+                StopBehind(b, a);
+                StopBehind(a, b);
+
+                foreach (var t in travelers)
+                {
+                    if (!t.Steps) continue;
+                    bool passing = t.Passing;
+                    StepTo(t.Unit, t.Want);
+                    if (!passing) TriggerMine(t.Unit);
+                }
+                foreach (var t in travelers)
+                {
+                    if (!t.Active) continue;
+                    if (!t.Steps)
+                    {
+                        Emit(EventType.MoveBlocked, t.Unit.Owner, t.Unit.Id).To = t.Want;
+                        if (t.Airborne) Land(t, t == a ? b : a);
+                        t.Active = false;
+                    }
+                    else if (t.Unit.Steps >= t.Budget) t.Active = false;
+                }
+            }
+        }
+
+        private bool BlockedByTerrainOrTroop(Cell cell)
+        {
+            if (!_state.Board.IsOpen(cell)) return true;
+            foreach (var unit in _state.Units) if (!unit.IsMain && unit.Cell == cell) return true;
+            return false;
+        }
+
+        /// <summary>No se puede entrar donde el otro principal se queda quieto.</summary>
+        private static void StopBehind(Traveler mover, Traveler other)
+        {
+            if (mover.Steps && !mover.Passing && !other.Steps && !other.Airborne && mover.Want == other.Unit.Cell) mover.Steps = false;
+        }
+
+        /// <summary>Un salto interrumpido vuelve a la última casilla libre del recorrido.</summary>
+        private void Land(Traveler t, Traveler other)
+        {
+            for (int steps = t.Unit.Steps; steps >= 0; steps--)
+            {
+                var cell = steps == 0 ? t.Start : t.Path[steps - 1];
+                if (BlockedByTerrainOrTroop(cell) || other.Unit.Cell == cell) continue;
+                SettleAt(t.Unit, cell, steps);
+                return;
+            }
+            // Caso extremo: el otro principal ocupó la casilla inicial. Se busca la libre más cercana.
+            Cell? best = null;
+            for (int y = 0; y < _state.Board.Height; y++)
+                for (int x = 0; x < _state.Board.Width; x++)
+                {
+                    var cell = new Cell(x, y);
+                    if (_state.IsFree(cell) && (best == null || cell.DistanceTo(t.Start) < best.Value.DistanceTo(t.Start))) best = cell;
+                }
+            SettleAt(t.Unit, best.Value, 0);
+        }
+
+        private void SettleAt(Unit unit, Cell cell, int steps)
+        {
+            if (unit.Cell != cell)
+            {
+                var e = Emit(EventType.Moved, unit.Owner, unit.Id);
+                e.From = unit.Cell; e.To = cell;
+            }
+            unit.Cell = cell;
+            unit.Steps = steps;
+            TriggerMine(unit);
+        }
+
+        private void StepTo(Unit unit, Cell cell)
+        {
+            var e = Emit(EventType.Moved, unit.Owner, unit.Id);
+            e.From = unit.Cell; e.To = cell;
+            unit.Cell = cell;
+            unit.Steps++;
+        }
+
+        private void MoveTroops()
+        {
+            var movers = new List<Unit>();
+            int longest = 0;
+            foreach (var unit in _state.Units)
+                if (!unit.IsMain && unit.DeployedTurn < _state.Turn && Stats.Move(_state, unit) > 0)
+                {
+                    movers.Add(unit);
+                    longest = Math.Max(longest, Stats.Move(_state, unit));
+                }
+
+            var stopped = new HashSet<int>();
+            for (int step = 0; step < longest; step++)
+            {
+                var wants = new List<(Unit unit, Cell cell)>();
+                foreach (var unit in movers)
+                    if (!stopped.Contains(unit.Id) && Stats.Move(_state, unit) > step && TroopBrain.NextStep(_state, unit) is Cell cell)
+                        wants.Add((unit, cell));
+
+                foreach (var (unit, cell) in wants)
+                {
+                    bool rivalWants = false, allyFirst = false;
+                    foreach (var (other, otherCell) in wants)
+                    {
+                        if (other == unit || otherCell != cell) continue;
+                        if (other.Owner != unit.Owner) rivalWants = true;
+                        else if (other.Id < unit.Id) allyFirst = true;
+                    }
+                    if (rivalWants)
+                    {
+                        stopped.Add(unit.Id);
+                        Emit(EventType.MoveBlocked, unit.Owner, unit.Id).To = cell;
+                    }
+                    else if (!allyFirst)
+                    {
+                        StepTo(unit, cell);
+                        TriggerMine(unit);
+                    }
+                }
+            }
+        }
+
+        private void TriggerMine(Unit unit)
+        {
+            for (int i = 0; i < _state.Mines.Count; i++)
+            {
+                var mine = _state.Mines[i];
+                if (mine.Cell != unit.Cell || mine.Owner == unit.Owner) continue;
+                _state.Mines.RemoveAt(i);
+                var attack = _state.Catalog.Cards[mine.CardId].Attack;
+                Emit(EventType.MineTriggered, mine.Owner, 0, unit.Id, cause: mine.CardId).To = mine.Cell;
+                Hurt(unit, Stats.FinalDamage(attack.Damage, Stats.Defense(_state, unit, attack.Type), attack.Penetration), 0, mine.CardId);
+                return;
+            }
+        }
+
+        private void Hurt(Unit unit, int amount, int sourceId, string cause)
+        {
+            unit.Hp -= amount;
+            Emit(EventType.Damaged, unit.Owner, sourceId, unit.Id, amount, cause);
+        }
+
+        // ---------- 5. Atacar ----------
+
+        private struct Hit
+        {
+            public Unit Source, Target;
+            public int Amount, Push;
+            public string Cause;
+        }
+
+        private void Attack()
+        {
+            var hits = new List<Hit>();
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                if (_plans[p].BasicAttack.HasValue)
+                    Fire(hits, main, Stats.BasicAttack(_state, main), _plans[p].BasicAttack.Value, main.Sum(SupportEffect.Overdrive),
+                        _state.Players[p].Equipped[(int)Slot.Weapon] ?? "arma_serie");
+                for (int i = 0; i < _cards[p].Length; i++)
+                    if (_cards[p][i].Kind == CardKind.Attack) Fire(hits, main, _cards[p][i].Attack, _plans[p].Cards[i].Target, 0, _cards[p][i].Id);
+            }
+            foreach (var troop in _state.Units)
+                if (!troop.IsMain && troop.DeployedTurn < _state.Turn && TroopBrain.AttackTarget(_state, troop) is Unit prey)
+                    Fire(hits, troop, troop.Troop.Attack, Target.Unit(prey.Id), troop.BonusDamage, troop.DefId);
+
+            ApplyTrail(hits);
+            foreach (var hit in hits) Hurt(hit.Target, hit.Amount, hit.Source.Id, hit.Cause);
+            ApplyPushes(hits);
+        }
+
+        private void Fire(List<Hit> hits, Unit source, AttackDef attack, Target target, int bonus, string cause)
+        {
+            int damage = attack.Damage + bonus + Stats.AuraDamage(_state, source);
+            int penetration = attack.Penetration + source.Sum(SupportEffect.Penetration);
+            var fired = Emit(EventType.AttackFired, source.Owner, source.Id, cause: cause);
+            fired.From = source.Cell;
+
+            int before = hits.Count;
+            if (attack.Aim == Aim.Guided)
+            {
+                var unit = _state.UnitById(target.UnitId);
+                fired.TargetId = unit.Id;
+                fired.To = unit.Cell;
+                if (unit.Sum(SupportEffect.Decoy) == 0 && Stats.CanHit(_state, source, attack, unit.Cell)) Strike(unit);
+            }
+            else if (attack.Aim == Aim.Line)
+            {
+                var cell = source.Cell;
+                fired.To = cell;
+                for (int i = 0; i < attack.Range; i++)
+                {
+                    cell = cell.Step(target.Direction);
+                    if (!_state.Board.Contains(cell) || (_state.Board.IsObstacle(cell) && !attack.IgnoresObstacles)) break;
+                    fired.To = cell;
+                    StrikeCell(cell);
+                }
+            }
+            else
+            {
+                fired.To = target.Cell;
+                if (Stats.CanHit(_state, source, attack, target.Cell))
+                {
+                    StrikeCell(target.Cell);
+                    if (attack.Aim == Aim.Cross)
+                        foreach (var direction in Board.Directions) StrikeCell(target.Cell.Step(direction));
+                }
+            }
+            if (hits.Count == before) Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, cause: cause).To = fired.To;
+
+            void StrikeCell(Cell cell)
+            {
+                var unit = _state.UnitAt(cell);
+                if (unit != null && unit.Owner != source.Owner) Strike(unit);
+            }
+
+            void Strike(Unit unit) => hits.Add(new Hit
+            {
+                Source = source, Target = unit, Push = attack.Push, Cause = cause,
+                Amount = Stats.FinalDamage(damage, Stats.Defense(_state, unit, attack.Type), penetration)
+            });
+        }
+
+        /// <summary>Estela: reduce el golpe más fuerte.</summary>
+        private void ApplyTrail(List<Hit> hits)
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                if (!Stats.IsTrailing(_state, main)) continue;
+                int strongest = -1;
+                for (int i = 0; i < hits.Count; i++)
+                    if (hits[i].Target == main && (strongest < 0 || hits[i].Amount > hits[strongest].Amount)) strongest = i;
+                if (strongest < 0) continue;
+                var hit = hits[strongest];
+                hit.Amount = Math.Max(1, hit.Amount - Rules.TrailReduction);
+                hits[strongest] = hit;
+            }
+        }
+
+        private void ApplyPushes(List<Hit> hits)
+        {
+            // La dirección se fija antes de empujar; los empujes de ambos jugadores van a la par, de a una casilla.
+            var pushes = new List<(Unit unit, Direction direction)>[]
+                { new List<(Unit, Direction)>(), new List<(Unit, Direction)>() };
+            foreach (var hit in hits)
+                for (int i = 0; i < hit.Push; i++)
+                    pushes[hit.Source.Owner].Add((hit.Target, Toward(hit.Source.Cell, hit.Target.Cell)));
+
+            for (int i = 0; i < Math.Max(pushes[0].Count, pushes[1].Count); i++)
+            {
+                var moves = new List<(Unit unit, Cell to)>();
+                foreach (var list in pushes)
+                {
+                    if (i >= list.Count || Stats.IsSteady(_state, list[i].unit)) continue;
+                    var to = list[i].unit.Cell.Step(list[i].direction);
+                    if (_state.IsFree(to)) moves.Add((list[i].unit, to));
+                }
+                if (moves.Count == 2 && moves[0].to == moves[1].to) continue;
+                foreach (var (unit, to) in moves)
+                {
+                    var e = Emit(EventType.Pushed, unit.Owner, 0, unit.Id);
+                    e.From = unit.Cell; e.To = to;
+                    unit.Cell = to;
+                    TriggerMine(unit);
+                }
+            }
+        }
+
+        private static Direction Toward(Cell from, Cell to)
+        {
+            if (to.X != from.X) return to.X > from.X ? Direction.East : Direction.West;
+            return to.Y > from.Y ? Direction.North : Direction.South;
+        }
+
+        // ---------- 6. Cierre ----------
+
+        private void Close()
+        {
+            Unit first = _state.MainOf(0), second = _state.MainOf(1);
+            if (_state.Turn >= Rules.OverloadTurn)
+            {
+                int amount = Rules.OverloadStep * (_state.Turn - Rules.OverloadTurn + 1);
+                foreach (var main in new[] { first, second })
+                {
+                    main.Hp -= amount;
+                    Emit(EventType.Overload, main.Owner, 0, main.Id, amount);
+                }
+            }
+
+            var income = new[] { Rules.ScrapPerTurn, Rules.ScrapPerTurn };
+            foreach (var unit in _state.Units)
+            {
+                if (unit.Alive) continue;
+                Emit(EventType.Destroyed, unit.Owner, 0, unit.Id, cause: unit.DefId).To = unit.Cell;
+                if (!unit.IsMain) income[1 - unit.Owner] += Rules.ScrapPerKill;
+            }
+
+            if (!first.Alive || !second.Alive)
+            {
+                // Los principales quedan en el estado para que la vista muestre el final.
+                _state.Units.RemoveAll(unit => !unit.IsMain && !unit.Alive);
+                if (first.Alive) _state.Outcome = Outcome.Player0Wins;
+                else if (second.Alive) _state.Outcome = Outcome.Player1Wins;
+                else if (first.Hp == second.Hp) _state.Outcome = Outcome.Draw;
+                else _state.Outcome = first.Hp > second.Hp ? Outcome.Player0Wins : Outcome.Player1Wins;
+                Emit(EventType.MatchEnded, cause: _state.Outcome.ToString());
+                return;
+            }
+            _state.Units.RemoveAll(unit => !unit.Alive);
+
+            foreach (var depot in _state.Board.Depots)
+                if (_state.UnitAt(depot) is Unit holder)
+                {
+                    income[holder.Owner] += Rules.ScrapPerDepot;
+                    Emit(EventType.DepotControlled, holder.Owner, holder.Id).To = depot;
+                }
+
+            foreach (var unit in _state.Units) unit.Effects.RemoveAll(effect => effect.LastTurn <= _state.Turn);
+            _state.Turn++;
+            for (int p = 0; p < 2; p++)
+            {
+                var player = _state.Players[p];
+                player.Scrap += income[p];
+                Emit(EventType.ScrapGained, p, amount: income[p]);
+                player.Energy = Math.Min(Rules.MaxEnergy, Rules.StartEnergy + _state.Turn - 1);
+                if (player.Hand.Count >= Rules.MaxHand || player.Deck.Count == 0) continue;
+                var card = player.Deck[player.Deck.Count - 1];
+                player.Deck.RemoveAt(player.Deck.Count - 1);
+                player.Hand.Add(card);
+                Emit(EventType.CardDrawn, p, cause: card);
+            }
+        }
+    }
+}
