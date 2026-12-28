@@ -14,8 +14,12 @@ namespace CardGame.View
         private readonly Dictionary<(string, int, int, int), RenderTexture> _photos = new Dictionary<(string, int, int, int), RenderTexture>();
         private readonly Dictionary<string, StageActor> _actors = new Dictionary<string, StageActor>();
         private readonly ModelPainter _painter;
+        private readonly ArtSet _art;
 
-        public Portraits(ArtSet art) { _painter = new ModelPainter(art); }
+        public Portraits(ArtSet art) { _art = art; _painter = new ModelPainter(art); }
+
+        /// <summary>Ilustración fija de una carta; nulo si no tiene.</summary>
+        public Texture2D CardOf(string id) => _art.CardOf(id);
 
         /// <summary>Recuadro con la foto del modelo; vacío si no tiene.</summary>
         public VisualElement View(string id, int owner, float width, float height)

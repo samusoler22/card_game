@@ -166,5 +166,8 @@ Usan solo cartas disponibles desde el inicio.
 ## Aspecto de las cartas
 
 - [D] Ilustración: render de Blender con el modelo real. [P] Ataques, defensas y buffs muestran al principal usándolos.
+- [N] Las tropas y la mina muestran su modelo. Las otras 17 se rehacen con `Art/Blender/cartas.py`; después, en Unity,
+  menú **CardGame > Actualizar catálogo de arte**.
+- [N] El fondo de cada ilustración repite el color del tipo de carta.
 - [P] Costo arriba a la izquierda, ilustración al centro, efecto abajo y banda de color según el tipo.
 - [P] Balístico y energía se distinguen por color **e** ícono; guiada y fija también llevan ícono propio.

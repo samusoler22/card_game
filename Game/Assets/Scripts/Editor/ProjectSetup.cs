@@ -15,6 +15,7 @@ namespace CardGame.EditorTools
     {
         private const string ContentPath = "Assets/Data/Contenido.asset";
         public const string ModelsFolder = "Assets/Art/Models/";
+        public const string CardsFolder = "Assets/Art/Cards/";
         private const string ArtPath = "Assets/Data/Arte.asset";
         private const string DustPath = "Assets/Data/Polvo.mat";
         private const string LookPath = "Assets/Data/Imagen.asset";
@@ -57,6 +58,9 @@ namespace CardGame.EditorTools
             art.Models = new List<GameObject>();
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { ModelsFolder.TrimEnd('/') }))
                 art.Models.Add(AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)));
+            art.Cards = new List<Texture2D>();
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { CardsFolder.TrimEnd('/') }))
+                art.Cards.Add(AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid)));
             foreach (var (name, hex, glow) in new[]
             {
                 ("Cuerpo", "D5DCE8", 0f), ("Oscuro", "2A3348", 0f), ("Metal", "75839B", 0f), ("Equipo", "FFFFFF", 0.12f), ("Luz", "FFFFFF", 2.6f),

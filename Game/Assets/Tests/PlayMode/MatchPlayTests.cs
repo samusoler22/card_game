@@ -83,6 +83,16 @@ namespace CardGame.PlayTests
             yield return Hover(mouse, new Vector2(2, 2));
             Assert.IsNull(root.Q("ayuda"), "la explicación queda colgada");
             CheckTexts(root);
+            // La descripción más larga no puede quedar debajo de los botones de cantidad.
+            root.Query<VisualElement>().Where(e => e.name != null && e.name.StartsWith("carta-")).ForEach(card =>
+            {
+                float limit = FindButton(card, "-").worldBound.yMin;
+                card.Query<Label>().Where(l => !(l.parent.Q<Button>() is Button)).ForEach(l =>
+                {
+                    float height = l.MeasureTextSize(l.text, l.contentRect.width, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined).y;
+                    Assert.LessOrEqual(l.worldBound.yMin + height, limit + 1, card.name + ": texto tapado: " + l.text);
+                });
+            });
             yield return Click(mouse, Center(root, FindButton(root.Q("carta-colibri"), "-")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 19 cartas");

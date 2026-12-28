@@ -7,8 +7,6 @@ namespace CardGame.View
     /// <summary>Cara de una carta: se ve igual en la mano y en el hangar.</summary>
     public static class CardFace
     {
-        private const float ArtHeight = 84;
-
         public static Color ColorOf(CardDef card)
         {
             switch (Texts.Kind(card))
@@ -36,17 +34,27 @@ namespace CardGame.View
         public static void Fill(VisualElement face, CardDef card, Portraits portraits, float width)
         {
             var color = ColorOf(card);
-            float inner = width - 6;
+            // En el hangar las cartas son más anchas y les sobra alto: la ilustración aprovecha ese lugar.
+            float inner = width - 6, height = width > 180 ? 96 : 84;
             var id = card.Kind == CardKind.Troop ? card.Troop.Id : card.Kind == CardKind.Mine ? "mina" : null;
             VisualElement art;
-            if (id != null) art = portraits.View(id, 0, inner, ArtHeight);
+            if (id != null) art = portraits.View(id, 0, inner, height);
             else
             {
-                art = Ui.Box(Color.Lerp(Palette.Art, color, 0.14f)).Size(inner, ArtHeight);
+                art = Ui.Box(Color.Lerp(Palette.Art, color, 0.14f)).Size(inner, height);
                 art.style.alignItems = Align.Center;
                 art.style.justifyContent = Justify.Center;
                 art.pickingMode = PickingMode.Ignore;
-                art.Add(new IconView(IconView.Of(card), 48, color));
+                var picture = portraits.CardOf(card.Id);
+                if (picture == null) art.Add(new IconView(IconView.Of(card), 48, color));
+                else
+                {
+                    // La misma imagen sirve para la carta angosta de la mano y la ancha del hangar: se recorta el borde que sobre.
+                    art.style.backgroundImage = picture;
+                    art.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
+                    art.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                    art.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center);
+                }
             }
             art.style.borderBottomColor = color;
             art.style.borderBottomWidth = 2;

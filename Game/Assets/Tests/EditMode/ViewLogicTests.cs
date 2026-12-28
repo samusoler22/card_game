@@ -41,6 +41,8 @@ namespace CardGame.Core.Tests
                     foreach (var material in renderer.sharedMaterials)
                         Assert.IsNotNull(art.PaintOf(material.name), id + ": falta el color " + material.name);
             }
+            foreach (var card in catalog.Cards.Values.Where(c => c.Troop == null && c.Kind != CardKind.Mine))
+                Assert.IsNotNull(art.CardOf(card.Id), card.Id + " no tiene ilustración");
             foreach (var id in catalog.Mains.Keys)
                 foreach (var part in new[] { "Ancla_Arma", "Ancla_Armadura", "Ancla_Pierna_D", "Ancla_Pierna_I", "Arma_serie", "Torso" })
                     Assert.IsTrue(art.Find(id).GetComponentsInChildren<Transform>().Any(t => t.name == part), id + ": falta " + part);

@@ -38,6 +38,24 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: e5c1e603d37154df2ad4bdcc699275a0, type: 3}
   - {fileID: 919132149155446097, guid: eadca32572c7941c5a4220350ae8cf51, type: 3}
   - {fileID: 919132149155446097, guid: 88e7ea9dc445746cdad1e251671d2672, type: 3}
+  Cards:
+  - {fileID: 2800000, guid: b8b43ea92dca044c4a22b0e6e4779086, type: 3}
+  - {fileID: 2800000, guid: c702043e4986c48afb2ab2f087ce99f2, type: 3}
+  - {fileID: 2800000, guid: d1003452f5bb04e6d889de5e363181f1, type: 3}
+  - {fileID: 2800000, guid: 93d82b20e51184b78921cd7697955b1f, type: 3}
+  - {fileID: 2800000, guid: fbec4f27fafbc4509be09fb7ff6cfd5f, type: 3}
+  - {fileID: 2800000, guid: d60d295c092cb41c1b8ccc68d2957648, type: 3}
+  - {fileID: 2800000, guid: 2a65740089edb452c8edf5f4d8a6805d, type: 3}
+  - {fileID: 2800000, guid: 344adb134d6ee42b58f5a291944e065a, type: 3}
+  - {fileID: 2800000, guid: 5fae5000f653048c882e75e5dfdb0d57, type: 3}
+  - {fileID: 2800000, guid: 28e528252fa0b471c8c1e3470d752e29, type: 3}
+  - {fileID: 2800000, guid: c81ec9b94d62844a3ae82fd46f9edc26, type: 3}
+  - {fileID: 2800000, guid: ee930db7abb834386bd1a8af96f653da, type: 3}
+  - {fileID: 2800000, guid: 5a3abb841253f43488eccf888371eeb6, type: 3}
+  - {fileID: 2800000, guid: 185f27a1b167b441db2d14a6457ac7a5, type: 3}
+  - {fileID: 2800000, guid: b8b4405311ece4c9eb6b216a7c7557b3, type: 3}
+  - {fileID: 2800000, guid: 385679d66b6e24948aa10dbb93ad0d61, type: 3}
+  - {fileID: 2800000, guid: 44777fe62c1774a0382780b75282604c, type: 3}
   Paints:
   - Name: Cuerpo
     Color: {r: 0.8352941, g: 0.8627451, b: 0.9098039, a: 1}
