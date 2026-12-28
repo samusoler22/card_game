@@ -9,6 +9,9 @@ namespace CardGame.View
     /// <summary>Interfaz de la partida. Avisa lo que toca el jugador mediante eventos; no guarda reglas.</summary>
     public sealed class MatchHud
     {
+        /// <summary>Alto de la franja superior, en píxeles de interfaz.</summary>
+        private const int TopBar = 60;
+
         public event Action<int> CardClicked;
         public event Action<string> PieceClicked;
         public event Action AttackClicked, ClearClicked, ConfirmClicked, MulliganClicked, ThreatsClicked, SpeedClicked, HelpClicked, MenuClicked;
@@ -25,7 +28,7 @@ namespace CardGame.View
         {
             Root.Add(_overlay);
 
-            var top = Ui.Box(Palette.Panel, 10, true).Size(height: 60);
+            var top = Ui.Box(Palette.Panel, 10, true).Size(height: TopBar);
             top.style.position = Position.Absolute;
             top.style.left = top.style.right = top.style.top = 0;
             top.style.alignItems = Align.Center;
@@ -270,6 +273,7 @@ namespace CardGame.View
                 if (!_tags.TryGetValue(unit.Id, out var tag))
                 {
                     tag = Ui.Box().Size(unit.IsMain ? 110 : 70);
+                    tag.name = "vida-" + unit.Id;
                     tag.pickingMode = PickingMode.Ignore;
                     tag.style.position = Position.Absolute;
                     tag.style.alignItems = Align.Center;
@@ -282,7 +286,8 @@ namespace CardGame.View
                 tag.With(Ui.Text(Mathf.Max(0, unit.Hp).ToString(), unit.IsMain ? 22 : 16, bold: true), bar);
                 var point = Project(unit.Root.position + Vector3.up * unit.Height, camera);
                 tag.style.left = point.x - (unit.IsMain ? 55 : 35);
-                tag.style.top = point.y - 40;
+                // En la última fila la cabeza queda bajo la franja superior: la barra baja hasta verse.
+                tag.style.top = Mathf.Max(point.y - 40, TopBar + 4);
             }
             foreach (int id in new List<int>(_tags.Keys))
                 if (!seen.Contains(id))
@@ -305,7 +310,7 @@ namespace CardGame.View
             label.schedule.Execute(() =>
             {
                 float t = (Time.time - start) / seconds;
-                label.style.top = point.y - 60 - 50 * t;
+                label.style.top = Mathf.Max(point.y - 60, TopBar + 54) - 50 * t;
                 label.style.opacity = 1 - t * t;
                 if (t >= 1) label.RemoveFromHierarchy();
             }).Every(16).Until(() => label.parent == null);

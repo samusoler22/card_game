@@ -100,6 +100,10 @@ namespace CardGame.PlayTests
             yield return null;
             yield return null;
 
+            // El rival arranca en la última fila: su vida no puede quedar tapada por la franja superior.
+            var life = root.Q("vida-" + app.Match.State.MainOf(1).Id);
+            Assert.GreaterOrEqual(life.worldBound.yMin, 60, "la barra de vida del rival queda tapada");
+
             yield return Hover(mouse, Center(root, root.Q("mano-0")));
             Assert.IsNotNull(root.Q("ayuda"), "la carta de la mano no se explica");
 

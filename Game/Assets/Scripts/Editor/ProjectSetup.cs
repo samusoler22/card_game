@@ -160,9 +160,9 @@ namespace CardGame.EditorTools
             camera.gameObject.AddComponent<AudioListener>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = Palette.Background;
-            camera.fieldOfView = 36;
+            camera.fieldOfView = 38.5f;
             camera.transform.position = new Vector3(0, 12.4f, -10.6f);
-            camera.transform.rotation = Quaternion.Euler(54, 0, 0);
+            camera.transform.rotation = Quaternion.Euler(53.3f, 0, 0);
 
             var view = camera.GetUniversalAdditionalCameraData();
             view.renderPostProcessing = true;
