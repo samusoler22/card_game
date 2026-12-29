@@ -124,7 +124,7 @@ En **Opciones** se ajustan los volúmenes y se puede reducir el movimiento de la
 - [x] Cámara de acción
 - [x] Tutorial breve y opcional
 - [x] Versión para Mac
-- [ ] Versión para Windows
+- [ ] Versión para Windows: se arma, falta probarla en una PC
 - [ ] Partidas online
 
 ## Créditos

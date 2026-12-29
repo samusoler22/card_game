@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -30,7 +31,9 @@ namespace CardGame.EditorTools
             }
             // El nombre del juego no se toca acá: el editor guarda mazos y colores según ese nombre, y cambiarlo los borra.
             var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Partida.unity" }, locationPathName = path, target = target }).summary;
-            if (summary.result != BuildResult.Succeeded) Debug.LogError($"No se pudo armar: {summary.result}, {summary.totalErrors} errores");
+            // Con un módulo recién instalado Unity puede avisar que salió bien sin haber creado nada.
+            if (summary.result != BuildResult.Succeeded || !File.Exists(path) && !Directory.Exists(path))
+                Debug.LogError($"No se pudo armar: {summary.result}, {summary.totalErrors} errores. Si acabás de instalar el módulo, reiniciá Unity.");
             else Debug.Log($"Listo: {path} ({summary.totalSize / 1048576} MB, {Math.Round(summary.totalTime.TotalSeconds)} s)");
         }
     }
