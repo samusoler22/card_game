@@ -202,8 +202,8 @@ namespace CardGame.Core.Tests
                 var editor = new LoadoutEditor(catalog, original);
                 editor.Restore();
                 Assert.IsNull(editor.Problem);
-                editor.AddCard("torreta");
-                Assert.AreEqual(0, editor.Copies("torreta"), "mazo lleno");
+                editor.AddCard("muralla");
+                Assert.AreEqual(0, editor.Copies("muralla"), "mazo lleno");
                 editor.TogglePiece("mortero_nova");
                 Assert.IsFalse(editor.HasPiece("mortero_nova"), "hangar lleno");
 
@@ -211,8 +211,8 @@ namespace CardGame.Core.Tests
                 editor.RemoveCard("granada");
                 editor.RemoveCard("impulso");
                 Assert.IsNotNull(editor.Problem);
-                for (int i = 0; i < 3; i++) editor.AddCard("torreta");
-                Assert.AreEqual(2, editor.Copies("torreta"), "dos copias como mucho");
+                for (int i = 0; i < 3; i++) editor.AddCard("muralla");
+                Assert.AreEqual(2, editor.Copies("muralla"), "dos copias como mucho");
                 editor.AddCard("faro");
                 editor.TogglePiece("orugas");
                 editor.TogglePiece("mortero_nova");
@@ -238,7 +238,7 @@ namespace CardGame.Core.Tests
         {
             var catalog = Asset.ToCatalog();
             var cup = new Tournament(catalog);
-            Assert.AreEqual(37, catalog.Cards.Keys.Count(id => cup.LockedBy(id) == null), "cartas del inicio");
+            Assert.AreEqual(31, catalog.Cards.Keys.Count(id => cup.LockedBy(id) == null), "cartas del inicio");
             Assert.AreEqual(54, catalog.Pieces.Keys.Count(id => cup.LockedBy(id) == null), "piezas del inicio");
             foreach (var loadout in catalog.StarterLoadouts)
                 foreach (var id in loadout.Deck.Concat(loadout.Hangar)) Assert.IsNull(cup.LockedBy(id), loadout.Name + " usa algo bloqueado: " + id);
@@ -246,10 +246,12 @@ namespace CardGame.Core.Tests
             Assert.IsFalse(cup.CanFace(1));
             Assert.IsFalse(cup.Win(1), "salteó un rival");
             Assert.AreEqual("oxido", cup.LockedBy("mina").Id);
-            for (int i = 0; i < 3; i++)
+            Assert.AreEqual(6, catalog.Rivals.Count);
+            for (int i = 0; i < 6; i++)
             {
-                Assert.AreEqual(6, catalog.Rivals[i].PrizeCards.Count);
-                Assert.AreEqual(3, catalog.Rivals[i].PrizePieces.Count);
+                Assert.AreEqual(4, catalog.Rivals[i].PrizeCards.Count);
+                Assert.AreEqual(i < 3 ? 2 : 1, catalog.Rivals[i].PrizePieces.Count);
+                Assert.IsFalse(new Livery(catalog.Rivals[i].Loadout.MainId, catalog.Rivals[i].Colors).IsOriginal, "sin colores propios");
                 Assert.IsTrue(cup.CanFace(i));
                 Assert.IsTrue(cup.Win(i));
                 Assert.IsNull(cup.LockedBy(catalog.Rivals[i].PrizeCards[0]));

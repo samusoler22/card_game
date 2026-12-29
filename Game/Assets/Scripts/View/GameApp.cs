@@ -26,6 +26,7 @@ namespace CardGame.View
         private readonly List<FontAsset> _fonts = new List<FontAsset>();
         private Portraits _portraits;
         private Liveries _colors;
+        private List<Livery> _rivalColors;
         private VisualElement _help;
         private string _hovered, _screen;
         private float _hoverStart;
@@ -48,6 +49,7 @@ namespace CardGame.View
             LoadFonts();
             Ui.TrackInput(_root);
             _portraits = new Portraits(Art, _colors = new Liveries(_catalog.Mains.Keys));
+            _rivalColors = _catalog.Rivals.ConvertAll(rival => new Livery(rival.Loadout.MainId, rival.Colors));
             _help = Ui.Box(padding: 16).Size(400).Skin(Palette.Panel, Palette.Mine, 2);
             _help.name = "ayuda";
             _help.pickingMode = PickingMode.Ignore;
@@ -134,6 +136,7 @@ namespace CardGame.View
             _hovered = null;
             if (Match != null) Destroy(Match.gameObject);
             Match = null;
+            _colors.Rival = null;
         }
 
         public void ShowHangar()
@@ -151,6 +154,7 @@ namespace CardGame.View
             Clear();
             _portraits.CloseStage();
             _screen = "partida";
+            _colors.Rival = _rivalColors[_rival];
             var rival = _catalog.Rivals[_rival];
             var state = MatchFactory.Create(_catalog, Board.Default(), _editors[_loadout].Current, rival.Loadout, unchecked((uint)seed));
             var keys = new Shortcuts();

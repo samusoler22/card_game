@@ -188,8 +188,9 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
 **Balance de los dieciséis:** en unas 3.000 partidas simuladas de la IA por modalidad (cada resultado, ±5), con el mismo
 mazo los diez nuevos ganan entre el 48 y el 58 %, y los seis primeros entre el 40 y el 48 %. Con el mazo inicial de cada uno
-los nuevos van del 45 al 59 %; Colmena y Bastión quedan altos (65 %) y Vanta y Aguja bajos (31 %), igual que antes de
-sumar robots. Falta confirmarlo jugando.
+los nuevos van del 45 al 59 %. Vanta y Aguja quedaban bajos (31 %) y Colmena y Bastión altos (65 %) por sus mazos, no por
+los robots: con los mazos corregidos, Vanta gana el 47 %, Aguja el 49 %, Colmena el 55 % y Bastión el 43 % (±4).
+Falta confirmarlo jugando.
 
 ## Tropas
 
@@ -242,12 +243,22 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Orden | Rival | Robot | Estilo | Qué te enseña |
 |---|---|---|---|---|
 | 1 | Óxido | Vanta | Agresivo, casi todo balístico | Comprar armadura a tiempo |
-| 2 | Voltaje | Bastión | Energía guiada y tropas | Usar escudo y cortar la línea de tiro |
-| 3 | Relevo | Vanta | Cambia piezas según las tuyas | Adaptarte más de una vez por partida |
+| 2 | Cizalla | Piraña | Cuerpo a cuerpo, muerde al pasar | Cerrar el paso y pegar de lejos |
+| 3 | Telar | Tejedora | Trampas y control del piso | Mirar el recorrido y explotar las trampas a distancia |
+| 4 | Ceniza | Brasa | Explosiones, y una segunda vida | Guardar un golpe fuerte para el final |
+| 5 | Voltaje | Bastión | Energía guiada y tropas | Usar escudo y cortar la línea de tiro |
+| 6 | Relevo | Jano | Cambia de forma y de piezas según las tuyas | Adaptarte más de una vez por partida |
+
+[N] Cada rival pinta su robot con colores propios; las luces siguen siendo naranjas, para reconocer el bando.
+[P] Están ordenados por dificultad medida: en Normal, contra los 16 mazos iniciales jugados por la misma IA, ganan cerca
+del 24, 44, 47, 54, 56 y 69 % de las partidas.
 
 - **Óxido:** piloto de desguace, impaciente. Pintura gastada y piezas de distinto color.
 - **Voltaje:** técnica metódica que prefiere que peleen sus máquinas. Bobinas y brillo violeta.
-- **Relevo:** campeón que nunca termina con el robot con que empezó. Blanco, con anclajes a la vista.
+- **Cizalla:** buceadora de chatarra que ataca en ráfagas y se va. Verde petróleo.
+- **Telar:** paciente, nunca persigue a nadie. Verde musgo y marrón.
+- **Ceniza:** le gusta perder la primera vez. Negro carbón y rojo oscuro.
+- **Relevo:** campeón de dos caras que nunca pelea dos turnos igual. Blanco y dorado.
 
 ## Pautas visuales
 

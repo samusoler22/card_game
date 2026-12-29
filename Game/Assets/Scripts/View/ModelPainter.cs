@@ -15,8 +15,8 @@ namespace CardGame.View
         /// <summary>Con los colores del jugador, sus robots salen pintados; sin ellos, todo queda original.</summary>
         public ModelPainter(ArtSet art, Liveries colors = null) { _art = art; _colors = colors; }
 
-        /// <summary>Nulo si es del rival o no es un robot principal.</summary>
-        public Livery LiveryOf(string id, int owner) => owner == 0 ? _colors?.Of(id) : null;
+        /// <summary>Nulo si no es un robot principal, o si es de un rival sin colores propios.</summary>
+        public Livery LiveryOf(string id, int owner) => _colors?.Of(id, owner);
 
         /// <summary>Devuelve nulo si el modelo no existe. Una pieza recibe los colores del robot que la lleva.</summary>
         public GameObject Create(string id, Transform parent, int owner, Livery livery = null)
@@ -62,7 +62,7 @@ namespace CardGame.View
 
         private void Tint(Material material, Livery livery, string name)
         {
-            var color = livery.Of(name, Original(name, 0));
+            var color = livery.Of(name, Original(name, livery.Owner));
             material.color = color;
             material.SetColor("_Emission", color.linear * (_art.PaintOf(name)?.Glow ?? 0));
         }

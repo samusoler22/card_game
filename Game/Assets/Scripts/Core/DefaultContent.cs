@@ -298,15 +298,15 @@ namespace CardGame.Core
             // Cada robot arranca con las tres piezas pensadas para él.
             string[] Starter(string weapon, string armor, string legs) => new[] { weapon, "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas", armor, legs };
             StarterLoadouts.Add(Build("Asalto veloz", "vanta", Starter("filo_cometa", "velo_estela", "botas_cometa"),
-                "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
+                "colibri:2 chatarrero:2 torreta:1 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1"));
             StarterLoadouts.Add(Build("Línea firme", "bastion", Starter("canon_asedio", "muro_andante", "pilotes"),
-                "colibri:1 muralla:2 torreta:2 chatarrero:1 nodriza:1 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2"));
+                "colibri:1 muralla:2 torreta:1 chatarrero:1 nodriza:1 rafaga:2 granada:2 golpe_piston:1 misil_cazador:1 lanza_termica:1 placas_emergencia:2 barrera:2 reparacion:1 sobremarcha:1 estabilizadores:1"));
             StarterLoadouts.Add(Build("Tiro largo", "aguja", Starter("lanza_estelar", "visor_tactico", "tripode"),
-                "torreta:2 muralla:2 chatarrero:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:2 sobremarcha:2"));
+                "torreta:2 muralla:1 chatarrero:2 colibri:1 rafaga:2 granada:1 dardo_tungsteno:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1"));
             StarterLoadouts.Add(Build("Choque frontal", "ariete", Starter("puno_demoledor", "carcasa_choque", "pistones_embestida"),
                 "colibri:2 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:2"));
             StarterLoadouts.Add(Build("Colonia", "colmena", Starter("baliza_reina", "manto_colonia", "patas_reina"),
-                "colibri:2 muralla:2 torreta:2 chatarrero:2 nodriza:2 rafaga:2 granada:1 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
+                "colibri:2 muralla:1 torreta:1 chatarrero:2 nodriza:2 rafaga:2 granada:2 golpe_piston:1 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:1 sobremarcha:1"));
             StarterLoadouts.Add(Build("Taller móvil", "forja", Starter("martillo_chatarra", "chapa_soldada", "piernas_recolectoras"),
                 "colibri:1 muralla:1 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 municion_perforante:1 sobremarcha:1"));
             StarterLoadouts.Add(Build("Dos caras", "jano", Starter("rociador_acido", "manto_prisma", "piernas_reparadoras"),
@@ -333,26 +333,50 @@ namespace CardGame.Core
             Rivals.Add(new RivalDef
             {
                 Id = "oxido", Name = "Óxido", Description = "Agresivo y casi todo balístico. Comprá armadura a tiempo.",
-                Aggression = 1.3f, Adaptation = 0.6f,
-                PrizeCards = { "mina", "modulo_combate", "corrosion", "mastin", "mina_pesada", "espinas" }, PrizePieces = { "placa_mixta", "ejecutor", "cuadrupedas" },
+                Colors = "9A5233,54483F,", Aggression = 1.3f, Adaptation = 0.6f,
+                PrizeCards = { "mina", "modulo_combate", "corrosion", "mastin" }, PrizePieces = { "placa_mixta", "ejecutor" },
                 Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras", "ejecutor", "cuadrupedas" },
                     "colibri:2 rafaga:2 granada:2 golpe_piston:2 misil_cazador:2 mina:2 impulso:2 municion_perforante:2 sobremarcha:2 corrosion:1 placas_emergencia:1")
             });
             Rivals.Add(new RivalDef
             {
-                Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
-                Aggression = 0.9f, Adaptation = 0.8f,
-                PrizeCards = { "lince", "senuelo", "interferencia", "tesla", "rayo_perforador", "sabotaje" }, PrizePieces = { "saltadoras", "sanguijuela", "nucleo_vital" },
-                Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas", "sanguijuela", "nucleo_vital" },
-                    "lince:2 nodriza:1 faro:1 muralla:1 colibri:2 lanza_termica:2 granada:2 misil_cazador:2 barrera:2 placas_emergencia:2 reparacion:1 interferencia:1 chatarrero:1")
+                Id = "cizalla", Name = "Cizalla", Description = "Muerde de cerca y se escapa. Cerrale el paso y pegale de lejos.",
+                Colors = "1F6F6B,2B3A44,", Aggression = 1.4f, Adaptation = 0.7f,
+                PrizeCards = { "espinas", "rayo_perforador", "saqueador", "avispa" }, PrizePieces = { "cuadrupedas", "nucleo_vital" },
+                Loadout = Build("Frenesí", "pirana", new[] { "dispersor", "cuchillas_gemelas", "coraza_espinas", "blindaje_compuesto", "turbinas", "propulsores", "cuadrupedas", "nucleo_vital" },
+                    "colibri:2 avispa:2 saqueador:1 chatarrero:1 rafaga:2 golpe_piston:2 cuchilla_plasma:2 misil_cazador:1 lanza_termica:1 espinas:1 impulso:1 reparacion:2 sobremarcha:1 barrera:1")
             });
             Rivals.Add(new RivalDef
             {
-                Id = "relevo", Name = "Relevo", Description = "Cambia de piezas según las tuyas. Adaptate más de una vez.",
-                Aggression = 1f, Adaptation = 1.6f,
-                PrizeCards = { "faro", "sobrecarga", "pulso_emp", "coloso", "bombardeo", "golpe_gracia" }, PrizePieces = { "mortero_nova", "canon_solar", "levitadores" },
-                Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras", "canon_solar", "levitadores" },
-                    "lince:2 nodriza:2 faro:1 chatarrero:1 modulo_combate:1 lanza_termica:2 misil_cazador:2 sobrecarga:1 barrera:1 placas_emergencia:1 reparacion:2 corrosion:1 pulso_emp:1 interferencia:1 impulso:1")
+                Id = "telar", Name = "Telar", Description = "Llena el piso de trampas. Mirá por dónde pasás y disparales antes.",
+                Colors = "4C5F2E,2F2A24,", Aggression = 0.8f, Adaptation = 1f,
+                PrizeCards = { "mina_pesada", "sabotaje", "domo", "fortificar" }, PrizePieces = { "levitadores", "sanguijuela" },
+                Loadout = Build("Hilo tenso", "tejedora", new[] { "gancho_magnetico", "enjambre_plasma", "malla_aislante", "escudo_fase", "blindaje_compuesto", "patas_arana", "orugas", "levitadores" },
+                    "torreta:2 muralla:1 domo:1 chatarrero:1 nodriza:1 cepo:2 mina:2 mina_pesada:1 rafaga:2 arpon:1 misil_cazador:1 lanza_termica:1 sabotaje:1 barrera:1 reparacion:2")
+            });
+            Rivals.Add(new RivalDef
+            {
+                Id = "ceniza", Name = "Ceniza", Description = "Explota y vuelve de la derrota. Guardá un golpe fuerte para la segunda vez.",
+                Colors = "2E2A2E,7A2B22,", Aggression = 1.2f, Adaptation = 1f,
+                PrizeCards = { "sobrecarga", "bombardeo", "sifon", "halcon" }, PrizePieces = { "mortero_nova" },
+                Loadout = Build("Tierra quemada", "brasa", new[] { "haz_prisma", "mortero_nova", "enjambre_plasma", "armadura_fenix", "blindaje_compuesto", "escudo_fase", "piernas_blindadas", "propulsores" },
+                    "colibri:2 detonador:2 halcon:1 chatarrero:2 rafaga:2 granada_ionica:2 granada:1 bombardeo:1 sobrecarga:1 lanza_termica:1 sifon:1 impulso:2 barrera:1 reparacion:1")
+            });
+            Rivals.Add(new RivalDef
+            {
+                Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
+                Colors = "5B4C8F,34305A,", Aggression = 0.9f, Adaptation = 0.8f,
+                PrizeCards = { "lince", "senuelo", "interferencia", "tesla" }, PrizePieces = { "saltadoras" },
+                Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas", "sanguijuela", "nucleo_vital" },
+                    "lince:1 tesla:1 senuelo:1 nodriza:1 faro:1 muralla:1 colibri:2 chatarrero:1 rafaga:1 lanza_termica:1 granada:1 misil_cazador:2 barrera:2 placas_emergencia:1 reparacion:1 interferencia:2")
+            });
+            Rivals.Add(new RivalDef
+            {
+                Id = "relevo", Name = "Relevo", Description = "Cambia de forma y de piezas según las tuyas. Adaptate más de una vez.",
+                Colors = "F2F4F8,A88B4A,", Aggression = 1f, Adaptation = 1.6f,
+                PrizeCards = { "faro", "pulso_emp", "coloso", "golpe_gracia" }, PrizePieces = { "canon_solar" },
+                Loadout = Build("Recambio", "jano", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "manto_prisma", "propulsores", "piernas_reparadoras", "canon_solar" },
+                    "lince:2 nodriza:1 faro:1 chatarrero:2 rafaga:2 lanza_termica:2 misil_cazador:2 sobrecarga:1 golpe_gracia:1 barrera:1 placas_emergencia:1 reparacion:2 pulso_emp:1 impulso:1")
             });
         }
 

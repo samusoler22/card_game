@@ -6566,6 +6566,7 @@ MonoBehaviour:
       - colibri
       - chatarrero
       - chatarrero
+      - torreta
       - rafaga
       - rafaga
       - granada
@@ -6574,13 +6575,12 @@ MonoBehaviour:
       - misil_cazador
       - misil_cazador
       - lanza_termica
-      - impulso
+      - lanza_termica
       - impulso
       - placas_emergencia
       - barrera
       - reparacion
-      - municion_perforante
-      - sobremarcha
+      - reparacion
       - sobremarcha
       Hangar:
       - filo_cometa
@@ -6598,22 +6598,22 @@ MonoBehaviour:
       - muralla
       - muralla
       - torreta
-      - torreta
       - chatarrero
       - nodriza
       - rafaga
       - rafaga
       - granada
       - granada
+      - golpe_piston
       - misil_cazador
       - lanza_termica
-      - lanza_termica
       - placas_emergencia
       - placas_emergencia
       - barrera
       - barrera
       - reparacion
-      - reparacion
+      - sobremarcha
+      - estabilizadores
       Hangar:
       - canon_asedio
       - enjambre_plasma
@@ -6629,11 +6629,13 @@ MonoBehaviour:
       - torreta
       - torreta
       - muralla
-      - muralla
       - chatarrero
+      - chatarrero
+      - colibri
       - rafaga
       - rafaga
       - granada
+      - dardo_tungsteno
       - misil_cazador
       - misil_cazador
       - lanza_termica
@@ -6642,9 +6644,7 @@ MonoBehaviour:
       - placas_emergencia
       - barrera
       - reparacion
-      - municion_perforante
-      - municion_perforante
-      - sobremarcha
+      - reparacion
       - sobremarcha
       Hangar:
       - lanza_estelar
@@ -6693,8 +6693,6 @@ MonoBehaviour:
       - colibri
       - colibri
       - muralla
-      - muralla
-      - torreta
       - torreta
       - chatarrero
       - chatarrero
@@ -6703,13 +6701,15 @@ MonoBehaviour:
       - rafaga
       - rafaga
       - granada
+      - granada
+      - golpe_piston
       - misil_cazador
       - lanza_termica
       - impulso
       - placas_emergencia
       - barrera
       - reparacion
-      - reparacion
+      - sobremarcha
       Hangar:
       - baliza_reina
       - enjambre_plasma
@@ -7075,6 +7075,7 @@ MonoBehaviour:
     - Id: oxido
       Name: "\xD3xido"
       Description: "Agresivo y casi todo bal\xEDstico. Compr\xE1 armadura a tiempo."
+      Colors: 9A5233,54483F,
       Loadout:
         Name: Desguace
         MainId: vanta
@@ -7113,41 +7114,179 @@ MonoBehaviour:
       - modulo_combate
       - corrosion
       - mastin
-      - mina_pesada
-      - espinas
       PrizePieces:
       - placa_mixta
       - ejecutor
-      - cuadrupedas
       Aggression: 1.3
       Adaptation: 0.6
+    - Id: cizalla
+      Name: Cizalla
+      Description: Muerde de cerca y se escapa. Cerrale el paso y pegale de lejos.
+      Colors: 1F6F6B,2B3A44,
+      Loadout:
+        Name: "Frenes\xED"
+        MainId: pirana
+        Deck:
+        - colibri
+        - colibri
+        - avispa
+        - avispa
+        - saqueador
+        - chatarrero
+        - rafaga
+        - rafaga
+        - golpe_piston
+        - golpe_piston
+        - cuchilla_plasma
+        - cuchilla_plasma
+        - misil_cazador
+        - lanza_termica
+        - espinas
+        - impulso
+        - reparacion
+        - reparacion
+        - sobremarcha
+        - barrera
+        Hangar:
+        - dispersor
+        - cuchillas_gemelas
+        - coraza_espinas
+        - blindaje_compuesto
+        - turbinas
+        - propulsores
+        - cuadrupedas
+        - nucleo_vital
+      PrizeCards:
+      - espinas
+      - rayo_perforador
+      - saqueador
+      - avispa
+      PrizePieces:
+      - cuadrupedas
+      - nucleo_vital
+      Aggression: 1.4
+      Adaptation: 0.7
+    - Id: telar
+      Name: Telar
+      Description: "Llena el piso de trampas. Mir\xE1 por d\xF3nde pas\xE1s y disparales antes."
+      Colors: 4C5F2E,2F2A24,
+      Loadout:
+        Name: Hilo tenso
+        MainId: tejedora
+        Deck:
+        - torreta
+        - torreta
+        - muralla
+        - domo
+        - chatarrero
+        - nodriza
+        - cepo
+        - cepo
+        - mina
+        - mina
+        - mina_pesada
+        - rafaga
+        - rafaga
+        - arpon
+        - misil_cazador
+        - lanza_termica
+        - sabotaje
+        - barrera
+        - reparacion
+        - reparacion
+        Hangar:
+        - gancho_magnetico
+        - enjambre_plasma
+        - malla_aislante
+        - escudo_fase
+        - blindaje_compuesto
+        - patas_arana
+        - orugas
+        - levitadores
+      PrizeCards:
+      - mina_pesada
+      - sabotaje
+      - domo
+      - fortificar
+      PrizePieces:
+      - levitadores
+      - sanguijuela
+      Aggression: 0.8
+      Adaptation: 1
+    - Id: ceniza
+      Name: Ceniza
+      Description: "Explota y vuelve de la derrota. Guard\xE1 un golpe fuerte para la segunda vez."
+      Colors: 2E2A2E,7A2B22,
+      Loadout:
+        Name: Tierra quemada
+        MainId: brasa
+        Deck:
+        - colibri
+        - colibri
+        - detonador
+        - detonador
+        - halcon
+        - chatarrero
+        - chatarrero
+        - rafaga
+        - rafaga
+        - granada_ionica
+        - granada_ionica
+        - granada
+        - bombardeo
+        - sobrecarga
+        - lanza_termica
+        - sifon
+        - impulso
+        - impulso
+        - barrera
+        - reparacion
+        Hangar:
+        - haz_prisma
+        - mortero_nova
+        - enjambre_plasma
+        - armadura_fenix
+        - blindaje_compuesto
+        - escudo_fase
+        - piernas_blindadas
+        - propulsores
+      PrizeCards:
+      - sobrecarga
+      - bombardeo
+      - sifon
+      - halcon
+      PrizePieces:
+      - mortero_nova
+      Aggression: 1.2
+      Adaptation: 1
     - Id: voltaje
       Name: Voltaje
       Description: "Energ\xEDa guiada y tropas. Us\xE1 escudo y cortale la l\xEDnea de tiro."
+      Colors: 5B4C8F,34305A,
       Loadout:
         Name: Enjambre
         MainId: bastion
         Deck:
         - lince
-        - lince
+        - tesla
+        - senuelo
         - nodriza
         - faro
         - muralla
         - colibri
         - colibri
+        - chatarrero
+        - rafaga
         - lanza_termica
-        - lanza_termica
-        - granada
         - granada
         - misil_cazador
         - misil_cazador
         - barrera
         - barrera
-        - placas_emergencia
         - placas_emergencia
         - reparacion
         - interferencia
-        - chatarrero
+        - interferencia
         Hangar:
         - enjambre_plasma
         - blindaje_compuesto
@@ -7162,60 +7301,53 @@ MonoBehaviour:
       - senuelo
       - interferencia
       - tesla
-      - rayo_perforador
-      - sabotaje
       PrizePieces:
       - saltadoras
-      - sanguijuela
-      - nucleo_vital
       Aggression: 0.9
       Adaptation: 0.8
     - Id: relevo
       Name: Relevo
-      Description: "Cambia de piezas seg\xFAn las tuyas. Adaptate m\xE1s de una vez."
+      Description: "Cambia de forma y de piezas seg\xFAn las tuyas. Adaptate m\xE1s de una vez."
+      Colors: F2F4F8,A88B4A,
       Loadout:
         Name: Recambio
-        MainId: vanta
+        MainId: jano
         Deck:
         - lince
         - lince
         - nodriza
-        - nodriza
         - faro
         - chatarrero
-        - modulo_combate
+        - chatarrero
+        - rafaga
+        - rafaga
         - lanza_termica
         - lanza_termica
         - misil_cazador
         - misil_cazador
         - sobrecarga
+        - golpe_gracia
         - barrera
         - placas_emergencia
         - reparacion
         - reparacion
-        - corrosion
         - pulso_emp
-        - interferencia
         - impulso
         Hangar:
         - canon_riel
         - enjambre_plasma
         - blindaje_compuesto
         - escudo_fase
+        - manto_prisma
         - propulsores
-        - saltadoras
+        - piernas_reparadoras
         - canon_solar
-        - levitadores
       PrizeCards:
       - faro
-      - sobrecarga
       - pulso_emp
       - coloso
-      - bombardeo
       - golpe_gracia
       PrizePieces:
-      - mortero_nova
       - canon_solar
-      - levitadores
       Aggression: 1
       Adaptation: 1.6

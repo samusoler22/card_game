@@ -152,6 +152,8 @@ namespace CardGame.Core
     public sealed class RivalDef
     {
         public string Id, Name, Description;
+        /// <summary>Colores de su robot: primario, secundario y terciario, como "8C4A2F,5A5148,". Vacío: el original.</summary>
+        public string Colors = "";
         public Loadout Loadout = new Loadout();
         /// <summary>Lo que se desbloquea al vencerlo en el torneo.</summary>
         public List<string> PrizeCards = new List<string>(), PrizePieces = new List<string>();

@@ -3,18 +3,33 @@ using UnityEngine;
 
 namespace CardGame.View
 {
-    /// <summary>Los tres colores que el jugador le da a un robot. Los que no elige quedan como en el modelo original.</summary>
+    /// <summary>Los tres colores de un robot: los que elige el jugador o los propios de un rival. Los que no elige quedan como en el modelo original.</summary>
     public sealed class Livery
     {
         public const int Primary = 0, Secondary = 1, Tertiary = 2, Count = 3;
 
         private readonly string _mainId;
+        /// <summary>Bando cuyo color llevan las luces si no se eligió otro.</summary>
+        public readonly int Owner;
         private readonly Color?[] _colors = new Color?[Count];
 
         public Livery(string mainId)
         {
             _mainId = mainId;
-            var saved = PlayerPrefs.GetString(Key, "").Split(',');
+            Read(PlayerPrefs.GetString(Key, ""));
+        }
+
+        /// <summary>Colores fijos de un rival, como "8C4A2F,5A5148,". No se guardan.</summary>
+        public Livery(string mainId, string colors)
+        {
+            _mainId = mainId;
+            Owner = 1;
+            Read(colors ?? "");
+        }
+
+        private void Read(string colors)
+        {
+            var saved = colors.Split(',');
             for (int i = 0; i < Count && i < saved.Length; i++)
                 if (ColorUtility.TryParseHtmlString("#" + saved[i], out var color)) _colors[i] = color;
         }
@@ -22,6 +37,7 @@ namespace CardGame.View
         private string Key => KeyOf(_mainId);
         public static string KeyOf(string mainId) => LoadoutEditor.SavePrefix + "color." + mainId;
 
+        public bool IsFor(string mainId) => _mainId == mainId;
         public bool IsOriginal => System.Array.TrueForAll(_colors, color => color == null);
         public Color? this[int channel] => _colors[channel];
 
@@ -53,14 +69,17 @@ namespace CardGame.View
         private static Color? Shade(Color? color, float amount) => color.HasValue ? new Color(color.Value.r * amount, color.Value.g * amount, color.Value.b * amount) : (Color?)null;
     }
 
-    /// <summary>Colores de todos los robots del jugador. Son los mismos en el torneo y en el modo libre.</summary>
+    /// <summary>Colores de todos los robots del jugador y del rival de turno. Los del jugador son los mismos en el torneo y en el modo libre.</summary>
     public sealed class Liveries
     {
+        /// <summary>Colores del rival de la partida actual.</summary>
+        public Livery Rival;
+
         private readonly Dictionary<string, Livery> _all = new Dictionary<string, Livery>();
 
         public Liveries(IEnumerable<string> mainIds) { foreach (var id in mainIds) _all[id] = new Livery(id); }
 
         /// <summary>Nulo si no es un robot principal.</summary>
-        public Livery Of(string mainId) => _all.TryGetValue(mainId, out var livery) ? livery : null;
+        public Livery Of(string mainId, int owner = 0) => owner != 0 ? (Rival != null && Rival.IsFor(mainId) ? Rival : null) : _all.TryGetValue(mainId, out var livery) ? livery : null;
     }
 }

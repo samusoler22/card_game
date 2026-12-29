@@ -27,7 +27,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 
 ## Elegí tu robot
 
-![Modo libre: los dieciséis robots y los tres rivales](docs/imagenes/menu.png)
+![Modo libre: las ilustraciones de los dieciséis robots y los seis rivales](docs/imagenes/menu.png)
 
 | Robot | Vida | Movimiento | Pasiva | Cómo se juega |
 |---|---|---|---|---|
@@ -48,8 +48,8 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 | **Órbita** | 38 | 2 | Atrae a los rivales antes de atacar | Juntarlos y pegarles en área |
 | **Eco** | 32 | 2 | En los turnos pares, su primera carta de ataque sale dos veces | Guardar la mejor carta para ese turno |
 
-Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
-En el **torneo** los enfrentás en orden y cada victoria desbloquea 6 cartas y 3 piezas; en el **modo libre** está todo disponible.
+Del otro lado esperan **Óxido**, **Cizalla**, **Telar**, **Ceniza**, **Voltaje** y **Relevo**, cada uno con su estilo, sus colores y tres niveles de dificultad.
+En el **torneo** los enfrentás en orden y cada victoria desbloquea 4 cartas y 1 o 2 piezas; en el **modo libre** está todo disponible.
 
 ## Armá tu mazo
 
@@ -114,7 +114,7 @@ En **Opciones** se ajustan los volúmenes y se puede reducir el movimiento de la
 
 ## Estado
 
-- [x] Reglas completas, IA y tres rivales
+- [x] Reglas completas, IA y seis rivales
 - [x] Modelos, ilustraciones, interfaz y animaciones
 - [x] Torneo con desbloqueos y modo libre
 - [x] Sonido y música

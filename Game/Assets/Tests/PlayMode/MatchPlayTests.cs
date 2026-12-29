@@ -37,11 +37,15 @@ namespace CardGame.PlayTests
 
         private readonly System.Collections.Generic.List<InputDevice> _paused = new System.Collections.Generic.List<InputDevice>();
 
+        private Mouse _mouse;
+
         [TearDown]
         public void RestoreInput()
         {
             foreach (var device in _paused) if (device.added) InputSystem.EnableDevice(device);
             _paused.Clear();
+            if (_mouse != null && _mouse.added) InputSystem.RemoveDevice(_mouse);
+            _mouse = null;
         }
 
         private static void DeleteSaves()
@@ -83,8 +87,8 @@ namespace CardGame.PlayTests
             app.ShowSelection();
             yield return null;
             Assert.AreEqual(home, app.BoardCamera.transform.position, "la cámara no volvió a su lugar");
-            Assert.AreEqual(19, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
-            Assert.AreEqual(won, root.Q("rival-voltaje").enabledSelf, "el segundo rival");
+            Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
+            Assert.AreEqual(won, root.Q("rival-cizalla").enabledSelf, "el segundo rival");
         }
 
         /// <summary>Los robots con habilidades especiales, animados en la escena hasta el final de la partida.</summary>
@@ -152,6 +156,8 @@ namespace CardGame.PlayTests
             CollectionAssert.IsSubsetOf(new[] { "D93A3A", "3A424F", "F5C832" }, colors(mine));
             CollectionAssert.DoesNotContain(colors(mine), ColorUtility.ToHtmlStringRGB(Palette.Mine));
             CollectionAssert.DoesNotContain(colors(rival), "D93A3A");
+            // El rival lleva los suyos, y sus luces siguen siendo del color de su bando.
+            CollectionAssert.IsSubsetOf(new[] { ColorUtility.ToHtmlStringRGB(new Livery("vanta", app.Content.Content.Rivals[0].Colors)[Livery.Primary].Value), ColorUtility.ToHtmlStringRGB(Palette.Rival) }, colors(rival));
         }
 
         /// <summary>Al pintarlo, el robot gira con la rueda y arrastrándolo, y la lista de atrás no se desplaza.</summary>
@@ -208,6 +214,51 @@ namespace CardGame.PlayTests
             Assert.AreEqual(-96, Mathf.DeltaAngle(still, robot.eulerAngles.y), 12, "el robot no siguió al mouse");
         }
 
+        /// <summary>Al pasar el mouse por una ilustración el robot se mueve; al salir queda la misma foto de antes.</summary>
+        [UnityTest]
+        public IEnumerator Mouse_LaIlustracionCobraVidaYVuelveASuPose()
+        {
+            var mouse = TestMouse();
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameApp>();
+            app.OpenMode(true);
+            yield return new WaitForSecondsRealtime(0.4f);
+            var root = app.GetComponent<UIDocument>().rootVisualElement;
+            var option = root.Q("robot-brasa");
+            var photo = option.Query<VisualElement>().ToList().Select(e => e.resolvedStyle.backgroundImage.renderTexture).First(t => t != null);
+            Color32[] Pixels()
+            {
+                var copy = new Texture2D(photo.width, photo.height, TextureFormat.RGB24, false);
+                var active = RenderTexture.active;
+                RenderTexture.active = photo;
+                copy.ReadPixels(new Rect(0, 0, photo.width, photo.height), 0, 0);
+                RenderTexture.active = active;
+                var pixels = copy.GetPixels32();
+                Object.Destroy(copy);
+                return pixels;
+            }
+            float Changed(Color32[] a, Color32[] b) => Enumerable.Range(0, a.Length).Count(i => Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 24) / (float)a.Length;
+
+            var before = Pixels();
+            yield return Hover(mouse, Center(root, option));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.AreEqual(1, Object.FindObjectsByType<SplashActor>().Length, "robots animados");
+            Assert.Greater(Changed(before, Pixels()), 0.1f, "el robot no se movió");
+            yield return Hover(mouse, new Vector2(2, 2));
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(0, Object.FindObjectsByType<SplashActor>().Length, "la animación sigue gastando");
+            Assert.Less(Changed(before, Pixels()), 0.01f, "la ilustración no volvió a su pose");
+
+            // Si se cambia de pantalla en la mitad del gesto, tampoco queda nada prendido.
+            yield return Hover(mouse, Center(root, option));
+            Assert.AreEqual(1, Object.FindObjectsByType<SplashActor>().Length);
+            app.StartMatch(3);
+            yield return null;
+            Assert.AreEqual(0, Object.FindObjectsByType<SplashActor>().Length, "la animación sigue durante la partida");
+            Assert.Less(Changed(before, Pixels()), 0.01f, "la foto quedó en la mitad del gesto");
+        }
+
         /// <summary>Maneja el juego con un mouse simulado: menú, casilla, carta y resolver.</summary>
         [UnityTest]
         public IEnumerator Mouse_JuegaUnTurno()
@@ -237,7 +288,7 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, root.Q("ir-torneo")));
             CheckTexts(root);
             // En el torneo recién empezado, lo que guarda cada rival no se puede elegir.
-            Assert.IsFalse(root.Q("rival-voltaje").enabledSelf, "se puede saltear a Óxido");
+            Assert.IsFalse(root.Q("rival-cizalla").enabledSelf, "se puede saltear a Óxido");
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
             yield return Click(mouse, Center(root, root.Q("ver-cartas")));
             CheckTexts(root);
@@ -286,8 +337,14 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, Shown(root, "pieza-mortero_nova")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
 
-            // Los seis robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
-            Assert.AreEqual(19, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
+            // Cada robot y cada rival tienen su ilustración.
+            foreach (var name in new[] { "robot-", "rival-" })
+            {
+                var options = root.Query<VisualElement>().Where(e => e.name != null && e.name.StartsWith(name) && e.name != "robot-elegido").ToList();
+                Assert.AreEqual(name == "robot-" ? 16 : 6, options.Count, name);
+                foreach (var option in options)
+                    Assert.IsTrue(option.Query<VisualElement>().ToList().Any(e => e.resolvedStyle.backgroundImage.renderTexture != null), option.name + " sin ilustración");
+            }
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             Assert.IsNull(Object.FindAnyObjectByType<TitleScene>(), "la pelea de la portada sigue durante la partida");
@@ -370,7 +427,7 @@ namespace CardGame.PlayTests
             // El mouse de verdad también le llega al juego: si alguien lo mueve, la prueba falla sin motivo.
             foreach (var real in InputSystem.devices)
                 if (real is Pointer && real.enabled) { InputSystem.DisableDevice(real); _paused.Add(real); }
-            var mouse = InputSystem.AddDevice<Mouse>();
+            var mouse = _mouse = InputSystem.AddDevice<Mouse>();
             mouse.MakeCurrent();
             return mouse;
         }

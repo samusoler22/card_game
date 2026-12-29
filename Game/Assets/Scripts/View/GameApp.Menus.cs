@@ -144,6 +144,7 @@ namespace CardGame.View
                 _tournament.Wins > 0 ? Named(Ui.Button("Reiniciar torneo", AskReset).Gap(0, 20), "reiniciar") : null));
 
             var route = Ui.Box(row: true).Gap(24);
+            route.style.justifyContent = Justify.SpaceBetween;
             for (int i = 0; i < count; i++)
             {
                 int index = i;
@@ -151,20 +152,21 @@ namespace CardGame.View
                 bool open = _tournament.CanFace(i), beaten = i < _tournament.Wins;
                 if (i > 0)
                 {
-                    var arrow = Ui.Box().Size(48).With(new IconView(Icon.Move, 28, open ? Palette.Scrap : Palette.Line));
+                    var arrow = Ui.Box().Size(24).With(new IconView(Icon.Move, 22, open ? Palette.Scrap : Palette.Line));
                     arrow.style.alignItems = Align.Center;
                     arrow.style.justifyContent = Justify.Center;
                     route.Add(arrow);
                 }
                 var text = RivalText(rival, i);
+                text.style.flexGrow = 1;
                 text.Add(!open ? State(Icon.Lock, $"Vencé a {_catalog.Rivals[i - 1].Name} para enfrentarlo", Palette.Rival)
                     : beaten ? State(Icon.Check, "Vencido", Palette.Good) : State(Icon.Target, "Próximo rival", Palette.Scrap));
                 text.Add(Ui.Text((beaten ? "Ya ganaste: " : "Premio: ") + PrizeNames(rival), Ui.Body, beaten ? Palette.Muted : Palette.Scrap).Gap(6));
-                var view = _portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 546, 316);
-                view.style.opacity = open ? 1 : 0.3f;
-                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(560, 526);
+                var view = RivalSplash(i, 260, 230);
+                view.style.opacity = open ? 1 : 0.35f;
+                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(270, 526);
                 Lock(option, open);
-                route.Add(option.With(view, text));
+                route.Add(Picture(option, view).With(text));
             }
 
             var right = Ui.Box().Gap(0, 20).With(HangarButton(true), Levels().Gap(12), PlayButton().Gap(12));
@@ -177,7 +179,9 @@ namespace CardGame.View
         private void FreeMode(VisualElement page)
         {
             page.Add(Header("MODO LIBRE", "Elegí cualquier rival. Tenés todas las cartas y piezas."));
-            var rivals = Ui.Box().Gap(4);
+            var rivals = Ui.Box(row: true).Gap(4);
+            rivals.style.flexWrap = Wrap.Wrap;
+            rivals.style.justifyContent = Justify.SpaceBetween;
             for (int i = 0; i < _catalog.Rivals.Count; i++)
             {
                 int index = i;
@@ -185,9 +189,9 @@ namespace CardGame.View
                 var text = RivalText(rival, i);
                 text.style.flexGrow = text.style.flexShrink = 1;
                 text.style.flexBasis = 0;
-                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(height: 198).Gap(8);
+                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(404, 198).Gap(8);
                 option.style.flexDirection = FlexDirection.Row;
-                rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 210, 188), text));
+                rivals.Add(Picture(option, RivalSplash(i, 150, 188)).With(text));
             }
             page.With(Ui.Box(row: true).Gap(28).With(
                     Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), Robots(6, 134, 122).Gap(12), RobotInfo(), HangarButton().Gap(12)),
@@ -205,13 +209,13 @@ namespace CardGame.View
                 int index = i;
                 if (i % columns == 0) grid.Add(row = Ui.Box(row: true));
                 var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
-                var title = Ui.Row(Ui.Text(main.Name, Ui.Body, Palette.Mine, true), Ui.Space(), _loadout == i ? new IconView(Icon.Check, Ui.Body, Palette.Mine) : null);
+                var title = Ui.Row(Ui.Text(main.Name, Ui.Body, _loadout == i ? Palette.Mine : Color.white, true).Outlined(), Ui.Space(), _loadout == i ? new IconView(Icon.Check, Ui.Body, Palette.Mine) : null);
                 title.pickingMode = PickingMode.Ignore;
                 title.style.paddingLeft = title.style.paddingRight = 8;
-                title.style.flexGrow = 1;
+                title.At(left: 5, right: 5, bottom: 8);
                 var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(width, height + 36).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
                 option.style.marginRight = option.style.marginBottom = 8;
-                row.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, width - 6, height), title));
+                row.Add(Picture(option, _portraits.Splash(main.Id, 0, _catalog.StarterLoadouts[i].Hangar[0], width - 10, height + 26)).With(title));
             }
             return grid;
         }
@@ -259,7 +263,7 @@ namespace CardGame.View
         private VisualElement RivalText(RivalDef rival, int index)
         {
             var text = Ui.Box(padding: 14).With(Head($"{index + 1}. {rival.Name}", _rival == index, Palette.Rival),
-                Ui.Text("Usa a " + _catalog.Mains[rival.Loadout.MainId].Name, Ui.Body, Palette.Muted).Gap(2), Ui.Text(rival.Description, Ui.Strong).Gap(6));
+                Ui.Text("Usa a " + _catalog.Mains[rival.Loadout.MainId].Name, Ui.Body, Palette.Muted).Gap(2), Ui.Text(rival.Description, Ui.Body).Gap(6));
             text.pickingMode = PickingMode.Ignore;
             return text;
         }
@@ -349,8 +353,32 @@ namespace CardGame.View
         private VisualElement Option(string name, bool selected, Color color, Action choose)
         {
             var box = Ui.Box().Pad(5).Skin(selected ? Palette.PanelLight : Palette.Panel, selected ? color : Palette.Line, selected ? 4 : 1, 0, interactive: true).OnPress(() => { choose(); ShowSelection(); });
-            box.RegisterCallback<PointerEnterEvent>(_ => _portraits.Perform(name));
             return Named(box, name);
+        }
+
+        private VisualElement RivalSplash(int rival, float width, float height)
+        {
+            var loadout = _catalog.Rivals[rival].Loadout;
+            return _portraits.Splash(loadout.MainId, 1, loadout.Hangar[0], width, height, _rivalColors[rival]);
+        }
+
+        /// <summary>Pone la ilustración dentro de la opción; al pasar el mouse se acerca un poco y el robot hace su gesto de guerra.</summary>
+        private VisualElement Picture(VisualElement option, VisualElement view)
+        {
+            var frame = Ui.Box().Size(view.style.width.value.value, view.style.height.value.value).With(view);
+            frame.style.overflow = Overflow.Hidden;
+            frame.style.flexShrink = 0;
+            frame.pickingMode = PickingMode.Ignore;
+            if (!Preferences.LessMotion)
+            {
+                view.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { "scale" };
+                view.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(180, TimeUnit.Millisecond) };
+                option.RegisterCallback<PointerEnterEvent>(_ => { view.style.scale = new Scale(new Vector2(1.08f, 1.08f)); _portraits.Animate(view, true); });
+                option.RegisterCallback<PointerLeaveEvent>(_ => { view.style.scale = new Scale(Vector2.one); _portraits.Rest(view); });
+                // Con teclado, el gesto sale una vez al llegar a la opción.
+                option.RegisterCallback<FocusInEvent>(_ => _portraits.Animate(view, false));
+            }
+            return option.With(frame);
         }
     }
 }

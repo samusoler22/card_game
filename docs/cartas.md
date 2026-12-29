@@ -252,10 +252,13 @@ la pasiva o la forma de jugar de ese robot.
 
 | Momento | Cartas | Piezas |
 |---|---|---|
-| Inicio (37 y 54) | Colibrí, Muralla, Torreta, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha, y las cartas nuevas que no figuran abajo | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas, y las piezas nuevas que no figuran abajo |
-| Vencer a Óxido | Mina, Módulo de Combate, Corrosión, Mastín, Mina Pesada, Espinas | Placa Mixta, Ejecutor, Cuadrúpedas |
-| Vencer a Voltaje | Lince, Señuelo, Interferencia, Tesla, Rayo Perforador, Sabotaje | Saltadoras, Sanguijuela, Núcleo Vital |
-| Vencer a Relevo | Faro, Sobrecarga, Pulso EMP, Coloso, Bombardeo, Golpe de Gracia | Mortero Nova, Cañón Solar, Levitadores |
+| Inicio (31 y 54) | Colibrí, Muralla, Torreta, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha, y las cartas nuevas que no figuran abajo | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas, y las piezas nuevas que no figuran abajo |
+| Vencer a Óxido | Mina, Módulo de Combate, Corrosión, Mastín | Placa Mixta, Ejecutor |
+| Vencer a Cizalla | Espinas, Rayo Perforador, Saqueador, Avispa | Cuadrúpedas, Núcleo Vital |
+| Vencer a Telar | Mina Pesada, Sabotaje, Domo, Fortificar | Levitadores, Sanguijuela |
+| Vencer a Ceniza | Sobrecarga, Bombardeo, Sifón, Halcón | Mortero Nova |
+| Vencer a Voltaje | Lince, Señuelo, Interferencia, Tesla | Saltadoras |
+| Vencer a Relevo | Faro, Pulso EMP, Coloso, Golpe de Gracia | Cañón Solar |
 
 - [N] En el torneo, el Hangar muestra lo bloqueado atenuado y con el rival que lo guarda.
 - [D] El modo libre ofrece todas las cartas y piezas. Sus mazos se guardan aparte de los del torneo.
@@ -266,29 +269,31 @@ Usan solo cartas disponibles desde el inicio.
 
 | Carta | Vanta: Asalto veloz | Bastión: Línea firme | Aguja: Tiro largo | Ariete: Choque frontal | Colmena: Colonia | Forja: Taller móvil |
 |---|---|---|---|---|---|---|
-| Colibrí | 2 | 1 | 0 | 2 | 2 | 1 |
-| Muralla | 0 | 2 | 2 | 0 | 2 | 1 |
-| Torreta | 0 | 2 | 2 | 1 | 2 | 1 |
-| Chatarrero | 2 | 1 | 1 | 2 | 2 | 2 |
+| Colibrí | 2 | 1 | 1 | 2 | 2 | 1 |
+| Muralla | 0 | 2 | 1 | 0 | 1 | 1 |
+| Torreta | 1 | 1 | 2 | 1 | 1 | 1 |
+| Chatarrero | 2 | 1 | 2 | 2 | 2 | 2 |
 | Nodriza | 0 | 1 | 0 | 1 | 2 | 1 |
 | Ráfaga | 2 | 2 | 2 | 2 | 2 | 2 |
-| Granada | 1 | 2 | 1 | 1 | 1 | 1 |
-| Golpe de Pistón | 2 | 0 | 0 | 2 | 0 | 0 |
+| Granada | 1 | 2 | 1 | 1 | 2 | 1 |
+| Golpe de Pistón | 2 | 1 | 0 | 2 | 1 | 0 |
 | Misil Cazador | 2 | 1 | 2 | 0 | 1 | 2 |
-| Lanza Térmica | 1 | 2 | 2 | 1 | 1 | 2 |
-| Impulso | 2 | 0 | 1 | 2 | 1 | 1 |
+| Lanza Térmica | 2 | 1 | 2 | 1 | 1 | 2 |
+| Impulso | 1 | 0 | 1 | 2 | 1 | 1 |
 | Placas de Emergencia | 1 | 2 | 1 | 1 | 1 | 1 |
 | Barrera | 1 | 2 | 1 | 1 | 1 | 1 |
-| Reparación | 1 | 2 | 1 | 2 | 2 | 2 |
-| Munición Perforante | 1 | 0 | 2 | 0 | 0 | 1 |
-| Sobremarcha | 2 | 0 | 2 | 2 | 0 | 1 |
+| Reparación | 2 | 1 | 2 | 2 | 1 | 2 |
+| Munición Perforante | 0 | 0 | 0 | 0 | 0 | 1 |
+| Sobremarcha | 1 | 1 | 1 | 2 | 1 | 1 |
+| Estabilizadores | 0 | 1 | 0 | 0 | 0 | 0 |
+| Dardo Tungsteno | 0 | 0 | 1 | 0 | 0 | 0 |
 | **Total** | **20** | **20** | **20** | **20** | **20** | **20** |
 
-- **Asalto veloz:** Chatarreros a los flancos, presión con Colibríes y Sobremarcha cuando encontrás una buena posición.
+- **Asalto veloz:** Chatarreros a los flancos, una Torreta que cubre la espalda, presión con Colibríes y Sobremarcha cuando encontrás una buena posición.
 - **Línea firme:** Murallas en los accesos, Torretas y una Nodriza detrás y ataques fijos sobre quien intente entrar.
 - **Tiro largo:** Murallas y Torretas adelante, y Misil, Lanza o Cañón Riel desde el fondo.
 - **Choque frontal:** Impulso para llegar, y Pistón con Ráfaga en el turno en que quedás pegado.
-- **Colonia:** todas las tropas posibles, con Nodrizas que las sostienen.
+- **Colonia:** muchas tropas, con Nodrizas que las sostienen y Granadas para lo que se acerque.
 - **Taller móvil:** Chatarreros primero, dos piezas en los primeros turnos y un poco de todo para adaptarse.
 
 ### Mazos de la segunda tanda de robots
