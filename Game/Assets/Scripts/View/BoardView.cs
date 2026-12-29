@@ -136,7 +136,8 @@ namespace CardGame.View
             var body = Model(unit.DefId, root, unit.Owner).transform;
             if (unit.IsMain) body.localScale = Vector3.one * (unit.DefId == "bastion" ? 1.15f : 1.2f);
             float top = 0;
-            foreach (var renderer in body.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, renderer.bounds.max.y);
+            // Cuenta también la forma guardada, para que la barra de vida libre a las dos.
+            top = Portraits.BoundsOf(body.gameObject, true).max.y;
             view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
             view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, UnitAnimator.Hovers(unit.DefId));
@@ -160,13 +161,16 @@ namespace CardGame.View
             view.WornModels[index].Clear();
             // Las piernas van en todas las patas que tenga el robot.
             string prefix = slot == Slot.Weapon ? "Ancla_Arma" : slot == Slot.Armor ? "Ancla_Armadura" : "Ancla_Pierna";
-            var anchors = slot == Slot.Legs ? view.Animator.PartsNamed(prefix) : new List<string> { prefix };
+            // El arma puede ir repetida, una por ala, y los de dos cuerpos llevan todo en los dos.
+            var anchors = slot == Slot.Armor ? new List<string> { prefix } : view.Animator.PartsNamed(prefix);
+            if (slot == Slot.Weapon) anchors.RemoveAll(name => name.StartsWith("Ancla_Armadura"));
+            if (slot == Slot.Armor && view.Animator.Part(prefix + UnitAnimator.SecondBody) != null) anchors.Add(prefix + UnitAnimator.SecondBody);
             if (pieceId != null)
                 foreach (var name in anchors)
                     if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner, _painter.LiveryOf(view.DefId, view.Owner)) is GameObject piece)
                     {
                         view.WornModels[index].Add(piece);
-                        if (slot == Slot.Armor) Fit(view, piece.transform);
+                        if (slot == Slot.Armor) Fit(view, piece.transform, name.EndsWith(UnitAnimator.SecondBody) ? UnitAnimator.SecondBody : "");
                         view.Animator.Pop(piece.transform);
                     }
             // Lo que traía de serie se guarda mientras haya una pieza en su lugar.
@@ -177,12 +181,12 @@ namespace CardGame.View
 
         /// <summary>Lleva pecho, hombros y espalda de una armadura al lugar que el robot tenga para cada uno.
         /// Los de torso humano no los definen y la usan tal como viene.</summary>
-        private static void Fit(UnitView view, Transform armor)
+        private static void Fit(UnitView view, Transform armor, string body)
         {
             for (int i = armor.childCount - 1; i >= 0; i--)
             {
                 var part = armor.GetChild(i);
-                if (!(view.Animator.Part("Ancla_" + part.name) is Transform place)) continue;
+                if (!(view.Animator.Part("Ancla_" + part.name + body) is Transform place)) continue;
                 var turn = armor.localRotation * part.localRotation;
                 part.SetParent(place, false);
                 part.localPosition = Vector3.zero;

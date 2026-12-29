@@ -77,7 +77,8 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
   serie llega a 3, así que hay que comprar alcance o jugar cartas para aprovecharla.
 - **Debilidades:** quien se le pega, los obstáculos y la Interferencia.
 - **Piezas y cartas afines:** Cañón Riel, Enjambre de Plasma, Misil Cazador, Lanza Térmica, Torreta.
-- **Silueta:** alta y angosta, un solo ojo grande, antena al costado y pies de trípode.
+- **Silueta:** un telescopio en zancos. Ojo enorme con pétalos de diafragma, una retícula que gira detrás de la cabeza y se
+  acelera al disparar, cintura de avispa, púas en los hombros, capa de púas y pies de aguja.
 
 ### Ariete
 
@@ -116,11 +117,11 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
 ### Azor
 
-- **Concepto:** Ave de caza que dispara posada.
+- **Concepto:** Caza a reacción que se transforma en francotirador: dos robots en uno.
 - **Cómo juega:** un turno busca el ángulo y al siguiente tira.
 - **Por qué esta habilidad:** une las dos ideas en un ciclo: primero dónde, después a quién.
 - **Cómo se le responde:** acercársele en su turno de vuelo, o la Interferencia en el de tiro.
-- **Silueta:** Alas abiertas en vuelo; plegadas y con un cañón largo sobre el hombro al tirar.
+- **Silueta:** Dos cuerpos completos. En vuelo, un avión de alas en flecha con un arma bajo cada ala. Al tirar, un robot de pie con capucha, ojo de mira, capa de alas plegadas y rifle en la mano. Las piezas del hangar se ven en los dos.
 
 ### Náutilo
 
@@ -128,7 +129,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** elige cuándo desaparecer, y deja que las tropas peleen por él.
 - **Por qué esta habilidad:** es la única habilidad que se paga con el turno de ataque: esconderse o pegar.
 - **Cómo se le responde:** ataques fijos, de área y minas, que lo alcanzan igual.
-- **Silueta:** Casco con torreta, periscopio y hélice. Sumergido, solo asoma el periscopio.
+- **Silueta:** Casco con torreta, aletas y hélice. El arma va en la punta del periscopio, y sumergido solo asoma ella.
 
 ### Parca
 
@@ -144,7 +145,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** traza el recorrido para pasar junto a varios rivales a la vez.
 - **Por qué esta habilidad:** hace que el camino, y no solo el destino, sea una decisión.
 - **Cómo se le responde:** la armadura y los frenos.
-- **Silueta:** Pez con dientes grandes, aleta dorsal y cola que se mueve.
+- **Silueta:** Pez con dientes grandes, aleta dorsal, cola que se mueve y un señuelo de pez abisal cuya luz es el arma.
 
 ### Brasa
 
@@ -160,7 +161,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** golpea a media distancia y termina encima.
 - **Por qué esta habilidad:** acorta la distancia después de atacar, cuando el rival ya no puede responder.
 - **Cómo se le responde:** Orugas y Estabilizadores, que no se frenan; Señuelo, para que falle.
-- **Silueta:** Cuatro patas, melena de placas, colmillos y el arma sobre el lomo.
+- **Silueta:** Cuatro patas, melena de placas, colmillos y una cola de escorpión con el arma en la punta.
 
 ### Tejedora
 
@@ -184,7 +185,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** ahorra su mejor carta para el turno que repite.
 - **Por qué esta habilidad:** premia planear a dos turnos; los dos saben cuándo llega.
 - **Cómo se le responde:** guardar las defensas para los turnos pares.
-- **Silueta:** Bocinas gemelas en los hombros y ondas en el pecho.
+- **Silueta:** Retacón y casi todo boca, con un parlante en la garganta y dos orejas anchas que son bocinas.
 
 **Balance de los dieciséis:** en unas 3.000 partidas simuladas de la IA por modalidad (cada resultado, ±5), con el mismo
 mazo los diez nuevos ganan entre el 48 y el 58 %, y los seis primeros entre el 40 y el 48 %. Con el mazo inicial de cada uno
@@ -279,7 +280,9 @@ del 24, 44, 47, 54, 56 y 69 % de las partidas.
   tienen un lugar propio para cada parte: el peto va sobre la proa, la frente, el pecho o el núcleo. Las piernas van en
   todas las patas, y reemplazan los patines de serie de Náutilo y Piraña.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
-  `muestra.blend`. Un cambio hecho a mano en ese archivo se pierde al volver a exportar.
+  dos archivos. Un cambio hecho a mano en ellos se pierde al volver a exportar.
+  - `robots_main.blend`: los 16 principales, y el [historial](#historial-de-modelos).
+  - `items.blend`: el resto, en una colección por tipo: armas, armaduras, piernas, tropas, trampas y escenario.
 - [N] Los colores y el brillo se editan en `Game/Assets/Data/Arte.asset`; el brillo general, en `Imagen.asset`.
 
 ### Interfaz
@@ -306,3 +309,18 @@ del 24, 44, 47, 54, 56 y 69 % de las partidas.
 - [N] Compara daño, tropas destruidas, chatarra y ataques fallados. El mejor valor lleva marca además de color.
 - [N] Si perdiste, da un consejo según lo que pasó: qué tipo de daño recibiste y qué pieza lo frena, o cuántos ataques fallaste.
 - [N] Si ganaste, el botón principal lleva al siguiente rival; si no, a la revancha.
+
+## Historial de modelos
+
+Modelos que fueron reemplazados y se conservan como referencia. No son jugables: están en
+`Art/Blender/robots_main.blend`, dentro de la colección `Historial`, y no se exportan a Unity.
+
+| Modelo | En Blender | Reemplazado | Por qué se cambió |
+|---|---|---|---|
+| Aguja, primera versión | `aguja_v1` | Diciembre de 2026 | Era muy simple: alta y angosta, con un solo ojo, una antena al costado y pies de trípode |
+
+![Primera versión de Aguja](imagenes/historial_aguja_v1.png)
+
+- [N] Cada uno se rehace desde `Art/Blender/historial.py`, igual que los demás, así no se pierde al volver a exportar.
+- [N] Para archivar otro: antes de cambiarlo, copiar su función a ese archivo, ponerle a la colección su nombre más `_v1`,
+  sumarla a `BUILDERS` y agregar su fila en esta tabla.

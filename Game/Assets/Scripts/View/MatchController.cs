@@ -421,6 +421,8 @@ namespace CardGame.View
                         }
                         var muzzle = shooter != null ? shooter.Animator.Muzzle : _board.World(e.From) + Vector3.up * 0.7f;
                         Fire(Texts.AttackOf(State.Catalog, e.Ref));
+                        if (Step > 0 && shooter != null && shooter.Animator.TwinMuzzle is Vector3 twin)
+                            _board.Effects.StartCoroutine(_board.Effects.Shoot(twin, _board.World(e.To) + Vector3.up * 0.45f, Texts.AttackOf(State.Catalog, e.Ref), Step * 1.3f));
                         if (Step > 0) yield return _board.Effects.Shoot(muzzle, _board.World(e.To) + Vector3.up * 0.45f, Texts.AttackOf(State.Catalog, e.Ref), Step * 1.3f);
                         yield return Wait(0.2f);
                         break;

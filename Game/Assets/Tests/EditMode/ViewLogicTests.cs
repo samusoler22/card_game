@@ -63,6 +63,25 @@ namespace CardGame.Core.Tests
             foreach (var id in new[] { "nautilo", "pirana", "nemea", "orbita" })
                 foreach (var part in parts)
                     Assert.IsTrue(art.Find(id).GetComponentsInChildren<Transform>().Any(t => t.name == "Ancla_" + part), id + ": falta el lugar de " + part);
+            var lion = art.Find("nemea").GetComponentsInChildren<Transform>();
+            float muzzle = lion.First(t => t.name == "Ancla_Arma").position.y, mane = lion.First(t => t.name == "Cabeza").GetComponent<Renderer>().bounds.max.y;
+            Assert.Greater(muzzle, mane + 0.1f, "el arma de Nemea tiene que disparar por encima de la melena");
+            var lure = art.Find("pirana").GetComponentsInChildren<Transform>().First(t => t.name == "Ancla_Arma").position;
+            Assert.AreEqual(0, lure.x, 0.01f, "el arma de Piraña va en el señuelo, al centro y no junto a una aleta");
+            CollectionAssert.IsSubsetOf(new[] { "Bocina_D", "Bocina_I" }, art.Find("eco").GetComponentsInChildren<Transform>().Select(t => t.name).ToList(), "las bocinas de Eco laten");
+            // Azor cambia de cuerpo entero, y cada uno tiene dónde llevar las piezas.
+            var falcon = art.Find("azor").GetComponentsInChildren<Transform>(true).ToList();
+            foreach (var part in new[] { "Ancla_Arma", "Ancla_Armadura", "Ancla_Pierna_D", "Ancla_Pierna_I", "Arma_serie", "Torso" })
+            {
+                bool In(string name, string form) => falcon.First(t => t.name == name).GetComponentsInParent<Transform>(true).Any(t => t.name == form);
+                Assert.IsTrue(In(part, "Forma1_Avion"), "avión: " + part);
+                Assert.IsTrue(In(part + UnitAnimator.SecondBody, "Forma2_Tirador"), "francotirador: " + part);
+            }
+            float right = falcon.First(t => t.name == "Ancla_Arma").position.x, left = falcon.First(t => t.name == "Ancla_Arma" + UnitAnimator.Twin).position.x;
+            Assert.AreEqual(0, right + left, 0.01f, "un arma igual bajo cada ala");
+            Assert.Greater(Mathf.Abs(right - left), 0.4f);
+            var mast = art.Find("nautilo").GetComponentsInChildren<Transform>();
+            Assert.Greater(mast.First(t => t.name == "Ancla_Arma").position.y, mast.First(t => t.name == "Cabeza").position.y, "el arma de Náutilo va en el periscopio");
             Assert.AreEqual(4, art.Find("nemea").GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Ancla_Pierna")));
             Assert.AreEqual(6, art.Find("tejedora").GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Ancla_Pierna")));
         }
@@ -328,6 +347,8 @@ namespace CardGame.Core.Tests
             var catalog = Catalog.Default();
             string prefix = LoadoutEditor.SavePrefix;
             LoadoutEditor.SavePrefix = "pruebas.edit.";
+            // Una corrida cortada puede haber dejado su armado.
+            UnityEngine.PlayerPrefs.DeleteKey("pruebas.edit.torneo.vanta");
             try
             {
                 var cup = new Tournament(catalog);

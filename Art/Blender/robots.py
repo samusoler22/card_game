@@ -1,5 +1,6 @@
 """Los otros cuatro principales. Cada uno se reconoce por su silueta:
-Aguja, alta y con un ojo; Ariete, encorvado con cuernos; Colmena, abdomen de celdas; Forja, grúa y chimenea."""
+Aguja, telescopio en zancos con una retícula detrás; Ariete, encorvado con cuernos; Colmena, abdomen de celdas; Forja, grúa y chimenea."""
+from math import cos, sin, tau
 from piezas_base import *
 
 
@@ -17,79 +18,157 @@ def stock(col, fore, at):
     gun.build(col)
 
 
-def build_needle():
-    """Aguja: alta y angosta, un solo ojo grande y una antena de puntería al costado."""
-    col, root = fresh("aguja")
-    hips = Part("Cadera", root, (0, 0, 0.66))
-    hips.loft("Oscuro", [((0, 0, 0.59), 0.040, 0.045), ((0, 0, 0.66), 0.085, 0.060), ((0, 0, 0.72), 0.050, 0.050)])
-    hips.loft("Cuerpo", [((0, -0.060, 0.71), 0.050, 0.018), ((0, -0.075, 0.62), 0.040, 0.020), ((0, -0.050, 0.55), 0.020, 0.012)])
-    hips = hips.build(col)
-    for s, tag in ((-1, "D"), (1, "I")):
-        p = mirror(s)
-        thigh = Part("Muslo_" + tag, hips, p(0.10, 0, 0.66))
-        thigh.tube("Metal", p(0.07, 0, 0.66), p(0.15, 0, 0.66), 0.042)
-        thigh.loft("Oscuro", [(p(0.115, 0, 0.66), 0.026, 0.034), (p(0.135, -0.07, 0.38), 0.020, 0.026)])
-        thigh.loft("Cuerpo", [(p(0.125, -0.030, 0.62), 0.030, 0.036), (p(0.138, -0.070, 0.50), 0.034, 0.038), (p(0.138, -0.095, 0.41), 0.022, 0.020)])
-        thigh = thigh.build(col)
-        shin = Part("Canilla_" + tag, thigh, p(0.135, -0.07, 0.38))
-        shin.tube("Metal", p(0.100, -0.07, 0.38), p(0.170, -0.07, 0.38), 0.034)
-        shin.loft("Oscuro", [(p(0.135, -0.065, 0.38), 0.020, 0.024), (p(0.145, 0.03, 0.10), 0.016, 0.020)])
-        shin.loft("Cuerpo", [(p(0.137, -0.105, 0.40), 0.022, 0.016), (p(0.141, -0.060, 0.28), 0.036, 0.034), (p(0.145, 0.005, 0.12), 0.020, 0.022)])
-        shin.loft("Equipo", [(p(0.139, -0.112, 0.33), 0.012, 0.008), (p(0.142, -0.078, 0.22), 0.010, 0.008)])
-        shin = shin.build(col)
-        # Pie de trípode: tres apoyos finos, para disparar firme.
-        foot = Part("Pie_" + tag, shin, p(0.145, 0.03, 0.09))
-        foot.tube("Metal", p(0.120, 0.03, 0.09), p(0.170, 0.03, 0.09), 0.026)
-        foot.loft("Cuerpo", [(p(0.145, 0.03, 0.085), 0.026, 0.028), (p(0.120, -0.15, 0.014), 0.014, 0.012)])
-        foot.loft("Cuerpo", [(p(0.150, 0.03, 0.085), 0.026, 0.028), (p(0.215, -0.10, 0.014), 0.014, 0.012)])
-        foot.loft("Oscuro", [(p(0.145, 0.03, 0.080), 0.022, 0.024), (p(0.150, 0.19, 0.014), 0.014, 0.012)])
-        foot.build(col)
-        anchor("Ancla_Pierna_" + tag, col, shin, p(0.145, 0.03, 0.23), (0.9, 0.9, 1.0))
+def around(center, radius, turn, y=0.0):
+    """Punto de un círculo parado, mirando al frente. turn va en vueltas, desde arriba."""
+    x, _, z = center
+    return Vector((x + radius * sin(tau * turn), y, z + radius * cos(tau * turn)))
 
-    torso = Part("Torso", hips, (0, 0, 0.72))
-    torso.loft("Oscuro", [((0, 0, 0.69), 0.045, 0.045), ((0, 0, 0.84), 0.070, 0.060), ((0, 0.01, 1.04), 0.130, 0.080), ((0, 0.01, 1.10), 0.090, 0.060)])
-    torso.loft("Cuerpo", [((0, -0.060, 0.80), 0.035, 0.020), ((0, -0.095, 0.95), 0.090, 0.030), ((0, -0.070, 1.08), 0.100, 0.030)])
-    torso.loft("Luz", [((0, -0.128, 0.93), 0.008, 0.010), ((0, -0.118, 1.02), 0.008, 0.010)])
+
+def hoop(part, mat, center, inner, outer, depth, sides=24, first=0.0, last=1.0):
+    """Aro parado, mirando al frente; con first y last queda en arco."""
+    y, step = center[1], (last - first) / sides
+    for i in range(sides):
+        a, b = first + step * i, first + step * (i + 1)
+        part.plate(mat, [around(center, inner, a, y), around(center, outer, a, y), around(center, outer, b, y), around(center, inner, b, y)], depth, 1.0, axis=(0, 1, 0))
+
+
+def build_needle():
+    """Aguja: un telescopio en zancos. Ojo enorme con pétalos de diafragma, retícula que gira detrás de la cabeza,
+    cintura de avispa, capa de púas y un rifle más largo que sus brazos."""
+    col, root = fresh("aguja")
+    hips = Part("Cadera", root, (0, 0, 0.70))
+    hips.loft("Oscuro", [((0, 0, 0.62), 0.036, 0.040), ((0, 0, 0.70), 0.085, 0.060), ((0, 0, 0.77), 0.040, 0.040)])
+    hips.loft("Cuerpo", [((0, -0.055, 0.76), 0.044, 0.018), ((0, -0.080, 0.67), 0.038, 0.020), ((0, -0.060, 0.52), 0.006, 0.006)])
     for s in (-1, 1):
         p = mirror(s)
-        torso.loft("Equipo", [(p(0.060, -0.122, 0.96), 0.014, 0.008), (p(0.070, -0.100, 1.05), 0.014, 0.008)])
-        torso.loft("Cuerpo", [(p(0.085, 0.02, 1.09), 0.060, 0.060), (p(0.090, 0.03, 1.125), 0.035, 0.040)])
-    # Capa angosta de placas: contrapeso que alarga la figura hacia abajo.
-    torso.plate("Cuerpo", [(-0.090, 0.10, 1.06), (0.090, 0.10, 1.06), (0.060, 0.22, 0.66), (0, 0.25, 0.52), (-0.060, 0.22, 0.66)], 0.030, axis=(0, 1, 0.3))
-    torso.plate("Equipo", [(-0.028, 0.125, 1.00), (0.028, 0.125, 1.00), (0.018, 0.245, 0.62), (-0.018, 0.245, 0.62)], 0.030, 0.8, axis=(0, 1, 0.3))
-    torso.tube("Metal", (0.115, 0.09, 0.98), (0.150, 0.13, 1.56), 0.014, 0.006, 6)
-    torso.tube("Luz", (0.1495, 0.1295, 1.55), (0.152, 0.132, 1.60), 0.012, 0.008, 6)
-    torso.tube("Equipo", (0.128, 0.105, 1.20), (0.134, 0.112, 1.30), 0.022, 0.022, 6)
+        hips.plate("Cuerpo", [p(0.060, -0.040, 0.765), p(0.155, 0.010, 0.735), p(0.190, 0.050, 0.560), p(0.090, 0.000, 0.660)], 0.022, 0.85, axis=(0.5 * s, -1, 0))
+    hips = hips.build(col)
+
+    # Zancos: rodilla con púa hacia adelante y el pie es una aguja con dos espolones.
+    for s, tag in ((-1, "D"), (1, "I")):
+        p = mirror(s)
+        thigh = Part("Muslo_" + tag, hips, p(0.10, 0, 0.70))
+        thigh.tube("Metal", p(0.06, 0, 0.70), p(0.15, 0, 0.70), 0.044)
+        thigh.loft("Oscuro", [(p(0.110, 0, 0.70), 0.024, 0.032), (p(0.150, -0.105, 0.43), 0.017, 0.022)])
+        thigh.loft("Cuerpo", [(p(0.118, -0.018, 0.68), 0.026, 0.036), (p(0.132, -0.062, 0.57), 0.036, 0.042), (p(0.146, -0.110, 0.46), 0.018, 0.018)])
+        thigh = thigh.build(col)
+        shin = Part("Canilla_" + tag, thigh, p(0.150, -0.105, 0.43))
+        shin.tube("Metal", p(0.112, -0.105, 0.43), p(0.188, -0.105, 0.43), 0.034)
+        shin.tube("Luz", p(0.186, -0.105, 0.43), p(0.193, -0.105, 0.43), 0.020)
+        shin.loft("Oscuro", [(p(0.150, -0.100, 0.43), 0.018, 0.022), (p(0.165, 0.035, 0.13), 0.013, 0.016)])
+        shin.loft("Cuerpo", [(p(0.150, -0.150, 0.55), 0.004, 0.005), (p(0.150, -0.142, 0.43), 0.026, 0.020), (p(0.157, -0.070, 0.29), 0.032, 0.032), (p(0.165, 0.020, 0.13), 0.016, 0.018)])
+        shin.loft("Equipo", [(p(0.151, -0.160, 0.45), 0.012, 0.008), (p(0.156, -0.106, 0.31), 0.012, 0.008)])
+        shin = shin.build(col)
+        foot = Part("Pie_" + tag, shin, p(0.165, 0.035, 0.12))
+        foot.tube("Metal", p(0.135, 0.035, 0.12), p(0.195, 0.035, 0.12), 0.027)
+        foot.loft("Cuerpo", [(p(0.165, 0.035, 0.115), 0.022, 0.026), (p(0.165, -0.060, 0.055), 0.020, 0.018), (p(0.165, -0.215, 0.006), 0.004, 0.005)])
+        for dx in (-0.095, 0.095):
+            foot.loft("Metal", [(p(0.165, 0.035, 0.110), 0.014, 0.016), (p(0.165 + dx, 0.120, 0.006), 0.004, 0.005)])
+        foot.build(col)
+        anchor("Ancla_Pierna_" + tag, col, shin, p(0.163, -0.015, 0.245), (0.85, 0.95, 0.98))
+
+    # Cintura de avispa que se abre en un pecho de alerones.
+    torso = Part("Torso", hips, (0, 0, 0.76))
+    torso.tube("Metal", (0, 0, 0.74), (0, 0.005, 0.88), 0.034, 0.030, 8)
+    for z in (0.785, 0.830, 0.875):
+        torso.ring("Oscuro", (0, 0.004, z), 0.046, 0.016, 0.010, 10)
+    torso.loft("Oscuro", [((0, 0.005, 0.87), 0.040, 0.036), ((0, 0.010, 1.00), 0.120, 0.072), ((0, 0.010, 1.09), 0.080, 0.056)])
+    torso.loft("Cuerpo", [((0, -0.050, 0.86), 0.010, 0.010), ((0, -0.088, 0.98), 0.076, 0.030), ((0, -0.070, 1.08), 0.096, 0.026)])
+    torso.tube("Metal", (0, -0.095, 0.995), (0, -0.128, 0.995), 0.032, 0.028, 12)
+    torso.tube("Luz", (0, -0.120, 0.995), (0, -0.136, 0.995), 0.020, 0.016, 12)
+    for s in (-1, 1):
+        p = mirror(s)
+        torso.plate("Equipo", [p(0.030, -0.116, 1.055), p(0.120, -0.088, 1.105), p(0.098, -0.098, 1.000), p(0.045, -0.114, 0.960)], 0.018, 0.85, axis=(0.2 * s, -1, 0))
+        torso.loft("Metal", [(p(0.090, 0.010, 1.055), 0.030, 0.036), (p(0.150, 0.005, 1.055), 0.024, 0.028)])
+        # Cuello alto: dos hojas que enmarcan la cabeza.
+        torso.plate("Cuerpo", [p(0.060, 0.040, 1.060), p(0.128, 0.050, 1.090), p(0.170, 0.110, 1.290), p(0.095, 0.080, 1.160)], 0.020, 0.85, axis=(0.6 * s, -1, 0.2))
     torso = torso.build(col)
 
-    head = Part("Cabeza", torso, (0, 0, 1.10))
-    head.tube("Metal", (0, 0, 1.08), (0, -0.005, 1.16), 0.028)
-    head.loft("Cuerpo", [((0, 0.13, 1.225), 0.030, 0.026), ((0, 0.02, 1.215), 0.058, 0.052), ((0, -0.08, 1.200), 0.056, 0.050)])
-    head.tube("Oscuro", (0, -0.07, 1.200), (0, -0.155, 1.195), 0.050, 0.044)
-    head.tube("Metal", (0, -0.125, 1.197), (0, -0.165, 1.195), 0.052, 0.050)
-    head.tube("Luz", (0, -0.150, 1.195), (0, -0.172, 1.194), 0.032, 0.026)
-    head.plate("Equipo", [(0, -0.05, 1.262), (0, 0.04, 1.275), (0, 0.18, 1.300), (0, 0.10, 1.245)], 0.022)
-    head.build(col)
+    head = Part("Cabeza", torso, (0, 0.01, 1.10))
+    eye = (0, 0, 1.235)
+    at = lambda y: (0, y, 1.235)
+    head.tube("Metal", (0, 0.010, 1.08), (0, 0.005, 1.19), 0.026, 0.030, 8)
+    head.tube("Cuerpo", at(0.150), at(0.040), 0.040, 0.066, 12)
+    head.tube("Oscuro", at(0.045), at(-0.050), 0.058, 0.058, 12)
+    head.tube("Equipo", at(0.010), at(-0.016), 0.066, 0.066, 12)
+    head.tube("Cuerpo", at(-0.045), at(-0.130), 0.068, 0.088, 12)
+    head.tube("Oscuro", at(-0.120), at(-0.165), 0.082, 0.082, 12)
+    head.tube("Luz", at(-0.150), at(-0.176), 0.062, 0.050, 12)
+    head.tube("Oscuro", at(-0.170), at(-0.184), 0.024, 0.020, 12)
+    # Pétalos del diafragma, abiertos como una flor alrededor de la lente.
+    for i in range(8):
+        t = i / 8
+        out, side = Vector((sin(tau * t), 0, cos(tau * t))), Vector((cos(tau * t), 0, -sin(tau * t)))
+        base, tip = Vector(at(-0.105)) + out * 0.080, Vector(at(-0.215)) + out * (0.185 if i % 2 else 0.158)
+        middle = base.lerp(tip, 0.45)
+        head.plate("Cuerpo" if i % 2 else "Equipo", [base - side * 0.024, middle - side * 0.040, tip + side * 0.010, middle + side * 0.034, base + side * 0.024], 0.014, 0.88, axis=out * 0.9 + Vector((0, 0.8, 0)))
+    # Mira chica al costado y visor de puntería arriba.
+    head.tube("Metal", (-0.082, 0.060, 1.300), (-0.082, -0.050, 1.300), 0.020, 0.024, 8)
+    head.tube("Luz", (-0.082, -0.044, 1.300), (-0.082, -0.056, 1.300), 0.018, 0.014, 8)
+    head = head.build(col)
+
+    # Retícula gigante: aro con cuatro agujas y marcas finas. Gira despacio.
+    scope = Part("Reticula", head, (0, 0.185, 1.235))
+    back = (0, 0.185, 1.235)
+    scope.tube("Metal", (0, 0.140, 1.235), (0, 0.205, 1.235), 0.034, 0.026, 12)
+    for i in range(4):
+        hoop(scope, "Cuerpo" if i % 2 else "Equipo", back, 0.222, 0.248, 0.020, 6, i / 4 + 0.030, (i + 1) / 4 - 0.030)
+        t = i / 4
+        out, side = Vector((sin(tau * t), 0, cos(tau * t))), Vector((cos(tau * t), 0, -sin(tau * t)))
+        c = Vector(back)
+        scope.plate("Metal", [c + out * 0.045 - side * 0.008, c + out * 0.200 - side * 0.006, c + out * 0.200 + side * 0.006, c + out * 0.045 + side * 0.008], 0.012, 1.0, axis=(0, 1, 0))
+        scope.plate("Cuerpo", [c + out * 0.185, c + out * 0.232 - side * 0.022, c + out * 0.325, c + out * 0.232 + side * 0.022], 0.022, 0.75, axis=(0, 1, 0))
+        scope.plate("Luz", [c + out * 0.205, c + out * 0.235 - side * 0.010, c + out * 0.285, c + out * 0.235 + side * 0.010], 0.030, 0.8, axis=(0, 1, 0))
+        for k in (1, 2):
+            a = t + k / 12
+            scope.plate("Luz", [around(back, 0.196, a - 0.004, 0.185), around(back, 0.226, a - 0.006, 0.185), around(back, 0.226, a + 0.006, 0.185), around(back, 0.196, a + 0.004, 0.185)], 0.012, 0.9, axis=(0, 1, 0))
+    scope.build(col)
+
+    # Capa de púas que cae hasta las rodillas.
+    cape = Part("Cola", torso, (0, 0.080, 1.040))
+    for i in range(7):
+        k = i - 3
+        top, low = Vector((k * 0.030, 0.085, 1.060)), Vector((k * 0.088, 0.300 - abs(k) * 0.020, 0.300 + abs(k) * 0.090))
+        wide, wing = Vector((0.017, 0, 0)), top.lerp(low, 0.45) + Vector((0, 0.030, 0))
+        cape.plate("Equipo" if i % 2 else "Cuerpo", [top - wide, wing - wide * 1.6, low, wing + wide * 1.6, top + wide], 0.016 + 0.004 * (i % 2), 0.88, axis=(0, 1, 0.25))
+    cape.build(col)
 
     for s, tag in ((-1, "D"), (1, "I")):
         p = mirror(s)
-        arm = Part("Brazo_" + tag, torso, p(0.165, 0, 1.03))
-        arm.tube("Metal", p(0.12, 0, 1.03), p(0.21, 0, 1.03), 0.036)
-        arm.loft("Cuerpo", [(p(0.195, 0, 1.085), 0.030, 0.042), (p(0.215, 0, 1.03), 0.034, 0.050), (p(0.225, 0.01, 0.93), 0.014, 0.024)])
-        arm.loft("Oscuro", [(p(0.205, 0, 1.00), 0.020, 0.024), (p(0.225, 0.04, 0.82), 0.016, 0.020)])
+        arm = Part("Brazo_" + tag, torso, p(0.165, 0, 1.05))
+        arm.tube("Metal", p(0.135, 0, 1.05), p(0.215, 0, 1.05), 0.036)
+        arm.loft("Cuerpo", [(p(0.232, 0.010, 0.930), 0.008, 0.016), (p(0.212, 0, 1.04), 0.032, 0.048), (p(0.198, 0, 1.095), 0.024, 0.036)])
+        arm.loft("Oscuro", [(p(0.205, 0, 1.01), 0.018, 0.022), (p(0.228, 0.045, 0.83), 0.013, 0.017)])
         arm = arm.build(col)
-        fore = Part("Antebrazo_" + tag, arm, p(0.225, 0.04, 0.81))
-        fore.tube("Metal", p(0.195, 0.04, 0.81), p(0.255, 0.04, 0.81), 0.027)
-        fore.loft("Oscuro", [(p(0.225, 0.03, 0.81), 0.018, 0.022), (p(0.225, -0.19, 0.78), 0.016, 0.020)])
-        fore.loft("Cuerpo", [(p(0.230, 0.07, 0.83), 0.016, 0.018), (p(0.232, -0.03, 0.815), 0.027, 0.034), (p(0.228, -0.16, 0.790), 0.018, 0.022)])
+        # Hombreras de púa: hojas largas hacia afuera y arriba. Se guardan al ponerse una armadura.
+        spikes = Part("Armadura_serie_" + tag, arm, p(0.215, 0, 1.08))
+        for j, (reach, rise, dy) in enumerate(((0.175, 0.150, 0.030), (0.170, 0.060, 0.060), (0.130, -0.015, 0.080))):
+            spikes.plate("Equipo" if j == 1 else "Cuerpo", [p(0.200, -0.045 + j * 0.030, 1.095 - j * 0.028), p(0.245, 0.000 + j * 0.020, 1.120 - j * 0.028), p(0.200 + reach, dy, 1.085 + rise), p(0.235, 0.045 + j * 0.010, 1.070 - j * 0.028)], 0.020, 0.80, axis=(-rise * s, -0.03, reach))
+        spikes.build(col)
+        fore = Part("Antebrazo_" + tag, arm, p(0.228, 0.045, 0.82))
+        fore.tube("Metal", p(0.198, 0.045, 0.82), p(0.258, 0.045, 0.82), 0.026)
+        fore.loft("Oscuro", [(p(0.228, 0.035, 0.82), 0.016, 0.020), (p(0.228, -0.200, 0.79), 0.014, 0.018)])
+        fore.loft("Cuerpo", [(p(0.236, 0.190, 0.880), 0.003, 0.004), (p(0.234, 0.050, 0.835), 0.020, 0.022), (p(0.232, -0.040, 0.822), 0.028, 0.034), (p(0.228, -0.165, 0.798), 0.018, 0.022)])
+        if s > 0:
+            for dx in (-0.020, 0, 0.020):
+                fore.loft("Metal", [(p(0.228 + dx * 0.6, -0.190, 0.790), 0.008, 0.010), (p(0.228 + dx * 1.3, -0.290, 0.765), 0.002, 0.003)])
         fore = fore.build(col)
         if s < 0:
-            gun = Part("Arma_serie", fore, p(0.225, -0.10, 0.79))
-            gun.loft("Metal", [(p(0.225, -0.06, 0.800), 0.024, 0.030), (p(0.225, -0.24, 0.785), 0.020, 0.024)])
-            gun.tube("Oscuro", p(0.225, -0.23, 0.786), p(0.225, -0.50, 0.780), 0.011)
-            gun.tube("Luz", p(0.225, -0.490, 0.780), p(0.225, -0.508, 0.780), 0.009)
+            # Rifle aguja: caño larguísimo con tres aros que lo acompañan hasta la punta.
+            g = lambda y, dz=0.0: p(0.228, y, 0.800 + dz)
+            gun = Part("Arma_serie", fore, g(-0.10))
+            gun.loft("Cuerpo", [(g(0.160, -0.030), 0.010, 0.034), (g(0.030, 0.004), 0.018, 0.022)])
+            gun.loft("Metal", [(g(0.040), 0.024, 0.032), (g(-0.230), 0.020, 0.026)])
+            gun.tube("Oscuro", g(-0.220), g(-0.640), 0.013, 0.009, 8)
+            for i in range(3):
+                y = -0.300 - i * 0.115
+                hoop(gun, "Equipo", g(y), 0.024 - i * 0.004, 0.036 - i * 0.005, 0.016, 10)
+                gun.loft("Metal", [(g(y, 0.026 - i * 0.004), 0.005, 0.006), (g(y - 0.004, 0.004), 0.005, 0.006)], side=(1, 0, 0))
+            gun.tube("Luz", g(-0.625), g(-0.700), 0.010, 0.002, 8)
+            gun.tube("Cuerpo", g(0.010, 0.058), g(-0.150, 0.058), 0.015, 0.022, 8)
+            gun.tube("Luz", g(-0.144, 0.058), g(-0.157, 0.058), 0.017, 0.013, 8)
             gun.build(col)
-            anchor("Ancla_Arma", col, fore, p(0.225, -0.10, 0.79), (0.95, 0.95, 0.95))
+            anchor("Ancla_Arma", col, fore, g(-0.10, -0.010), (0.95, 0.95, 0.95))
     anchor("Ancla_Armadura", col, torso, (0, 0, 0.98), (0.72, 0.85, 1.0))
     return root
 

@@ -72,6 +72,13 @@ namespace CardGame.View
                     "|0.76: Ala_D 0 0 28; Ala_I 0 0 -28; Torso -8 0 0; Cabeza -4 0 0; Brazo_D -20 0 26; Brazo_I -30 0 -26; Cola 0 16 0; Avance 0 0.02 0.05" +
                     "|1.3: Ala_D 0 0 22; Ala_I 0 0 -22; Torso -6 0 0; Cabeza -2 0 0; Brazo_D -16 0 22; Brazo_I -26 0 -22; Cola 0 -12 0; Avance 0 0.02 0.05"
         };
+        // El avión pega un giro completo por detrás mientras el francotirador apunta y tira.
+        private static readonly Gesture Flyby = new Gesture
+        {
+            Shots = new[] { 0.95f }, Length = 1.9f,
+            Poses = "0.3: Forma1_Avion -6 0 70; Torso_F2 4 6 0; Cabeza 6 4 0; Brazo_D 6 0 0; Avance 0 -0.03 0.02|0.6: Forma1_Avion -4 0 185; Torso_F2 4 8 0; Cabeza 8 2 0; Brazo_D 10 0 0; Avance 0 -0.03 0.03|0.9: Forma1_Avion 0 0 300; Torso_F2 4 8 0; Cabeza 8 2 0; Brazo_D 10 0 0; Avance 0 -0.03 0.03" +
+                    "|1.02: Forma1_Avion 0 0 345; Torso_F2 -8 10 0; Cabeza 2 2 0; Brazo_D -14 0 0; Avance 0.02 0 -0.05|1.4: Forma1_Avion 0 0 360; Torso_F2 0 4 0; Brazo_D 0 0 0; Avance 0 0 0|1.899: Forma1_Avion 0 0 360"
+        };
         // Toma impulso y se tira de cabeza hacia la cámara.
         private static readonly Gesture Lunge = new Gesture
         {
@@ -83,13 +90,13 @@ namespace CardGame.View
         private static readonly Gesture Rear = new Gesture
         {
             Shocks = new[] { 0.5f, 0.7f }, Length = 1.7f,
-            Poses = "0.22: Cuerpo 8 0 0; Cabeza 14 0 0; Avance 0 -0.04 0|0.48: Cuerpo -20 0 0; Cabeza -14 0 0; Pata_AD -40 0 0; Pata_AI -18 0 0; Cola 0 30 0; Avance 0 0.02 0.05" +
-                    "|1.1: Cuerpo -17 0 0; Cabeza -8 8 0; Pata_AD -20 0 0; Pata_AI -38 0 0; Cola 0 -30 0; Avance 0 0.02 0.05"
+            Poses = "0.22: Cuerpo 8 0 0; Cabeza 14 0 0; Avance 0 -0.04 0|0.48: Cuerpo -20 0 0; Cabeza -14 0 0; Pata_AD -40 0 0; Pata_AI -18 0 0; Cola 0 24 0; Brazo_D 10 -24 0; Avance 0 0.02 0.05" +
+                    "|1.1: Cuerpo -17 0 0; Cabeza -8 8 0; Pata_AD -20 0 0; Pata_AI -38 0 0; Cola 0 -24 0; Brazo_D 10 24 0; Avance 0 0.02 0.05"
         };
 
         private static readonly Dictionary<string, Gesture> Gestures = new Dictionary<string, Gesture>
         {
-            ["vanta"] = Strike, ["bastion"] = Cannon, ["aguja"] = Cannon, ["ariete"] = Strike, ["colmena"] = Roar, ["forja"] = Strike, ["jano"] = Roar, ["azor"] = Wings,
+            ["vanta"] = Strike, ["bastion"] = Cannon, ["aguja"] = Cannon, ["ariete"] = Strike, ["colmena"] = Roar, ["forja"] = Strike, ["jano"] = Roar, ["azor"] = Flyby,
             ["nautilo"] = Lunge, ["parca"] = Strike, ["pirana"] = Lunge, ["brasa"] = Wings, ["nemea"] = Rear, ["tejedora"] = Roar, ["orbita"] = Burst, ["eco"] = Roar
         };
 
@@ -174,7 +181,12 @@ namespace CardGame.View
                 _scene.Parts[name].localRotation = rest * Quaternion.Euler(turn);
             }
             // Con menos peso la vuelta se achica, así al apagarse terminan como en la foto.
-            foreach (var (spinner, rest) in _scene.Spinners) spinner.localRotation = rest * (spinner.name.StartsWith("Turbina") ? Quaternion.Euler(0, 0, _spin * _weight) : Quaternion.Euler(0, _spin * _weight, 0));
+            foreach (var (spinner, rest) in _scene.Spinners)
+            {
+                // La retícula se repite cada media vuelta: gira a la mitad sin que se note el corte.
+                float turned = _spin * _weight;
+                spinner.localRotation = rest * (spinner.name.StartsWith("Reticula") ? Quaternion.Euler(0, 0, turned / 2) : spinner.name.StartsWith("Turbina") ? Quaternion.Euler(0, 0, turned) : Quaternion.Euler(0, turned, 0));
+            }
 
             var lens = _scene.Camera.transform;
             var move = At("Avance") * _scene.Size;

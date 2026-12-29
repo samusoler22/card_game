@@ -14,11 +14,15 @@ namespace CardGame.View
         public static bool Trails(string id) => id == "vanta" || id == "azor" || id == "brasa" || id == "parca";
 
         public const string FirstPart = "Forma1", SecondPart = "Forma2";
+        /// <summary>Un robot con dos cuerpos completos repite partes y anclajes; los del segundo llevan esta terminación.</summary>
+        public const string SecondBody = "_F2";
+        /// <summary>Terminación de la segunda arma, en los que llevan una de cada lado.</summary>
+        public const string Twin = "_I";
 
         private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight"), RevealBase = Shader.PropertyToID("_RevealBase");
 
         private readonly Dictionary<string, (Transform part, Vector3 position, Quaternion rotation)> _parts = new Dictionary<string, (Transform, Vector3, Quaternion)>();
-        private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>(), _screws = new List<Transform>();
+        private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>(), _screws = new List<Transform>(), _reticles = new List<Transform>();
         private readonly List<(Transform part, bool second, Vector3 size)> _forms = new List<(Transform, bool, Vector3)>();
         private readonly List<string> _legs = new List<string>();
         private Transform _body;
@@ -40,9 +44,11 @@ namespace CardGame.View
 
         /// <summary>Cuánto se eleva en vuelo.</summary>
         public float Soar = 0.3f;
-        private const float DiveDepth = 0.92f;
+        private const float DiveDepth = 1.05f;
         private float _form, _sink, _lift;
-        private bool _bird, _spider;
+        private bool _bird, _spider, _tailGun;
+        private readonly List<Transform> _horns = new List<Transform>();
+        private float _sway;
 
         /// <summary>De 0 a 1: vencido, con el cuerpo caído hacia adelante.</summary>
         public float Slump;
@@ -64,6 +70,7 @@ namespace CardGame.View
             foreach (var part in body.GetComponentsInChildren<Transform>(true))
             {
                 if (part.name.StartsWith("Turbina")) _screws.Add(part);
+                if (part.name.StartsWith("Reticula")) _reticles.Add(part);
                 if (part.name.StartsWith("Pata_M")) _spider = true;
                 if (part.name.StartsWith(FirstPart) || part.name.StartsWith(SecondPart)) _forms.Add((part, part.name.StartsWith(SecondPart), part.localScale));
                 _parts[part.name] = (part, part.localPosition, part.localRotation);
@@ -71,7 +78,9 @@ namespace CardGame.View
                 if (part.name.StartsWith("Rueda")) _wheels.Add(part);
                 if (part.name.StartsWith("Aro")) _halos.Add(part);
                 if (part.name.StartsWith("Pata")) _legs.Add(part.name);
+                if (part.name.StartsWith("Bocina")) _horns.Add(part);
             }
+            _tailGun = Part("Brazo_D") is Transform arm && arm.parent.name == "Cola";
             Refresh();
         }
 
@@ -108,8 +117,19 @@ namespace CardGame.View
             return names;
         }
 
-        /// <summary>De dónde sale el disparo: del arma si el modelo tiene una.</summary>
-        public Vector3 Muzzle => Part("Ancla_Arma") is Transform gun ? gun.position + _body.forward * 0.25f : transform.position + Vector3.up * 0.5f;
+        /// <summary>De dónde sale el disparo: del arma si el modelo tiene una. En la cola, de la punta, para librar la cabeza también contra un rival pegado.</summary>
+        public Vector3 Muzzle
+        {
+            get
+            {
+                var other = Second ? Part("Ancla_Arma" + SecondBody) : null;
+                var gun = other != null ? other : Part("Ancla_Arma");
+                return gun != null ? gun.position + _body.forward * (_tailGun || other != null ? 0.42f : 0.25f) : transform.position + Vector3.up * 0.5f;
+            }
+        }
+
+        /// <summary>Boca de la segunda arma, en los que llevan dos iguales; nulo en los demás.</summary>
+        public Vector3? TwinMuzzle => !Second && Part("Ancla_Arma" + Twin) is Transform gun ? gun.position + _body.forward * 0.25f : (Vector3?)null;
 
         public void Face(Vector3 direction)
         {
@@ -149,7 +169,8 @@ namespace CardGame.View
             // Se inclina hacia donde va, como si patinara.
             var local = transform.InverseTransformDirection(_velocity);
             float time = Time.time + _phase, breath = Mathf.Sin(time * 2.1f), moving = Mathf.Clamp01(_velocity.magnitude / 2);
-            _body.localRotation = Quaternion.Euler(local.z * 7f - _recoil * 5, 0, -local.x * 7f);
+            // El que cambia de cuerpo entero da una vuelta mientras se transforma.
+            _body.localRotation = Quaternion.Euler(local.z * 7f - _recoil * 5, _bird ? Mathf.SmoothStep(0, 360, _form) : 0, -local.x * 7f);
             _sink = Mathf.MoveTowards(_sink, Submerged ? 1 : 0, dt * 1.8f);
             _lift = Mathf.MoveTowards(_lift, _bird && !Second ? 1 : 0, dt * 1.6f);
             float bob = _flies || _bird ? Mathf.Sin(time * 2.6f) * 0.035f * (_flies ? 1 : _lift) : 0;
@@ -157,14 +178,21 @@ namespace CardGame.View
             Morph(dt);
             Swim(time, moving);
 
-            Turn("Cabeza", -moving * 8 + Slump * 26, Mathf.Sin(time * 0.9f + 1) * 7 * (1 - Slump), Slump * 8);
+            // El que tiene bocinas abre más la boca al disparar, y vencido la cierra sin pasarse.
+            bool loud = _horns.Count > 0;
+            Turn("Cabeza", (loud ? -_recoil * 14 : 0) - moving * 8 + Slump * (loud ? 9 : 26), Mathf.Sin(time * 0.9f + 1) * 7 * (1 - Slump), Slump * 8);
             if (_heavy) Stomp(dt, moving, breath);
             else Glide(dt, moving, breath, time);
             Grow(dt);
+            Turn("Pilon_D", -_recoil * 9, 0, 0);
+            Turn("Pilon_I", -_recoil * 9, 0, 0);
             Turn("Grua", 0, Mathf.Sin(time * 0.8f) * 14, 0);
             // Trote: se mueven juntas las patas opuestas (delantera derecha con trasera izquierda).
             foreach (var leg in _legs) Turn(leg, Mathf.Sin(time * 16 + (leg == "Pata_AD" || leg == (_spider ? "Pata_TD" : "Pata_TI") || leg == "Pata_MI" ? 0 : Mathf.PI)) * (_spider ? 13 : 26) * moving, 0, 0);
             foreach (var wheel in _wheels) wheel.Rotate(local.z * 600 * dt, 0, 0, Space.Self);
+            foreach (var horn in _horns) horn.localScale = Vector3.one * (1 + (0.02f * Mathf.Sin(time * 7) + 0.12f * _recoil) * (1 - Slump));
+            // La retícula busca despacio y pega un giro rápido al disparar.
+            foreach (var reticle in _reticles) reticle.Rotate(0, 0, (22 + 620 * _recoil) * (1 - Slump) * dt, Space.Self);
             foreach (var halo in _halos) halo.Rotate(0, 50 * dt, 0, Space.Self);
             foreach (var rotor in _rotors) rotor.Rotate(0, 1400 * dt, 0, Space.Self);
             Apply();
@@ -176,9 +204,11 @@ namespace CardGame.View
             float target = Second ? 1 : 0;
             if (_forms.Count == 0 || _form == target) return;
             _form = Mathf.MoveTowards(_form, target, dt * 2.2f);
+            // Un cuerpo se achica mientras crece el otro, bajo un destello, para que nunca desaparezca.
+            if (_bird) _flash = Mathf.Max(_flash, Mathf.Sin(_form * Mathf.PI));
             foreach (var (part, second, size) in _forms)
             {
-                float open = Mathf.Clamp01(second ? _form * 2 - 1 : 1 - _form * 2);
+                float open = Mathf.Clamp01(_bird ? (second ? _form : 1 - _form) * 1.7f - 0.35f : second ? _form * 2 - 1 : 1 - _form * 2);
                 part.gameObject.SetActive(open > 0.01f);
                 part.localScale = size * Mathf.SmoothStep(0, 1, open);
             }
@@ -187,10 +217,12 @@ namespace CardGame.View
         /// <summary>Alas, cola y hélice: aletean solas y más rápido al moverse.</summary>
         private void Swim(float time, float moving)
         {
-            float beat = _bird ? Mathf.Lerp(2, 9, _lift) : 3 + moving * 5, flap = Mathf.Sin(time * beat) * (_bird ? 4 + 14 * _lift : 8 + 6 * moving) * (1 - Slump);
+            // Las del avión son rígidas: apenas vibran.
+            float beat = _bird ? 5 : 3 + moving * 5, flap = Mathf.Sin(time * beat) * (_bird ? 1.5f : 8 + 6 * moving) * (1 - Slump);
             Turn("Ala_D", 0, 0, flap - Slump * 40);
             Turn("Ala_I", 0, 0, -flap + Slump * 40);
-            Turn("Cola", 0, Mathf.Sin(time * (3 + moving * 9)) * (6 + 14 * moving), 0);
+            _sway = Mathf.Sin(time * (3 + moving * 9)) * (6 + 14 * moving);
+            Turn("Cola", 0, _sway, 0);
             foreach (var screw in _screws) screw.Rotate(0, 0, (200 + 1200 * moving) * Time.deltaTime, Space.Self);
         }
 
@@ -198,7 +230,8 @@ namespace CardGame.View
         private void Glide(float dt, float moving, float breath, float time)
         {
             Turn("Torso", breath * 1.2f + moving * 8 + Slump * 24, Mathf.Sin(time * 0.7f) * 2.5f, 0);
-            Turn("Brazo_D", breath * 1.5f - _recoil * 14 + Slump * 22, 0, 0);
+            // Con el arma en la cola, la punta compensa el balanceo para seguir apuntando al frente.
+            Turn("Brazo_D", breath * 1.5f - _recoil * 14 + Slump * 22, _tailGun ? -_sway : 0, 0);
             Turn("Brazo_I", breath * -1.5f + moving * 22 + Slump * 30, 0, 0);
             Turn("Muslo_D", -moving * 16, 0, 0);
             Turn("Muslo_I", moving * 12, 0, 0);
@@ -207,7 +240,7 @@ namespace CardGame.View
             _trailClock -= dt;
             if (_trail == null || moving < 0.35f || _trailClock > 0) return;
             _trailClock = 0.02f;
-            foreach (float height in new[] { 0.12f, 0.55f, 1.05f })
+            foreach (float height in _lift > 0.5f ? new[] { 0.9f, 1.15f } : new[] { 0.12f, 0.55f, 1.05f })
                 _trail.Emit(transform.position + Vector3.up * height + Random.insideUnitSphere * 0.12f, -_velocity * 0.15f, _color, 0.06f, 0.4f);
         }
 
@@ -265,6 +298,7 @@ namespace CardGame.View
         private void Turn(string name, float x, float y, float z)
         {
             if (_parts.TryGetValue(name, out var entry) && entry.part != null) entry.part.localRotation = entry.rotation * Quaternion.Euler(x, y, z);
+            if (_bird && _parts.TryGetValue(name + SecondBody, out entry) && entry.part != null) entry.part.localRotation = entry.rotation * Quaternion.Euler(x, y, z);
         }
 
         private void Shift(string name, Vector3 offset)

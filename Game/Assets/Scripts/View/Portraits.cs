@@ -158,11 +158,23 @@ namespace CardGame.View
             return photo;
         }
 
-        internal static Bounds BoundsOf(GameObject model)
+        /// <summary>Caja que ocupa el modelo; con hidden cuenta también lo apagado, como la segunda forma.</summary>
+        internal static Bounds BoundsOf(GameObject model, bool hidden = false)
         {
             var bounds = new Bounds();
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
-                if (bounds.size == Vector3.zero) bounds = renderer.bounds; else bounds.Encapsulate(renderer.bounds);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(hidden))
+            {
+                var box = renderer.bounds;
+                if (!renderer.gameObject.activeInHierarchy)
+                {
+                    // Lo apagado no actualiza su caja en el mundo: se calcula con sus ocho esquinas.
+                    var local = renderer.localBounds;
+                    box = new Bounds(renderer.transform.TransformPoint(local.center), Vector3.zero);
+                    for (int i = 0; i < 8; i++)
+                        box.Encapsulate(renderer.transform.TransformPoint(local.center + Vector3.Scale(local.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+                }
+                if (bounds.size == Vector3.zero) bounds = box; else bounds.Encapsulate(box);
+            }
             return bounds;
         }
 

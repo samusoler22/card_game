@@ -43,12 +43,12 @@ namespace CardGame.View
             _color = Palette.Of(owner);
             _heavy = UnitAnimator.IsHeavy(id);
             // La cámara y los efectos van sueltos: el robot gira y ellos no.
-            _camera = Portraits.Shoot(Portraits.BoundsOf(model.gameObject), width, height, 0.98f);
+            _camera = Portraits.Shoot(Portraits.BoundsOf(model.gameObject, true), width, height, 0.98f);
             Photo = _camera.targetTexture;
             _effects = new GameObject("Efectos del menú").AddComponent<Effects>();
             _effects.Setup(painter);
             _animator = gameObject.AddComponent<UnitAnimator>();
-            _animator.Setup(model, FrontYaw, Portraits.BoundsOf(model.gameObject).size.y + 0.1f, UnitAnimator.Hovers(id));
+            _animator.Setup(model, FrontYaw, Portraits.BoundsOf(model.gameObject, true).size.y + 0.1f, UnitAnimator.Hovers(id));
             _animator.Soar = 0.08f;
             _animator.Gait(_heavy, UnitAnimator.Trails(id) ? _effects : null, _effects, _color);
             _effects.Projection(transform.position, _color);
@@ -150,6 +150,7 @@ namespace CardGame.View
             {
                 _animator.Recoil();
                 _effects.Burst(_animator.Muzzle, _color, _heavy ? 16 : 7, _heavy ? 2.4f : 1.5f, 0.05f);
+                if (_animator.TwinMuzzle is Vector3 twin) _effects.Burst(twin, _color, 7, 1.5f, 0.05f);
                 yield return new WaitForSeconds(0.16f);
             }
             if (_heavy) _effects.Wave(transform.position, _color, 0.6f);
