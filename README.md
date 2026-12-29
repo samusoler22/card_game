@@ -87,6 +87,9 @@ Todavía no hay una versión para descargar: se juega desde Unity.
 3. En Unity Hub elegí **Add project from disk** y seleccioná la carpeta `Game`.
 4. Abrí la escena `Assets/Scenes/Partida.unity` y apretá ▶.
 
+Para jugar sin Unity, armá tu propia versión con **CardGame > Armar versión para Mac** o **para Windows**. Queda en `Game/Build`.
+La de Windows necesita el módulo **Windows Build Support (Mono)**, que se agrega desde Unity Hub.
+
 ### Controles
 
 | Tecla | Acción |
@@ -120,7 +123,8 @@ En **Opciones** se ajustan los volúmenes y se puede reducir el movimiento de la
 - [x] Sonido y música
 - [x] Cámara de acción
 - [x] Tutorial breve y opcional
-- [ ] Versiones para Mac y Windows
+- [x] Versión para Mac
+- [ ] Versión para Windows
 - [ ] Partidas online
 
 ## Créditos
