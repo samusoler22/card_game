@@ -121,7 +121,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** un turno busca el ángulo y al siguiente tira.
 - **Por qué esta habilidad:** une las dos ideas en un ciclo: primero dónde, después a quién.
 - **Cómo se le responde:** acercársele en su turno de vuelo, o la Interferencia en el de tiro.
-- **Silueta:** Dos cuerpos completos. En vuelo, un avión de alas en flecha con un arma bajo cada ala. Al tirar, un robot de pie con capucha, ojo de mira, capa de alas plegadas y rifle en la mano. Las piezas del hangar se ven en los dos.
+- **Silueta:** Dos cuerpos completos. En vuelo, un avión de alas en flecha con un arma bajo cada ala. Al tirar, un ave de presa posada: alas del avión plegadas, monóculo de mira, garras, una estaca que la clava al piso y el rifle sobre el lomo. Las piezas del hangar se ven en los dos.
 
 ### Náutilo
 
@@ -318,8 +318,9 @@ Modelos que fueron reemplazados y se conservan como referencia. No son jugables:
 | Modelo | En Blender | Reemplazado | Por qué se cambió |
 |---|---|---|---|
 | Aguja, primera versión | `aguja_v1` | Diciembre de 2026 | Era muy simple: alta y angosta, con un solo ojo, una antena al costado y pies de trípode |
+| Azor francotirador, primera versión | `azor_tirador_v1` | Diciembre de 2026 | No convenció: un robot de pie con capucha y rifle en la mano. Ahora es un ave de presa |
 
-![Primera versión de Aguja](imagenes/historial_aguja_v1.png)
+![Primera versión de Aguja](imagenes/historial_aguja_v1.png) ![Primer francotirador de Azor](imagenes/historial_azor_tirador_v1.png)
 
 - [N] Cada uno se rehace desde `Art/Blender/historial.py`, igual que los demás, así no se pierde al volver a exportar.
 - [N] Para archivar otro: antes de cambiarlo, copiar su función a ese archivo, ponerle a la colección su nombre más `_v1`,

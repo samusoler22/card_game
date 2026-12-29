@@ -176,7 +176,7 @@ namespace CardGame.View
                 if (name == "Torso") turn += new Vector3(breath * 1.6f, Mathf.Sin(time * 1.1f) * 2 * _weight, 0);
                 else if (name == "Cabeza") turn += new Vector3(-breath * 2, Mathf.Sin(time * 0.9f) * 5 * _weight, 0);
                 else if (name.StartsWith("Brazo")) turn += new Vector3(breath * 2.5f, 0, 0);
-                else if (name.StartsWith("Ala_")) turn += new Vector3(0, 0, breath * (name == "Ala_D" ? 4 : -4));
+                else if (name.StartsWith("Ala_")) turn += new Vector3(0, 0, breath * (name.StartsWith("Ala_D") ? 4 : -4));
                 else if (name == "Cola") turn += new Vector3(0, breath * 7, 0);
                 _scene.Parts[name].localRotation = rest * Quaternion.Euler(turn);
             }

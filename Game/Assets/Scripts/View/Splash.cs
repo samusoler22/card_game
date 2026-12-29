@@ -43,8 +43,8 @@ namespace CardGame.View
             ["jano"] = new Shot { Theme = Hex("8058D8"), Motif = Motif.Rays, Zoom = 0.66f },
             ["azor"] = new Shot
             {
-                Theme = Hex("3FA9E8"), Motif = Motif.Streaks, Zoom = 1.12f, Right = 0.05f, Up = 0.26f, Beside = new Vector3(0.1f, 0.98f, 0.5f), Bank = new Vector3(-4, 20, 35),
-                Pose = "Torso_F2 6 -14 0; Cabeza -4 -6 0; Brazo_D -16 14 0; Brazo_I -30 26 0; Muslo_D -24 0 0; Muslo_I 18 0 0; Canilla_I 18 0 0"
+                Theme = Hex("3FA9E8"), Motif = Motif.Streaks, Yaw = 42, Zoom = 1.16f, Up = 0.28f, Beside = new Vector3(0.1f, 0.98f, 0.5f), Bank = new Vector3(-4, 20, 35),
+                Pose = "Torso_F2 -4 -6 0; Cabeza 20 -16 -4; Brazo_D 2 4 0; Ala_D_F2 0 0 -16; Ala_I_F2 0 0 16; Muslo_D -10 0 0; Canilla_D 10 0 0; Muslo_I 8 0 0"
             },
             ["nautilo"] = new Shot { Theme = Hex("1F63C4"), Motif = Motif.Rings, Yaw = 38, Zoom = 1.25f, Right = -0.04f, Up = 0.18f, Pose = "Brazo_D 0 -12 0" },
             ["parca"] = new Shot { Theme = Hex("6E3BB0"), Motif = Motif.Embers },
