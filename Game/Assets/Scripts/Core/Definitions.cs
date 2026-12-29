@@ -6,14 +6,16 @@ namespace CardGame.Core
     public enum DamageType { Ballistic, Energy }
     public enum Aim { Guided, Cell, Line, Cross }
     public enum Slot { Weapon, Armor, Legs }
-    public enum Passive { None, Trail, Anchor, Sight, Ram, Swarm, Salvage }
+    public enum Passive { None, Trail, Anchor, Sight, Ram, Swarm, Salvage, Duality, Flight, Dive, Reap, Bite, Rebirth, Pounce, Web, Gravity, Echo }
     public enum TroopBehaviour { Hold, HuntNearest, HuntMain, SeekDepot, FollowMain }
     public enum CardKind { Troop, Mine, Attack, Support }
 
     public enum SupportEffect
     {
         None, Move, Armor, Shield, Decoy, Repair, Penetration, Overdrive, TroopModule, Corrosion, Interference, Emp,
-        Fortify, FieldRepair, Recycle, Supplies, Stabilize, Rally, Thorns, Sabotage, Regen
+        Fortify, FieldRepair, Recycle, Supplies, Stabilize, Rally, Thorns, Sabotage, Regen,
+        /// <summary>Solo los pone Inmersión: sumergido, y torpedo listo para el turno siguiente.</summary>
+        Submerged, Torpedo
     }
 
     [Serializable]
@@ -163,7 +165,7 @@ namespace CardGame.Core
     [Serializable]
     public sealed class Rules
     {
-        public int DeckSize = 20, MaxCopies = 2, HangarSize = 6;
+        public int DeckSize = 20, MaxCopies = 2, HangarSize = 8;
         public int OpeningHand = 4, MaxHand = 8;
         public int StartEnergy = 2, MaxEnergy = 8;
         public int ScrapPerTurn = 2, ScrapPerDepot = 1, ScrapPerKill = 1;
@@ -171,6 +173,11 @@ namespace CardGame.Core
         public int TrailSteps = 3, TrailReduction = 2, AnchorArmor = 1, AnchorShield = 1;
         public int SightRange = 4, SightDamage = 2, RamSteps = 2, RamDamage = 2;
         public int SwarmRange = 1, SwarmHp = 2, SalvageDiscount = 1;
+        /// <summary>Robots de dos formas: Dualidad cambia defensa por daño (DualCalm es lo que pega de menos al defenderse); Vuelo, movimiento por alcance.</summary>
+        public int DualGuard = 2, DualCalm = 1, DualDamage = 2, FlightMove = 1, SniperRange = 2, SniperDamage = 1, SniperBrake = 1;
+        public int TorpedoDamage = 3, ReapLimit = 3, ReapRepair = 2, BiteDamage = 2;
+        public int RebirthHp = 10, RebirthDamage = 4, PounceRange = 3, PounceSlow = 1;
+        public int WebLimit = 3, GravityRange = 3, EchoTurns = 2;
         public int ChargeSteps = 3, HoardStep = 2, GuardStep = 3;
         /// <summary>Costo del primer nivel de una pieza, y cuánto sube cada uno.</summary>
         public int UpgradeCost = 4, UpgradeStep = 2;

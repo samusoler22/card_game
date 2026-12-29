@@ -31,6 +31,9 @@ namespace CardGame.View
                 }
                 renderer.sharedMaterials = materials;
             }
+            // Los robots de dos formas se muestran en la primera hasta que alguien los transforme.
+            foreach (var part in model.GetComponentsInChildren<Transform>())
+                if (part.name.StartsWith(UnitAnimator.SecondPart)) part.gameObject.SetActive(false);
             return model;
         }
 

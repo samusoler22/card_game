@@ -19,7 +19,9 @@ namespace CardGame.Core
         private readonly PlayerPlan[] _plans;
         private readonly List<GameEvent> _events = new List<GameEvent>();
         private readonly CardDef[][] _cards = new CardDef[2][];
-        private readonly HashSet<int> _exploded = new HashSet<int>();
+        private readonly HashSet<int> _exploded = new HashSet<int>(), _bitten = new HashSet<int>();
+        private readonly Cell[] _starts = new Cell[2];
+        private const string Web = "cepo";
         private Phase _phase;
 
         private Rules Rules => _state.Catalog.Rules;
@@ -46,7 +48,7 @@ namespace CardGame.Core
             TakeCards();
             _phase = Phase.Support; Support();
             _phase = Phase.Deploy; Deploy();
-            _phase = Phase.Move; MoveMains(); MoveTroops();
+            _phase = Phase.Move; MoveMains(); LeaveWebs(); MoveTroops(); Gravitate();
             _phase = Phase.Attack; Attack();
             _phase = Phase.Close; Close();
         }
@@ -114,6 +116,7 @@ namespace CardGame.Core
                         if (_cards[p][i].Kind == CardKind.Support && _cards[p][i].Effect == SupportEffect.Stabilize == first)
                             ApplySupport(p, _cards[p][i], _plans[p].Cards[i].Target);
 
+            Submerge();
             for (int p = 0; p < 2; p++)
             {
                 var main = _state.MainOf(p);
@@ -124,6 +127,19 @@ namespace CardGame.Core
             foreach (var troop in _state.Units)
                 if (!troop.IsMain && troop.Troop.Repair > 0 && TroopBrain.RepairTarget(_state, troop) is Unit ally)
                     Repair(troop, ally, troop.Troop.Repair, troop.DefId);
+        }
+
+        /// <summary>Inmersión: si no ataca, los guiados no lo encuentran y prepara un torpedo. Después tiene que salir a la superficie.</summary>
+        private void Submerge()
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                if (!Stats.CanSubmerge(main) || _plans[p].BasicAttack.HasValue || Array.Exists(_cards[p], card => card.Kind == CardKind.Attack)) continue;
+                main.Effects.Add(new ActiveEffect { Kind = SupportEffect.Submerged, Amount = 1, LastTurn = _state.Turn });
+                main.Effects.Add(new ActiveEffect { Kind = SupportEffect.Torpedo, Amount = Rules.TorpedoDamage, LastTurn = _state.Turn + 1 });
+                Emit(EventType.EffectApplied, p, main.Id, main.Id, Rules.TorpedoDamage, "inmersion");
+            }
         }
 
         private void ApplySupport(int p, CardDef card, Target target)
@@ -250,6 +266,7 @@ namespace CardGame.Core
             for (int p = 0; p < 2; p++)
             {
                 var unit = _state.MainOf(p);
+                _starts[p] = unit.Cell;
                 int budget = Math.Min(_plans[p].Path.Count, Stats.Move(_state, unit));
                 travelers[p] = new Traveler
                 {
@@ -276,6 +293,7 @@ namespace CardGame.Core
                     StepTo(t.Unit, t.Want);
                     if (!passing && TriggerMine(t.Unit)) t.Budget = t.Unit.Steps;
                 }
+                foreach (var t in travelers) if (t.Steps) Bite(t.Unit);
                 foreach (var t in travelers)
                 {
                     if (!t.Active) continue;
@@ -288,6 +306,67 @@ namespace CardGame.Core
                     else if (t.Unit.Steps >= t.Budget) t.Active = false;
                 }
             }
+        }
+
+        /// <summary>Dentellada: daña una vez por turno a cada rival al que pasa pegado.</summary>
+        private void Bite(Unit main)
+        {
+            if (!Stats.HasPassive(main, Passive.Bite)) return;
+            foreach (var enemy in _state.Units)
+                if (enemy.Owner != main.Owner && enemy.Cell.DistanceTo(main.Cell) <= 1 && _bitten.Add(enemy.Id))
+                    Hurt(enemy, Stats.FinalDamage(Rules.BiteDamage, Stats.Defense(_state, enemy, DamageType.Ballistic), 0), main.Id, "dentellada");
+        }
+
+        /// <summary>Telaraña: el que se mueve deja un Cepo de donde salió; si ya tiene el máximo, se rompe el más viejo.</summary>
+        private void LeaveWebs()
+        {
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                var start = _starts[p];
+                if (!Stats.HasPassive(main, Passive.Web) || main.Cell == start || !_state.IsFree(start) || _state.HasMine(start) || _state.Board.IsDepot(start)) continue;
+                var webs = _state.Mines.FindAll(mine => mine.Owner == p && mine.Woven);
+                if (webs.Count >= Rules.WebLimit) _state.Mines.Remove(webs[0]);
+                _state.Mines.Add(new Mine { Owner = p, Cell = start, CardId = Web, Woven = true });
+                Emit(EventType.Deployed, p, cause: Web).To = start;
+            }
+        }
+
+        /// <summary>Gravedad: acerca una casilla a cada rival cercano, después de que todos se movieron.</summary>
+        private void Gravitate()
+        {
+            var pulls = new List<(Unit unit, Unit center, Cell to)>();
+            for (int p = 0; p < 2; p++)
+            {
+                var main = _state.MainOf(p);
+                if (!Stats.HasPassive(main, Passive.Gravity)) continue;
+                foreach (var unit in _state.Units)
+                {
+                    int distance = unit.Cell.DistanceTo(main.Cell);
+                    if (unit.Owner == p || distance < 2 || distance > Rules.GravityRange || Stats.IsSteady(_state, unit)) continue;
+                    int dx = main.Cell.X - unit.Cell.X, dy = main.Cell.Y - unit.Cell.Y;
+                    var across = unit.Cell.Step(dx > 0 ? Direction.East : Direction.West);
+                    var along = unit.Cell.Step(dy > 0 ? Direction.North : Direction.South);
+                    var first = Math.Abs(dx) >= Math.Abs(dy) ? across : along;
+                    var second = first == across ? along : across;
+                    if (_state.IsFree(first)) pulls.Add((unit, main, first));
+                    else if (dx != 0 && dy != 0 && _state.IsFree(second)) pulls.Add((unit, main, second));
+                }
+            }
+            foreach (var (unit, center, to) in pulls)
+            {
+                // Dos que irían a la misma casilla se frenan entre sí.
+                if (pulls.Exists(other => other.unit != unit && other.to == to)) continue;
+                Shift(unit, to, "gravedad");
+            }
+        }
+
+        private void Shift(Unit unit, Cell to, string cause = null)
+        {
+            var e = Emit(EventType.Pushed, unit.Owner, 0, unit.Id, cause: cause);
+            e.From = unit.Cell; e.To = to;
+            unit.Cell = to;
+            TriggerMine(unit);
         }
 
         private bool BlockedByTerrainOrTroop(Cell cell)
@@ -420,6 +499,7 @@ namespace CardGame.Core
             public Unit Source, Target;
             public int Amount, Push, Pull, Drain, Corrode, Slow;
             public string Cause;
+            public bool Basic;
         }
 
         private void Attack()
@@ -429,10 +509,15 @@ namespace CardGame.Core
             {
                 var main = _state.MainOf(p);
                 if (_plans[p].BasicAttack.HasValue)
-                    Fire(hits, main, Stats.BasicAttack(_state, main), _plans[p].BasicAttack.Value, main.Sum(SupportEffect.Overdrive) - main.Sum(SupportEffect.Sabotage) + Stats.PieceDamage(_state, main),
-                        _state.Players[p].Equipped[(int)Slot.Weapon] ?? "arma_serie");
+                    Fire(hits, main, Stats.BasicAttack(_state, main), _plans[p].BasicAttack.Value, main.Sum(SupportEffect.Overdrive) - main.Sum(SupportEffect.Sabotage) + Stats.PieceDamage(_state, main) + main.Sum(SupportEffect.Torpedo),
+                        _state.Players[p].Equipped[(int)Slot.Weapon] ?? "arma_serie", true);
+                bool echo = Stats.Echoes(_state, main);
                 for (int i = 0; i < _cards[p].Length; i++)
-                    if (_cards[p][i].Kind == CardKind.Attack) Fire(hits, main, _cards[p][i].Attack, _plans[p].Cards[i].Target, 0, _cards[p][i].Id);
+                {
+                    if (_cards[p][i].Kind != CardKind.Attack) continue;
+                    for (int shot = echo ? 2 : 1; shot > 0; shot--) Fire(hits, main, _cards[p][i].Attack, _plans[p].Cards[i].Target, 0, _cards[p][i].Id);
+                    echo = false;
+                }
             }
             foreach (var troop in _state.Units)
             {
@@ -469,7 +554,55 @@ namespace CardGame.Core
                 Weaken(hit, SupportEffect.Corrosion, hit.Corrode);
                 Weaken(hit, SupportEffect.Emp, hit.Slow);
             }
+            Reap(hits);
             ApplyPushes(hits);
+            Pounce(hits);
+        }
+
+        /// <summary>Cosecha: lo que golpeó y quedó casi sin vida, cae.</summary>
+        private void Reap(List<Hit> hits)
+        {
+            foreach (var hit in hits)
+                if (Stats.HasPassive(hit.Source, Passive.Reap) && hit.Target.Alive && hit.Target.Hp <= Rules.ReapLimit)
+                    Hurt(hit.Target, hit.Target.Hp, hit.Source.Id, "cosecha");
+        }
+
+        /// <summary>Zarpazo: salta al lado de lo que golpeó con el ataque básico y lo frena.</summary>
+        private void Pounce(List<Hit> hits)
+        {
+            var jumps = new List<(Unit cat, Unit prey, Cell? to)>();
+            foreach (var hit in hits)
+            {
+                var cat = hit.Source;
+                if (!hit.Basic || !Stats.HasPassive(cat, Passive.Pounce) || !hit.Target.Alive || jumps.Exists(jump => jump.cat == cat)) continue;
+                int distance = cat.Cell.DistanceTo(hit.Target.Cell);
+                if (distance > Rules.PounceRange) continue;
+                Cell? best = null;
+                if (distance > 1)
+                {
+                    for (int i = 0; i < 4; i++)
+                    {
+                        // El segundo jugador mira girado 180 grados, para que la arena sea simétrica.
+                        var cell = hit.Target.Cell.Step(Board.Directions[(i + cat.Owner * 2) % 4]);
+                        if (_state.IsFree(cell) && (best == null || cell.DistanceTo(cat.Cell) < best.Value.DistanceTo(cat.Cell))) best = cell;
+                    }
+                    if (best == null) continue;
+                }
+                jumps.Add((cat, hit.Target, best));
+            }
+            foreach (var (cat, prey, to) in jumps)
+            {
+                // Si los dos saltan uno sobre el otro, chocan a mitad de camino y ninguno avanza.
+                bool clash = to != null && jumps.Exists(other => other.cat == prey && other.prey == cat && other.to != null);
+                if (to != null && !clash)
+                {
+                    var e = Emit(EventType.Moved, cat.Owner, cat.Id, cause: "zarpazo");
+                    e.From = cat.Cell; e.To = to.Value;
+                    cat.Cell = to.Value;
+                    TriggerMine(cat);
+                }
+                Weaken(new Hit { Source = cat, Target = prey, Cause = "zarpazo" }, SupportEffect.Emp, Rules.PounceSlow);
+            }
         }
 
         /// <summary>Un arma que debilita: su efecto vale el turno siguiente.</summary>
@@ -485,7 +618,7 @@ namespace CardGame.Core
             Emit(EventType.EffectApplied, hit.Source.Owner, hit.Source.Id, hit.Target.Id, amount, hit.Cause);
         }
 
-        private void Fire(List<Hit> hits, Unit source, AttackDef attack, Target target, int bonus, string cause)
+        private void Fire(List<Hit> hits, Unit source, AttackDef attack, Target target, int bonus, string cause, bool basic = false)
         {
             int damage = attack.Damage + bonus + Stats.AuraDamage(_state, source) + Stats.WeaponBonus(_state, source, attack);
             int penetration = attack.Penetration + source.Sum(SupportEffect.Penetration);
@@ -504,13 +637,13 @@ namespace CardGame.Core
                 var unit = _state.UnitById(target.UnitId);
                 fired.TargetId = unit.Id;
                 fired.To = unit.Cell;
-                if (unit.Sum(SupportEffect.Decoy) == 0 && Stats.CanHit(_state, source, attack, unit.Cell)) Strike(unit);
+                if (unit.Sum(SupportEffect.Decoy) == 0 && unit.Sum(SupportEffect.Submerged) == 0 && Stats.CanHit(_state, source, attack, unit.Cell)) Strike(unit);
             }
             else if (attack.Aim == Aim.Line)
             {
                 var cell = source.Cell;
                 fired.To = cell;
-                for (int i = 0; i < attack.Range; i++)
+                for (int i = 0; i < Stats.Range(_state, source, attack); i++)
                 {
                     cell = cell.Step(target.Direction);
                     if (!_state.Board.Contains(cell) || (_state.Board.IsObstacle(cell) && !attack.IgnoresObstacles)) break;
@@ -532,6 +665,7 @@ namespace CardGame.Core
             {
                 var missed = Emit(EventType.AttackMissed, source.Owner, source.Id, fired.TargetId, source.Cell.DistanceTo(fired.To), cause);
                 missed.To = fired.To;
+                missed.Reach = Stats.FullRange(_state, source, attack);
                 missed.Reason = WhyMissed(source, attack, target, fired.To);
             }
 
@@ -552,7 +686,7 @@ namespace CardGame.Core
 
             void Strike(Unit unit) => hits.Add(new Hit
             {
-                Source = source, Target = unit, Push = attack.Push, Pull = attack.Pull, Drain = attack.Drain, Corrode = attack.Corrode, Slow = attack.Slow, Cause = cause,
+                Source = source, Target = unit, Push = attack.Push, Pull = attack.Pull, Drain = attack.Drain, Corrode = attack.Corrode, Slow = attack.Slow, Cause = cause, Basic = basic,
                 Amount = Stats.FinalDamage(damage + Stats.PassiveDamage(_state, source, unit.Cell) + (unit.Hp * 2 <= unit.MaxHp ? attack.Finisher : 0), Stats.Defense(_state, unit, attack.Type), penetration)
             });
         }
@@ -562,8 +696,9 @@ namespace CardGame.Core
             if (attack.Aim == Aim.Line) return MissReason.Empty;
             bool atUnit = attack.Aim == Aim.Guided && target.UnitId != 0;
             if (atUnit && _state.UnitById(target.UnitId).Sum(SupportEffect.Decoy) > 0) return MissReason.Decoy;
+            if (atUnit && _state.UnitById(target.UnitId).Sum(SupportEffect.Submerged) > 0) return MissReason.Submerged;
             int distance = source.Cell.DistanceTo(aimed);
-            if (distance > attack.Range) return MissReason.OutOfRange;
+            if (distance > Stats.FullRange(_state, source, attack)) return MissReason.OutOfRange;
             if (distance > Stats.Range(_state, source, attack)) return MissReason.Interference;
             if (!Stats.CanHit(_state, source, attack, aimed)) return MissReason.Obstacle;
             return attack.Aim == Aim.Guided ? MissReason.MineGone : MissReason.Empty;
@@ -610,10 +745,7 @@ namespace CardGame.Core
                 if (moves.Count == 2 && moves[0].to == moves[1].to) continue;
                 foreach (var (unit, to) in moves)
                 {
-                    var e = Emit(EventType.Pushed, unit.Owner, 0, unit.Id);
-                    e.From = unit.Cell; e.To = to;
-                    unit.Cell = to;
-                    TriggerMine(unit);
+                    Shift(unit, to);
                 }
             }
         }
@@ -625,6 +757,27 @@ namespace CardGame.Core
         }
 
         // ---------- 6. Cierre ----------
+
+        /// <summary>Renacer: la primera vez que cae vuelve con poca vida y quema a los rivales pegados.</summary>
+        private void Rebirth()
+        {
+            while (true)
+            {
+                // Primero vuelven todos y después queman: no depende de quién va primero.
+                var risen = _state.Units.FindAll(unit => !unit.Alive && !unit.Reborn && Stats.HasPassive(unit, Passive.Rebirth));
+                if (risen.Count == 0) return;
+                foreach (var unit in risen)
+                {
+                    unit.Hp = Rules.RebirthHp;
+                    unit.Reborn = true;
+                    Emit(EventType.Reborn, unit.Owner, unit.Id, unit.Id, Rules.RebirthHp, "renacer");
+                }
+                foreach (var unit in risen)
+                    foreach (var enemy in _state.Units)
+                        if (enemy.Owner != unit.Owner && enemy.Cell.DistanceTo(unit.Cell) == 1)
+                            Hurt(enemy, Stats.FinalDamage(Rules.RebirthDamage, Stats.Defense(_state, enemy, DamageType.Energy), 0), unit.Id, "renacer");
+            }
+        }
 
         private void Close()
         {
@@ -639,13 +792,19 @@ namespace CardGame.Core
                 }
             }
 
+            Rebirth();
             var income = new[] { Rules.ScrapPerTurn, Rules.ScrapPerTurn };
+            int fallen = 0;
             foreach (var unit in _state.Units)
             {
                 if (unit.Alive) continue;
+                fallen++;
                 Emit(EventType.Destroyed, unit.Owner, unit.Id, cause: unit.DefId, amount: _exploded.Contains(unit.Id) ? 1 : 0).To = unit.Cell;
                 if (!unit.IsMain && !_exploded.Contains(unit.Id)) income[1 - unit.Owner] += Rules.ScrapPerKill;
             }
+
+            foreach (var main in new[] { first, second })
+                if (main.Alive && Stats.HasPassive(main, Passive.Reap)) Repair(main, main, fallen * Rules.ReapRepair, "cosecha");
 
             if (!first.Alive || !second.Alive)
             {

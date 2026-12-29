@@ -12,6 +12,7 @@ namespace CardGame.View
 
         public RenderTexture Photo { get; private set; }
 
+        private int _place;
         private Camera _camera;
         private UnitAnimator _animator;
         private Effects _effects;
@@ -30,6 +31,7 @@ namespace CardGame.View
             var model = painter.Create(id, root.transform, owner);
             if (model == null) { Destroy(root); return null; }
             var actor = root.AddComponent<StageActor>();
+            actor._place = place;
             actor.Setup(painter, model.transform, id, owner, width, height);
             return actor;
         }
@@ -44,8 +46,9 @@ namespace CardGame.View
             _effects = new GameObject("Efectos del menú").AddComponent<Effects>();
             _effects.Setup(painter);
             _animator = gameObject.AddComponent<UnitAnimator>();
-            _animator.Setup(model, FrontYaw, Portraits.BoundsOf(model.gameObject).size.y + 0.1f, false);
-            _animator.Gait(_heavy, id == "vanta" ? _effects : null, _effects, _color);
+            _animator.Setup(model, FrontYaw, Portraits.BoundsOf(model.gameObject).size.y + 0.1f, UnitAnimator.Hovers(id));
+            _animator.Soar = 0.08f;
+            _animator.Gait(_heavy, UnitAnimator.Trails(id) ? _effects : null, _effects, _color);
             _effects.Projection(transform.position, _color);
             _next = 1.2f;
         }
@@ -91,7 +94,8 @@ namespace CardGame.View
                 return;
             }
             _still = 0;
-            _camera.enabled = true;
+            // Con tantos robots a la vez, los que no están elegidos se dibujan un cuadro de cada tres.
+            _camera.enabled = _selected || _gesture != null || _age < 0.2f || (Time.frameCount + _place) % 3 == 0;
             if (_gesture != null) return;
             if (_defeated)
             {
@@ -109,6 +113,7 @@ namespace CardGame.View
 
         private IEnumerator Gesture()
         {
+            _animator.Second = !_animator.Second;
             // De costado se nota mejor el paso.
             Look(_heavy ? 25 : 40);
             yield return new WaitForSeconds(0.2f);

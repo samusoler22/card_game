@@ -113,6 +113,8 @@ namespace CardGame.View
                 view.Hp = unit.Hp;
                 view.MaxHp = unit.MaxHp;
                 view.Root.position = World(unit.Cell);
+                view.Animator.Submerged = unit.Sum(SupportEffect.Submerged) > 0;
+                view.Animator.Second = Stats.SecondForm(state, unit);
                 if (!unit.IsMain) continue;
                 for (int slot = 0; slot < 3; slot++) Wear(view, (Slot)slot, state.Players[unit.Owner].Equipped[slot]);
                 view.Animator.Face(World(state.MainOf(1 - unit.Owner).Cell) - view.Root.position);
@@ -137,8 +139,8 @@ namespace CardGame.View
             foreach (var renderer in body.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, renderer.bounds.max.y);
             view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
-            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza" || unit.DefId == "avispa");
-            view.Animator.Gait(UnitAnimator.IsHeavy(unit.DefId), unit.DefId == "vanta" ? Effects : null, Effects, Palette.Of(unit.Owner));
+            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, UnitAnimator.Hovers(unit.DefId));
+            view.Animator.Gait(UnitAnimator.IsHeavy(unit.DefId), UnitAnimator.Trails(unit.DefId) ? Effects : null, Effects, Palette.Of(unit.Owner));
             Units[unit.Id] = view;
             return view;
         }
@@ -156,16 +158,38 @@ namespace CardGame.View
                 Destroy(old);
             }
             view.WornModels[index].Clear();
-            var anchors = slot == Slot.Weapon ? new[] { "Ancla_Arma" } : slot == Slot.Armor ? new[] { "Ancla_Armadura" } : new[] { "Ancla_Pierna_D", "Ancla_Pierna_I" };
+            // Las piernas van en todas las patas que tenga el robot.
+            string prefix = slot == Slot.Weapon ? "Ancla_Arma" : slot == Slot.Armor ? "Ancla_Armadura" : "Ancla_Pierna";
+            var anchors = slot == Slot.Legs ? view.Animator.PartsNamed(prefix) : new List<string> { prefix };
             if (pieceId != null)
                 foreach (var name in anchors)
                     if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner) is GameObject piece)
                     {
                         view.WornModels[index].Add(piece);
+                        if (slot == Slot.Armor) Fit(view, piece.transform);
                         view.Animator.Pop(piece.transform);
                     }
-            if (slot == Slot.Weapon && view.Animator.Part("Arma_serie") is Transform stock) stock.gameObject.SetActive(view.WornModels[index].Count == 0);
+            // Lo que traía de serie se guarda mientras haya una pieza en su lugar.
+            foreach (var name in view.Animator.PartsNamed(slot == Slot.Weapon ? "Arma_serie" : slot == Slot.Legs ? "Pierna_serie" : "Armadura_serie"))
+                view.Animator.Part(name).gameObject.SetActive(view.WornModels[index].Count == 0);
             view.Animator.Refresh();
+        }
+
+        /// <summary>Lleva pecho, hombros y espalda de una armadura al lugar que el robot tenga para cada uno.
+        /// Los de torso humano no los definen y la usan tal como viene.</summary>
+        private static void Fit(UnitView view, Transform armor)
+        {
+            for (int i = armor.childCount - 1; i >= 0; i--)
+            {
+                var part = armor.GetChild(i);
+                if (!(view.Animator.Part("Ancla_" + part.name) is Transform place)) continue;
+                var turn = armor.localRotation * part.localRotation;
+                part.SetParent(place, false);
+                part.localPosition = Vector3.zero;
+                part.localRotation = turn;
+                view.WornModels[(int)Slot.Armor].Add(part.gameObject);
+                view.Animator.Pop(part);
+            }
         }
 
         public void Remove(int id)
@@ -191,13 +215,14 @@ namespace CardGame.View
 
         // ---------- Animaciones ----------
 
-        public IEnumerator Slide(Transform target, Cell to, float seconds)
+        /// <summary>Con arco, salta en vez de deslizarse.</summary>
+        public IEnumerator Slide(Transform target, Cell to, float seconds, float arc = 0)
         {
             Vector3 start = target.position, end = World(to);
             for (float t = 0; t < 1; t += Time.deltaTime / Mathf.Max(0.001f, seconds))
             {
                 if (target == null) yield break;
-                target.position = Vector3.Lerp(start, end, Mathf.SmoothStep(0, 1, t));
+                target.position = Vector3.Lerp(start, end, Mathf.SmoothStep(0, 1, t)) + Vector3.up * (arc * 4 * t * (1 - t));
                 yield return null;
             }
             if (target != null) target.position = end;

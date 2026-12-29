@@ -54,11 +54,32 @@ namespace CardGame.Core
                     total += Guard(state, unit, piece);
                     total += armor ? piece.Armor + level * piece.Upgrade.Armor : piece.Shield + level * piece.Upgrade.Shield;
                 }
+                if (HasPassive(unit, Passive.Duality) && !SecondForm(state, unit)) total += state.Catalog.Rules.DualGuard;
                 if (IsAnchored(state, unit)) total += armor ? state.Catalog.Rules.AnchorArmor : state.Catalog.Rules.AnchorShield;
             }
             else if (armor) total += unit.Troop.Armor;
             return Math.Max(0, total);
         }
+
+        public static bool HasPassive(Unit unit, Passive passive) => unit.IsMain && unit.Main.Passive == passive;
+
+        /// <summary>Tras una inmersión hay que pasar un turno en la superficie.</summary>
+        public static bool CanSubmerge(Unit main) => HasPassive(main, Passive.Dive) && main.Sum(SupportEffect.Torpedo) == 0;
+
+        public static bool HasForms(Unit unit) => HasPassive(unit, Passive.Duality) || HasPassive(unit, Passive.Flight);
+
+        /// <summary>Los robots de dos formas empiezan en la primera y cambian solos cada turno, así el rival también puede preverlo.</summary>
+        public static bool SecondForm(MatchState state, Unit unit) => HasForms(unit) && state.Turn % 2 == 0;
+
+        public static bool IsFlying(MatchState state, Unit unit) => HasPassive(unit, Passive.Flight) && !SecondForm(state, unit);
+        public static bool IsSniping(MatchState state, Unit unit) => HasPassive(unit, Passive.Flight) && SecondForm(state, unit);
+
+        /// <summary>Movimiento de un principal sin piezas ni efectos.</summary>
+        public static int BaseMove(MatchState state, Unit main) =>
+            main.Main.Move + (IsFlying(state, main) ? state.Catalog.Rules.FlightMove : IsSniping(state, main) ? -state.Catalog.Rules.SniperBrake : 0);
+
+        /// <summary>Eco: los turnos en que la primera carta de ataque sale dos veces.</summary>
+        public static bool Echoes(MatchState state, Unit main) => HasPassive(main, Passive.Echo) && state.Turn % state.Catalog.Rules.EchoTurns == 0;
 
         /// <summary>Anclaje: solo se sabe después de moverse.</summary>
         public static bool IsAnchored(MatchState state, Unit unit) =>
@@ -67,12 +88,14 @@ namespace CardGame.Core
         public static bool IsTrailing(MatchState state, Unit unit) =>
             unit.IsMain && unit.Main.Passive == Passive.Trail && unit.Steps >= state.Catalog.Rules.TrailSteps;
 
-        /// <summary>Daño extra de un principal según desde dónde pega: Mira premia la distancia y Embestida, llegar corriendo.</summary>
+        /// <summary>Daño extra de un principal según desde dónde pega: Mira premia la distancia y Embestida, llegar corriendo. Las formas cambian con el turno.</summary>
         public static int PassiveDamage(MatchState state, Unit source, Cell target)
         {
             if (!source.IsMain) return 0;
             var rules = state.Catalog.Rules;
             int distance = source.Cell.DistanceTo(target);
+            if (SecondForm(state, source)) return HasPassive(source, Passive.Duality) ? rules.DualDamage : rules.SniperDamage;
+            if (HasPassive(source, Passive.Duality)) return -rules.DualCalm;
             if (source.Main.Passive == Passive.Sight && distance >= rules.SightRange) return rules.SightDamage;
             if (source.Main.Passive == Passive.Ram && distance <= 1 && source.Steps >= rules.RamSteps) return rules.RamDamage;
             return 0;
@@ -116,23 +139,27 @@ namespace CardGame.Core
 
         public static int Move(MatchState state, Unit unit)
         {
-            int total = unit.IsMain ? unit.Main.Move : unit.Troop.Move;
+            int total = unit.IsMain ? BaseMove(state, unit) : unit.Troop.Move;
             total += Total(state, unit, p => p.Move + state.Players[unit.Owner].LevelOf(p.Id) * p.Upgrade.Move);
             return Math.Max(0, total + unit.Sum(SupportEffect.Move) - (IsSteady(state, unit) ? 0 : unit.Sum(SupportEffect.Emp)));
         }
 
         /// <summary>Inmune a empujes, arrastres y frenos.</summary>
         public static bool IsSteady(MatchState state, Unit unit) => (Piece(state, unit, Slot.Legs)?.Steady ?? false) || unit.Sum(SupportEffect.Stabilize) > 0;
-        public static bool Leaps(MatchState state, Unit unit) => Piece(state, unit, Slot.Legs)?.Leaps ?? false;
+        public static bool Leaps(MatchState state, Unit unit) => IsFlying(state, unit) || (Piece(state, unit, Slot.Legs)?.Leaps ?? false);
 
         public static AttackDef BasicAttack(MatchState state, Unit unit) =>
             unit.IsMain ? Piece(state, unit, Slot.Weapon)?.Attack ?? state.Catalog.StockWeapon : unit.Troop.Attack;
 
+        /// <summary>Alcance sin contar la Interferencia: el modo francotirador llega más lejos.</summary>
+        public static int FullRange(MatchState state, Unit attacker, AttackDef attack) =>
+            attack.Range + (IsSniping(state, attacker) ? state.Catalog.Rules.SniperRange : 0);
+
         /// <summary>Alcance real: la Interferencia rival acorta los ataques guiados.</summary>
         public static int Range(MatchState state, Unit attacker, AttackDef attack)
         {
-            if (attack.Aim != Aim.Guided) return attack.Range;
-            return Math.Max(0, attack.Range - state.MainOf(attacker.Owner).Sum(SupportEffect.Interference));
+            int range = FullRange(state, attacker, attack);
+            return attack.Aim != Aim.Guided ? range : Math.Max(0, range - state.MainOf(attacker.Owner).Sum(SupportEffect.Interference));
         }
 
         public static int AuraDamage(MatchState state, Unit unit)

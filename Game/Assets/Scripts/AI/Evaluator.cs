@@ -14,19 +14,25 @@ namespace CardGame.AI
             if (state.Outcome != Outcome.Ongoing) return (state.Outcome == Outcome.Player0Wins) == (p == 0) ? 1000 : -1000;
 
             Unit me = state.MainOf(p), foe = state.MainOf(1 - p);
-            float score = me.Hp - foe.Hp * style.Aggression;
+            int life = Life(state, me), rivalLife = Life(state, foe);
+            float score = life - rivalLife * style.Aggression;
             // Con poca vida, cada punto propio vale más.
-            score -= 60f / Math.Max(1, me.Hp) - 60f / Math.Max(1, foe.Hp);
+            score -= 60f / Math.Max(1, life) - 60f / Math.Max(1, rivalLife);
             score += Horizon * style.Adaptation * (Threat(state, me, foe) - Threat(state, foe, me));
             score += Material(state, p) - Material(state, 1 - p);
 
             int distance = me.Cell.DistanceTo(foe.Cell);
             // Cada robot busca la distancia a la que pega más fuerte.
             var rules = state.Catalog.Rules;
-            if (me.Main.Passive == Passive.Sight) score -= (Math.Max(0, distance - rules.SightRange - 1) * 0.6f + Math.Max(0, rules.SightRange - distance) * 0.5f) * style.Aggression;
+            if (me.Main.Passive == Passive.Gravity) score -= Math.Max(0, distance - 2) * 0.6f * style.Aggression;
+            else if (me.Main.Passive == Passive.Sight) score -= (Math.Max(0, distance - rules.SightRange - 1) * 0.6f + Math.Max(0, rules.SightRange - distance) * 0.5f) * style.Aggression;
             else score -= Math.Max(0, distance - Math.Min(me.Main.Passive == Passive.Ram ? 2 : 3, Stats.BasicAttack(state, me).Range)) * 0.6f * style.Aggression;
             return score;
         }
+
+        /// <summary>Vida que falta sacar, contando el renacer que todavía no se usó.</summary>
+        private static int Life(MatchState state, Unit main) =>
+            main.Hp + (Stats.HasPassive(main, Passive.Rebirth) && !main.Reborn ? state.Catalog.Rules.RebirthHp : 0);
 
         /// <summary>Daño por turno esperable de uno a otro, según las piezas y tropas a la vista.</summary>
         private static float Threat(MatchState state, Unit from, Unit to)
@@ -41,6 +47,10 @@ namespace CardGame.AI
             total += weapon.Braced * 0.5f + Math.Min(weapon.Hoard, state.Players[from.Owner].Scrap / rules.HoardStep) * 0.6f;
             total += Stats.Total(state, from, p => p.StillDamage + (Stats.Move(state, from) >= rules.ChargeSteps ? p.DashDamage : 0)) * 0.5f;
             if (from.Main.Passive == Passive.Sight && weapon.Range >= rules.SightRange) total += rules.SightDamage * 0.5f;
+            // Las formas se alternan: vale la que toca el turno que viene.
+            if (Stats.SecondForm(state, from)) total += (Stats.HasPassive(from, Passive.Duality) ? rules.DualDamage : rules.SniperDamage) * 0.8f;
+            else if (Stats.HasPassive(from, Passive.Duality)) total -= rules.DualCalm * 0.8f;
+            total += from.Sum(SupportEffect.Torpedo) * aim;
             if (weapon.PerTroop > 0) foreach (var unit in state.Units) if (unit.Owner == from.Owner && !unit.IsMain) total += weapon.PerTroop * 0.6f;
             // Cartas de ataque genéricas: más balísticas que de energía.
             total += 0.35f * Damage(5, DamageType.Ballistic, 0) + 0.2f * Damage(6, DamageType.Energy, 0);

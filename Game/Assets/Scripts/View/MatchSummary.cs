@@ -36,6 +36,11 @@ namespace CardGame.View
                     case EventType.Destroyed:
                         if (!before.Catalog.Mains.ContainsKey(e.Ref) && e.Amount == 0) Sides[1 - e.Player].Kills++;
                         break;
+                    case EventType.Reborn:
+                        if (hurt < 0) break;
+                        life[hurt] = e.Amount;
+                        FinishedBy[hurt] = null;
+                        break;
                     case EventType.Repaired:
                         if (hurt >= 0) life[hurt] += e.Amount;
                         break;

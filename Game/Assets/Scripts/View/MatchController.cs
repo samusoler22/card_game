@@ -65,6 +65,7 @@ namespace CardGame.View
             hud.PieceClicked += id => Act(_planner.ToggleBuy(id), Cue.Buy);
             hud.AttackClicked += ToggleAim;
             hud.ClearClicked += ClearPlan;
+            hud.DiveClicked += ToggleDive;
             hud.ConfirmClicked += () => Confirm(_planner.Plan);
             hud.ThreatsClicked += ToggleThreats;
             hud.SpeedClicked += () => { _speed = _speed == 1 ? 2 : _speed == 2 ? 4 : 1; hud.SetSpeed(_speed); };
@@ -102,6 +103,16 @@ namespace CardGame.View
         private void CancelAim() { _selectedCard = null; _aimingBasic = false; }
 
         private void ToggleAim() { _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); }
+        private void ToggleDive()
+        {
+            bool diving = _planner.Diving;
+            _planner.ToggleDive();
+            CancelAim();
+            // Un arma que no apunta sola necesita que se elija el objetivo.
+            if (diving && _planner.Diving) _aimingBasic = true;
+            Act(null);
+        }
+
         private void ToggleThreats() { _threats = !_threats; Redraw(); }
         private void ClearPlan() { _planner.Clear(); CancelAim(); Redraw(); }
 
@@ -162,7 +173,7 @@ namespace CardGame.View
             if (!IsPlanning) return "";
             if (_aimingBasic) return "Ataque básico: elegí el objetivo en el tablero";
             if (_selectedCard.HasValue) return _planner.Card(_selectedCard.Value).Name + $": elegí el objetivo en el tablero (clic derecho o {Shortcuts.Label(_keys.Cancel)} cancela)";
-            string basic = _planner.Plan.BasicAttack == null ? " · Falta elegir el ataque básico" : "";
+            string basic = _planner.Diving ? " · Vas a sumergirte: los ataques guiados fallan" : _planner.Plan.BasicAttack == null ? " · Falta elegir el ataque básico" : "";
             return $"Movimiento {_planner.Plan.Path.Count}/{_planner.MaxMove}: tocá casillas para moverte{basic}";
         }
 
@@ -275,11 +286,25 @@ namespace CardGame.View
             yield return Animate(result.Events);
             State = result.State;
             _board.Sync(State);
-            if (State.Outcome == Outcome.Ongoing) StartPlanning();
+            if (State.Outcome == Outcome.Ongoing) { ShowForms(); StartPlanning(); }
             else
             {
                 Redraw();
                 _finished(State.Outcome);
+            }
+        }
+
+        /// <summary>Avisa en qué modo quedó cada robot de dos formas.</summary>
+        private void ShowForms()
+        {
+            if (Step <= 0) return;
+            foreach (var unit in State.Units)
+            {
+                if (!Stats.HasForms(unit)) continue;
+                var view = _board.Units[unit.Id];
+                _board.Effects.Aura(view.Root.position, Palette.Of(unit.Owner), view.Height, true);
+                _hud.Float(Texts.Form(State, unit), Palette.Of(unit.Owner), view.Root.position + Vector3.up * view.Height, _camera, 1.4f);
+                Say(Cue.Equip);
             }
         }
 
@@ -307,12 +332,19 @@ namespace CardGame.View
 
                 switch (e.Type)
                 {
+                    case EventType.Moved when e.Ref != null:
+                        // Salto de Nemea.
+                        Say(Cue.Glide);
+                        yield return _board.Slide(_board.Units[e.UnitId].Root, e.To, Step * 1.3f, 0.7f);
+                        Say(Cue.Impact);
+                        if (Step > 0) _board.Effects.Wave(_board.World(e.To), Palette.Of(e.Player), 0.6f);
+                        break;
                     case EventType.Moved:
                         // Los pasos seguidos de unidades distintas se muestran a la vez.
                         var moving = new HashSet<int> { e.UnitId };
                         Say(StepOf(e.UnitId));
                         StartCoroutine(_board.Slide(_board.Units[e.UnitId].Root, e.To, Step));
-                        while (i + 1 < events.Count && events[i + 1].Type == EventType.Moved && moving.Add(events[i + 1].UnitId))
+                        while (i + 1 < events.Count && events[i + 1].Type == EventType.Moved && events[i + 1].Ref == null && moving.Add(events[i + 1].UnitId))
                         {
                             i++;
                             Say(StepOf(events[i].UnitId));
@@ -387,10 +419,21 @@ namespace CardGame.View
                         int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
                         State.Catalog.Cards.TryGetValue(e.Ref, out var played);
                         bool harmful = _board.Units[subject].Owner != e.Player;
+                        if (e.Ref == "inmersion") _board.Units[subject].Animator.Submerged = true;
                         Say(e.Type == EventType.PieceEquipped || e.Type == EventType.PieceUpgraded ? Cue.Equip : harmful ? Cue.Weaken : played != null && Texts.Kind(played) == "Defensa" ? Cue.Shield : Cue.Boost);
                         if (Step > 0) _board.Effects.Aura(_board.Units[subject].Root.position, harmful ? Palette.Bad : Palette.Of(e.Player), _board.Units[subject].Height, !harmful);
                         _hud.Float(Texts.NameOf(State.Catalog, e.Ref) + (e.Type == EventType.PieceUpgraded ? " +" + e.Amount : ""), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
                         yield return Wait(2.8f);
+                        break;
+                    case EventType.Reborn:
+                        var ember = _board.Units[e.UnitId];
+                        Explode(ember.Root.position + Vector3.up * 0.4f, Palette.Scrap, 1.4f);
+                        ember.Hp = e.Amount;
+                        ember.Animator.Rekindle();
+                        _hud.SetLife(ember.Owner, ember.Hp, ember.MaxHp);
+                        _hud.Float("¡Renace!", Palette.Scrap, ember.Root.position + Vector3.up * ember.Height, _camera, 1.4f);
+                        Say(Cue.Repair);
+                        yield return Wait(3f);
                         break;
                     case EventType.DepotControlled:
                         Say(Cue.Depot);

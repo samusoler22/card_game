@@ -16,7 +16,7 @@ MonoBehaviour:
     Rules:
       DeckSize: 20
       MaxCopies: 2
-      HangarSize: 6
+      HangarSize: 8
       OpeningHand: 4
       MaxHand: 8
       StartEnergy: 2
@@ -37,6 +37,24 @@ MonoBehaviour:
       SwarmRange: 1
       SwarmHp: 2
       SalvageDiscount: 1
+      DualGuard: 2
+      DualCalm: 1
+      DualDamage: 2
+      FlightMove: 1
+      SniperRange: 2
+      SniperDamage: 1
+      SniperBrake: 1
+      TorpedoDamage: 3
+      ReapLimit: 3
+      ReapRepair: 2
+      BiteDamage: 2
+      RebirthHp: 10
+      RebirthDamage: 4
+      PounceRange: 3
+      PounceSlow: 1
+      WebLimit: 3
+      GravityRange: 3
+      EchoTurns: 2
       ChargeSteps: 3
       HoardStep: 2
       GuardStep: 3
@@ -93,6 +111,56 @@ MonoBehaviour:
       Hp: 32
       Move: 2
       Passive: 6
+    - Id: jano
+      Name: Jano
+      Hp: 27
+      Move: 2
+      Passive: 7
+    - Id: azor
+      Name: Azor
+      Hp: 28
+      Move: 3
+      Passive: 8
+    - Id: nautilo
+      Name: "N\xE1utilo"
+      Hp: 28
+      Move: 2
+      Passive: 9
+    - Id: parca
+      Name: Parca
+      Hp: 29
+      Move: 2
+      Passive: 10
+    - Id: pirana
+      Name: "Pira\xF1a"
+      Hp: 33
+      Move: 3
+      Passive: 11
+    - Id: brasa
+      Name: Brasa
+      Hp: 25
+      Move: 2
+      Passive: 12
+    - Id: nemea
+      Name: Nemea
+      Hp: 35
+      Move: 3
+      Passive: 13
+    - Id: tejedora
+      Name: Tejedora
+      Hp: 39
+      Move: 2
+      Passive: 14
+    - Id: orbita
+      Name: "\xD3rbita"
+      Hp: 38
+      Move: 2
+      Passive: 15
+    - Id: eco
+      Name: Eco
+      Hp: 32
+      Move: 2
+      Passive: 16
     Pieces:
     - Id: canon_riel
       Name: "Ca\xF1\xF3n Riel"
@@ -136,7 +204,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nautilo
       Tier: 1
       Upgrade:
         Damage: 1
@@ -586,7 +654,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: parca
       Tier: 0
       Upgrade:
         Damage: 1
@@ -636,7 +704,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: pirana
       Tier: 0
       Upgrade:
         Damage: 1
@@ -686,7 +754,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: tejedora
       Tier: 0
       Upgrade:
         Damage: 1
@@ -736,7 +804,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: azor
       Tier: 1
       Upgrade:
         Damage: 1
@@ -786,7 +854,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: brasa
       Tier: 1
       Upgrade:
         Damage: 1
@@ -986,7 +1054,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: orbita
       Tier: 0
       Upgrade:
         Damage: 1
@@ -1036,7 +1104,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: jano
       Tier: 1
       Upgrade:
         Damage: 1
@@ -1086,7 +1154,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nemea
       Tier: 1
       Upgrade:
         Damage: 1
@@ -1136,7 +1204,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: eco
       Tier: 2
       Upgrade:
         Damage: 1
@@ -1486,7 +1554,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: azor
       Tier: 0
       Upgrade:
         Damage: 0
@@ -1536,7 +1604,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: tejedora
       Tier: 0
       Upgrade:
         Damage: 0
@@ -1586,7 +1654,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nemea
       Tier: 0
       Upgrade:
         Damage: 0
@@ -1636,7 +1704,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: pirana
       Tier: 0
       Upgrade:
         Damage: 0
@@ -1686,7 +1754,7 @@ MonoBehaviour:
       Income: 1
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: parca
       Tier: 0
       Upgrade:
         Damage: 0
@@ -1736,7 +1804,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nautilo
       Tier: 1
       Upgrade:
         Damage: 0
@@ -1786,7 +1854,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: jano
       Tier: 1
       Upgrade:
         Damage: 0
@@ -1836,7 +1904,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: brasa
       Tier: 1
       Upgrade:
         Damage: 0
@@ -1886,7 +1954,7 @@ MonoBehaviour:
       Income: 0
       Energy: 1
       Deploy: 0
-      BestFor: 
+      BestFor: eco
       Tier: 1
       Upgrade:
         Damage: 0
@@ -1936,7 +2004,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: orbita
       Tier: 2
       Upgrade:
         Damage: 0
@@ -2086,7 +2154,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: brasa
       Tier: 0
       Upgrade:
         Damage: 0
@@ -2136,7 +2204,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: eco
       Tier: 0
       Upgrade:
         Damage: 0
@@ -2186,7 +2254,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: orbita
       Tier: 0
       Upgrade:
         Damage: 0
@@ -2236,7 +2304,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nautilo
       Tier: 0
       Upgrade:
         Damage: 0
@@ -2286,7 +2354,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: nemea
       Tier: 0
       Upgrade:
         Damage: 0
@@ -2336,7 +2404,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: parca
       Tier: 1
       Upgrade:
         Damage: 0
@@ -2386,7 +2454,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: jano
       Tier: 1
       Upgrade:
         Damage: 0
@@ -2436,7 +2504,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: tejedora
       Tier: 1
       Upgrade:
         Damage: 0
@@ -2486,7 +2554,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: azor
       Tier: 1
       Upgrade:
         Damage: 0
@@ -2536,7 +2604,7 @@ MonoBehaviour:
       Income: 0
       Energy: 0
       Deploy: 0
-      BestFor: 
+      BestFor: pirana
       Tier: 2
       Upgrade:
         Damage: 0
@@ -6521,6 +6589,8 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - velo_estela
+      - botas_cometa
     - Name: "L\xEDnea firme"
       MainId: bastion
       Deck:
@@ -6551,6 +6621,8 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - muro_andante
+      - pilotes
     - Name: Tiro largo
       MainId: aguja
       Deck:
@@ -6581,6 +6653,8 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - visor_tactico
+      - tripode
     - Name: Choque frontal
       MainId: ariete
       Deck:
@@ -6611,6 +6685,8 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - carcasa_choque
+      - pistones_embestida
     - Name: Colonia
       MainId: colmena
       Deck:
@@ -6641,6 +6717,8 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - manto_colonia
+      - patas_reina
     - Name: "Taller m\xF3vil"
       MainId: forja
       Deck:
@@ -6671,6 +6749,328 @@ MonoBehaviour:
       - escudo_fase
       - propulsores
       - orugas
+      - chapa_soldada
+      - piernas_recolectoras
+    - Name: Dos caras
+      MainId: jano
+      Deck:
+      - colibri
+      - torreta
+      - muralla
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - golpe_piston
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      Hangar:
+      - rociador_acido
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - manto_prisma
+      - piernas_reparadoras
+    - Name: Pasada rasante
+      MainId: azor
+      Deck:
+      - torreta
+      - torreta
+      - muralla
+      - chatarrero
+      - chatarrero
+      - colibri
+      - rafaga
+      - rafaga
+      - aguijon
+      - dardo_tungsteno
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - municion_perforante
+      - sobremarcha
+      Hangar:
+      - rifle_vigia
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - chaleco_ligero
+      - piernas_carrera
+    - Name: Aguas profundas
+      MainId: nautilo
+      Deck:
+      - torreta
+      - torreta
+      - colibri
+      - chatarrero
+      - chatarrero
+      - generador
+      - rafaga
+      - rafaga
+      - granada
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      - sobremarcha
+      - estabilizadores
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - coraza_titan
+      - amortiguadores
+    - Name: "\xDAltima cosecha"
+      MainId: parca
+      Deck:
+      - colibri
+      - colibri
+      - torreta
+      - torreta
+      - chatarrero
+      - chatarrero
+      - muralla
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - cuchilla_plasma
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - impulso
+      - reparacion
+      - reparacion
+      - placas_emergencia
+      - barrera
+      Hangar:
+      - cuchillas_gemelas
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - coraza_recolectora
+      - deslizador
+    - Name: Cardumen
+      MainId: pirana
+      Deck:
+      - colibri
+      - colibri
+      - torreta
+      - torreta
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - rafaga
+      - rafaga
+      - golpe_piston
+      - cuchilla_plasma
+      - cuchilla_plasma
+      - misil_cazador
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      Hangar:
+      - dispersor
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - coraza_espinas
+      - turbinas
+    - Name: Segundo fuego
+      MainId: brasa
+      Deck:
+      - colibri
+      - detonador
+      - detonador
+      - chatarrero
+      - chatarrero
+      - torreta
+      - rafaga
+      - rafaga
+      - granada_ionica
+      - granada_ionica
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - impulso
+      - barrera
+      - placas_emergencia
+      - reparacion
+      - reparacion
+      - sobremarcha
+      Hangar:
+      - haz_prisma
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - armadura_fenix
+      - piernas_blindadas
+    - Name: "Gran cacer\xEDa"
+      MainId: nemea
+      Deck:
+      - colibri
+      - colibri
+      - torreta
+      - torreta
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - golpe_piston
+      - cuchilla_plasma
+      - cuchilla_plasma
+      - misil_cazador
+      - lanza_termica
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      Hangar:
+      - criocanon
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - placas_reactivas
+      - botas_magneticas
+    - Name: Red tendida
+      MainId: tejedora
+      Deck:
+      - torreta
+      - torreta
+      - muralla
+      - muralla
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - cepo
+      - rafaga
+      - rafaga
+      - arpon
+      - granada
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      Hangar:
+      - gancho_magnetico
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - malla_aislante
+      - patas_arana
+    - Name: Pozo de gravedad
+      MainId: orbita
+      Deck:
+      - torreta
+      - torreta
+      - colibri
+      - chatarrero
+      - chatarrero
+      - escudero
+      - rafaga
+      - rafaga
+      - granada
+      - granada
+      - granada_ionica
+      - granada_ionica
+      - cuchilla_plasma
+      - lanza_termica
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      - impulso
+      Hangar:
+      - lanzagranadas
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - erizo
+      - barreminas
+    - Name: Doble disparo
+      MainId: eco
+      Deck:
+      - torreta
+      - muralla
+      - chatarrero
+      - chatarrero
+      - generador
+      - rafaga
+      - rafaga
+      - granada
+      - dardo_tungsteno
+      - dardo_tungsteno
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - cuchilla_plasma
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      Hangar:
+      - riel_pesado
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+      - reactor_portatil
+      - piernas_aisladas
     Rivals:
     - Id: oxido
       Name: "\xD3xido"
@@ -6706,6 +7106,8 @@ MonoBehaviour:
         - placa_mixta
         - propulsores
         - saltadoras
+        - ejecutor
+        - cuadrupedas
       PrizeCards:
       - mina
       - modulo_combate
@@ -6753,6 +7155,8 @@ MonoBehaviour:
         - placa_mixta
         - propulsores
         - orugas
+        - sanguijuela
+        - nucleo_vital
       PrizeCards:
       - lince
       - senuelo
@@ -6800,6 +7204,8 @@ MonoBehaviour:
         - escudo_fase
         - propulsores
         - saltadoras
+        - canon_solar
+        - levitadores
       PrizeCards:
       - faro
       - sobrecarga

@@ -18,6 +18,8 @@ namespace CardGame.Core
         public int Owner;
         public Cell Cell;
         public string CardId;
+        /// <summary>La dejó Telaraña, no una carta.</summary>
+        public bool Woven;
     }
 
     public sealed class Unit
@@ -34,6 +36,8 @@ namespace CardGame.Core
         public int DeployedTurn;
         /// <summary>Casillas recorridas en el turno actual.</summary>
         public int Steps;
+        /// <summary>Renacer sirve una sola vez por partida.</summary>
+        public bool Reborn;
         public List<ActiveEffect> Effects = new List<ActiveEffect>();
 
         public bool IsMain => Main != null;
@@ -181,10 +185,10 @@ namespace CardGame.Core
             foreach (var u in Units)
             {
                 text.Append('|').Append(u.Id).Append(',').Append(u.Owner).Append(',').Append(u.DefId).Append(',').Append(u.Cell)
-                    .Append(',').Append(u.Hp).Append('/').Append(u.MaxHp).Append(',').Append(u.BonusDamage).Append(',').Append(u.DeployedTurn);
+                    .Append(',').Append(u.Hp).Append('/').Append(u.MaxHp).Append(',').Append(u.BonusDamage).Append(',').Append(u.DeployedTurn).Append(u.Reborn ? "R" : "");
                 foreach (var e in u.Effects) text.Append(';').Append(e.Kind).Append(e.Amount).Append('@').Append(e.LastTurn);
             }
-            foreach (var m in Mines) text.Append("|M").Append(m.Owner).Append(m.Cell);
+            foreach (var m in Mines) text.Append("|M").Append(m.Owner).Append(m.Cell).Append(m.Woven ? "W" : "");
             foreach (var p in Players)
             {
                 text.Append("|P").Append(p.Energy).Append(',').Append(p.Scrap).Append(',').Append(string.Join(".", p.Deck))

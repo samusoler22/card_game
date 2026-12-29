@@ -63,7 +63,7 @@ def build_phase():
     for s in (-1, 1):
         emitter(shield, s)
     shield.build(col)
-    return root
+    return split(root)
 
 
 def build_mixed():
@@ -78,7 +78,7 @@ def build_mixed():
     armor.loft("Metal", [((-0.25, 0, 0.212), 0.016, 0.070), ((-0.345, 0, 0.145), 0.016, 0.090)], side=(0, 0, 1))
     emitter(armor, 1)
     armor.build(col)
-    return root
+    return split(root)
 
 
 def build_tracks():

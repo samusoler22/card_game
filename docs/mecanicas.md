@@ -55,7 +55,7 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 ## Hangar
 
-- [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 6 piezas y las 20 cartas de cada robot. [N] El
+- [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 8 piezas y las 20 cartas de cada robot. [N] El
   armado se guarda solo y siempre se puede volver al original.
 - [D] Tres ranuras: arma, armadura y piernas. [P] Una compra o mejora por turno.
 - [D] La pieza reemplazada vuelve al hangar y devuelve la mitad de su costo, [P] redondeada hacia abajo.
@@ -132,6 +132,20 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 - [N] Las Espinas devuelven daño por cada ataque recibido, aunque el robot caiga ese turno. Ninguna defensa lo reduce.
 - [N] Una tropa que explota se destruye en el cierre y no le da chatarra al rival.
 
+### Habilidades de los robots
+
+Qué hace cada una está en [personajes.md](personajes.md#principales). Cuándo actúan:
+
+- [N] **Dos formas** (Jano, Azor): cambian solas, por turno impar o par. El panel muestra la forma actual y la siguiente.
+- [N] **Inmersión** (Náutilo): se decide en Soporte. Cuenta como atacar el ataque básico y toda carta de ataque; las minas y las
+  tropas no. Bajo el agua lo alcanzan los ataques fijos, las minas y los rivales que lo rozan.
+- [N] **Dentellada** (Piraña) y **Telaraña** (Tejedora): actúan al moverse. Los empujes no cuentan.
+- [N] **Gravedad** (Órbita): actúa cuando ya se movieron principales y tropas. Dos que irían a la misma casilla se frenan entre sí.
+- [N] **Cosecha** (Parca) y **Zarpazo** (Nemea): actúan después del daño y las reparaciones del turno. Si dos Nemeas se saltan
+  a la vez, chocan y ninguna avanza.
+- [N] **Renacer** (Brasa): actúa en el cierre, también contra la sobrecarga de la arena. Si dos renacen a la vez, se queman las dos.
+- [N] **Repetición** (Eco): los dos disparos son del mismo turno y cuestan una sola vez.
+
 ## Daño
 
 [D] Balístico contra **armadura**; energía contra **escudo**. La penetración ignora parte de la defensa.
@@ -206,7 +220,7 @@ terminar en el depósito te dejó dentro de la Granada.
 - [N] La cámara se acerca una vez por turno como mucho: al golpe más fuerte contra un robot principal, si hace 5 o más de
   daño, o a su destrucción. Ese disparo se muestra último; el daño sigue siendo simultáneo.
 - [D] Al pasar el mouse por una carta o pieza aparece una explicación completa, en la partida y en el Hangar.
-- [D] El registro dice por qué falló cada ataque: lejos, tapado, Señuelo, Interferencia o casilla vacía.
+- [D] El registro dice por qué falló cada ataque: lejos, tapado, Señuelo, sumergido, Interferencia o casilla vacía.
 - [P] Abajo, tu mano y energía. A la izquierda, tu robot y hangar. A la derecha, el rival, sus piezas y chatarra.
 - [P] Al planear se ven tu destino, las casillas amenazadas y lo que hará cada tropa.
 - [P] Al resolver hay una barra con las 6 fases, velocidad x1 o x2 y un registro de lo ocurrido.

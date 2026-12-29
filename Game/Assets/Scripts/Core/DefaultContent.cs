@@ -13,6 +13,16 @@ namespace CardGame.Core
             c.Add(new MainDef { Id = "ariete", Name = "Ariete", Hp = 33, Move = 2, Passive = Passive.Ram });
             c.Add(new MainDef { Id = "colmena", Name = "Colmena", Hp = 34, Move = 2, Passive = Passive.Swarm });
             c.Add(new MainDef { Id = "forja", Name = "Forja", Hp = 32, Move = 2, Passive = Passive.Salvage });
+            c.Add(new MainDef { Id = "jano", Name = "Jano", Hp = 27, Move = 2, Passive = Passive.Duality });
+            c.Add(new MainDef { Id = "azor", Name = "Azor", Hp = 28, Move = 3, Passive = Passive.Flight });
+            c.Add(new MainDef { Id = "nautilo", Name = "Náutilo", Hp = 28, Move = 2, Passive = Passive.Dive });
+            c.Add(new MainDef { Id = "parca", Name = "Parca", Hp = 29, Move = 2, Passive = Passive.Reap });
+            c.Add(new MainDef { Id = "pirana", Name = "Piraña", Hp = 33, Move = 3, Passive = Passive.Bite });
+            c.Add(new MainDef { Id = "brasa", Name = "Brasa", Hp = 25, Move = 2, Passive = Passive.Rebirth });
+            c.Add(new MainDef { Id = "nemea", Name = "Nemea", Hp = 35, Move = 3, Passive = Passive.Pounce });
+            c.Add(new MainDef { Id = "tejedora", Name = "Tejedora", Hp = 39, Move = 2, Passive = Passive.Web });
+            c.Add(new MainDef { Id = "orbita", Name = "Órbita", Hp = 38, Move = 2, Passive = Passive.Gravity });
+            c.Add(new MainDef { Id = "eco", Name = "Eco", Hp = 32, Move = 2, Passive = Passive.Echo });
 
             var rail = Attack(5, DamageType.Ballistic, Aim.Line, 5);
             rail.Penetration = 2;
@@ -64,6 +74,7 @@ namespace CardGame.Core
             c.AddArsenal();
             c.AddOutfits();
             c.GradePieces();
+            c.MatchPieces();
             c.AddLoadouts();
             return c;
         }
@@ -133,6 +144,22 @@ namespace CardGame.Core
                     Damage = weapon ? 1 : 0, Armor = armor ? 1 : 0, Shield = shield ? 1 : 0, Move = moves ? 1 : 0,
                     MaxLevel = moves || armor && shield || piece.Armor > 2 || piece.Shield > 2 ? 1 : 2
                 };
+            }
+        }
+
+        /// <summary>Los robots nuevos aprovechan piezas que ya existían: arma, armadura y piernas de cada uno.</summary>
+        private void MatchPieces()
+        {
+            foreach (var line in new[]
+            {
+                "jano rociador_acido manto_prisma piernas_reparadoras", "azor rifle_vigia chaleco_ligero piernas_carrera", "nautilo canon_riel coraza_titan amortiguadores",
+                "parca cuchillas_gemelas coraza_recolectora deslizador", "pirana dispersor coraza_espinas turbinas", "brasa haz_prisma armadura_fenix piernas_blindadas",
+                "nemea criocanon placas_reactivas botas_magneticas", "tejedora gancho_magnetico malla_aislante patas_arana", "orbita lanzagranadas erizo barreminas",
+                "eco riel_pesado reactor_portatil piernas_aisladas"
+            })
+            {
+                var ids = line.Split(' ');
+                for (int i = 1; i < 4; i++) Pieces[ids[i]].BestFor = ids[0];
             }
         }
 
@@ -268,27 +295,47 @@ namespace CardGame.Core
 
         private void AddLoadouts()
         {
-            // Cada robot arranca con el arma pensada para él.
-            string[] Starter(string weapon) => new[] { weapon, "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas" };
-            StarterLoadouts.Add(Build("Asalto veloz", "vanta", Starter("filo_cometa"),
+            // Cada robot arranca con las tres piezas pensadas para él.
+            string[] Starter(string weapon, string armor, string legs) => new[] { weapon, "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas", armor, legs };
+            StarterLoadouts.Add(Build("Asalto veloz", "vanta", Starter("filo_cometa", "velo_estela", "botas_cometa"),
                 "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Línea firme", "bastion", Starter("canon_asedio"),
+            StarterLoadouts.Add(Build("Línea firme", "bastion", Starter("canon_asedio", "muro_andante", "pilotes"),
                 "colibri:1 muralla:2 torreta:2 chatarrero:1 nodriza:1 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2"));
-            StarterLoadouts.Add(Build("Tiro largo", "aguja", Starter("lanza_estelar"),
+            StarterLoadouts.Add(Build("Tiro largo", "aguja", Starter("lanza_estelar", "visor_tactico", "tripode"),
                 "torreta:2 muralla:2 chatarrero:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:2 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Choque frontal", "ariete", Starter("puno_demoledor"),
+            StarterLoadouts.Add(Build("Choque frontal", "ariete", Starter("puno_demoledor", "carcasa_choque", "pistones_embestida"),
                 "colibri:2 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Colonia", "colmena", Starter("baliza_reina"),
+            StarterLoadouts.Add(Build("Colonia", "colmena", Starter("baliza_reina", "manto_colonia", "patas_reina"),
                 "colibri:2 muralla:2 torreta:2 chatarrero:2 nodriza:2 rafaga:2 granada:1 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
-            StarterLoadouts.Add(Build("Taller móvil", "forja", Starter("martillo_chatarra"),
+            StarterLoadouts.Add(Build("Taller móvil", "forja", Starter("martillo_chatarra", "chapa_soldada", "piernas_recolectoras"),
                 "colibri:1 muralla:1 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 municion_perforante:1 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Dos caras", "jano", Starter("rociador_acido", "manto_prisma", "piernas_reparadoras"),
+                "colibri:1 torreta:1 muralla:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Pasada rasante", "azor", Starter("rifle_vigia", "chaleco_ligero", "piernas_carrera"),
+                "torreta:2 muralla:1 chatarrero:2 colibri:1 rafaga:2 aguijon:1 dardo_tungsteno:1 misil_cazador:2 lanza_termica:2 placas_emergencia:1 barrera:1 reparacion:2 municion_perforante:1 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Aguas profundas", "nautilo", Starter("canon_riel", "coraza_titan", "amortiguadores"),
+                "torreta:2 colibri:1 chatarrero:2 generador:1 rafaga:2 granada:1 misil_cazador:1 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:2 estabilizadores:1"));
+            StarterLoadouts.Add(Build("Última cosecha", "parca", Starter("cuchillas_gemelas", "coraza_recolectora", "deslizador"),
+                "colibri:2 torreta:2 chatarrero:2 muralla:1 nodriza:1 rafaga:2 granada:1 cuchilla_plasma:1 misil_cazador:2 lanza_termica:1 impulso:1 reparacion:2 placas_emergencia:1 barrera:1"));
+            StarterLoadouts.Add(Build("Cardumen", "pirana", Starter("dispersor", "coraza_espinas", "turbinas"),
+                "colibri:2 torreta:2 chatarrero:2 nodriza:1 rafaga:2 golpe_piston:1 cuchilla_plasma:2 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Segundo fuego", "brasa", Starter("haz_prisma", "armadura_fenix", "piernas_blindadas"),
+                "colibri:1 detonador:2 chatarrero:2 torreta:1 rafaga:2 granada_ionica:2 misil_cazador:1 lanza_termica:2 impulso:2 barrera:1 placas_emergencia:1 reparacion:2 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Gran cacería", "nemea", Starter("criocanon", "placas_reactivas", "botas_magneticas"),
+                "colibri:2 torreta:2 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:1 cuchilla_plasma:2 misil_cazador:1 lanza_termica:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1"));
+            StarterLoadouts.Add(Build("Red tendida", "tejedora", Starter("gancho_magnetico", "malla_aislante", "patas_arana"),
+                "torreta:2 muralla:2 chatarrero:2 nodriza:1 cepo:1 rafaga:2 arpon:1 granada:1 misil_cazador:1 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
+            StarterLoadouts.Add(Build("Pozo de gravedad", "orbita", Starter("lanzagranadas", "erizo", "barreminas"),
+                "torreta:2 colibri:1 chatarrero:2 escudero:1 rafaga:2 granada:2 granada_ionica:2 cuchilla_plasma:1 lanza_termica:1 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:1 impulso:1"));
+            StarterLoadouts.Add(Build("Doble disparo", "eco", Starter("riel_pesado", "reactor_portatil", "piernas_aisladas"),
+                "torreta:1 muralla:1 chatarrero:2 generador:1 rafaga:2 granada:1 dardo_tungsteno:2 misil_cazador:2 lanza_termica:2 cuchilla_plasma:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
 
             Rivals.Add(new RivalDef
             {
                 Id = "oxido", Name = "Óxido", Description = "Agresivo y casi todo balístico. Comprá armadura a tiempo.",
                 Aggression = 1.3f, Adaptation = 0.6f,
                 PrizeCards = { "mina", "modulo_combate", "corrosion", "mastin", "mina_pesada", "espinas" }, PrizePieces = { "placa_mixta", "ejecutor", "cuadrupedas" },
-                Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras" },
+                Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras", "ejecutor", "cuadrupedas" },
                     "colibri:2 rafaga:2 granada:2 golpe_piston:2 misil_cazador:2 mina:2 impulso:2 municion_perforante:2 sobremarcha:2 corrosion:1 placas_emergencia:1")
             });
             Rivals.Add(new RivalDef
@@ -296,7 +343,7 @@ namespace CardGame.Core
                 Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
                 Aggression = 0.9f, Adaptation = 0.8f,
                 PrizeCards = { "lince", "senuelo", "interferencia", "tesla", "rayo_perforador", "sabotaje" }, PrizePieces = { "saltadoras", "sanguijuela", "nucleo_vital" },
-                Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas" },
+                Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas", "sanguijuela", "nucleo_vital" },
                     "lince:2 nodriza:1 faro:1 muralla:1 colibri:2 lanza_termica:2 granada:2 misil_cazador:2 barrera:2 placas_emergencia:2 reparacion:1 interferencia:1 chatarrero:1")
             });
             Rivals.Add(new RivalDef
@@ -304,7 +351,7 @@ namespace CardGame.Core
                 Id = "relevo", Name = "Relevo", Description = "Cambia de piezas según las tuyas. Adaptate más de una vez.",
                 Aggression = 1f, Adaptation = 1.6f,
                 PrizeCards = { "faro", "sobrecarga", "pulso_emp", "coloso", "bombardeo", "golpe_gracia" }, PrizePieces = { "mortero_nova", "canon_solar", "levitadores" },
-                Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras" },
+                Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras", "canon_solar", "levitadores" },
                     "lince:2 nodriza:2 faro:1 chatarrero:1 modulo_combate:1 lanza_termica:2 misil_cazador:2 sobrecarga:1 barrera:1 placas_emergencia:1 reparacion:2 corrosion:1 pulso_emp:1 interferencia:1 impulso:1")
             });
         }

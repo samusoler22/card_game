@@ -15,21 +15,24 @@ namespace CardGame.Core.Tests
         private static List<string[]> Rows(string file) => File.ReadAllLines(DocPath(file))
             .Where(line => line.StartsWith("|")).Select(line => line.Replace("**", "").Trim('|').Split('|').Select(x => x.Trim()).ToArray()).ToList();
 
-        private static Loadout DocDeck(int column, string main)
+        /// <summary>Mazo de la columna que lleva ese nombre, en cualquiera de las tablas de mazos.</summary>
+        private static Loadout DocDeck(string deck, string main)
         {
             var catalog = Catalog.Default();
             var loadout = new Loadout { MainId = main };
-            foreach (var row in Rows("cartas.md").Where(r => r.Length == 7 && r.Skip(1).All(x => int.TryParse(x, out _))))
+            int column = -1;
+            foreach (var row in Rows("cartas.md"))
             {
-                var card = catalog.Cards.Values.FirstOrDefault(c => c.Name == row[0]);
-                if (card != null) loadout.Deck.AddRange(Enumerable.Repeat(card.Id, int.Parse(row[column])));
+                if (row[0] == "Carta") column = Array.FindIndex(row, cell => cell.EndsWith(": " + deck));
+                else if (column > 0 && row.Length > column && catalog.Cards.Values.FirstOrDefault(c => c.Name == row[0]) is CardDef card && int.TryParse(row[column], out int copies))
+                    loadout.Deck.AddRange(Enumerable.Repeat(card.Id, copies));
             }
-            loadout.Hangar.AddRange(new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas" });
+            loadout.Hangar.AddRange(new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas", "ejecutor", "erizo" });
             return loadout;
         }
 
         private static MatchState NewMatch(uint seed) =>
-            MatchFactory.Create(Catalog.Default(), Board.Default(), DocDeck(1, "vanta"), DocDeck(2, "bastion"), seed);
+            MatchFactory.Create(Catalog.Default(), Board.Default(), DocDeck("Asalto veloz", "vanta"), DocDeck("Línea firme", "bastion"), seed);
 
         // ---------- Documentos ----------
 
@@ -43,7 +46,7 @@ namespace CardGame.Core.Tests
             foreach (var piece in catalog.Pieces.Values)
                 Assert.IsTrue(cards.Any(r => r[0] == piece.Name && r[1] == piece.Cost.ToString()), "costo de " + piece.Name);
             for (int i = 0; i < catalog.StarterLoadouts.Count; i++)
-                CollectionAssert.AreEquivalent(catalog.StarterLoadouts[i].Deck, DocDeck(i + 1, "vanta").Deck, "mazo " + catalog.StarterLoadouts[i].Name);
+                CollectionAssert.AreEquivalent(catalog.StarterLoadouts[i].Deck, DocDeck(catalog.StarterLoadouts[i].Name, "vanta").Deck, "mazo " + catalog.StarterLoadouts[i].Name);
             var units = Rows("personajes.md");
             foreach (var main in catalog.Mains.Values)
                 Assert.IsTrue(units.Any(r => r[0] == main.Name && r[2] == main.Hp.ToString() && r[3] == main.Move.ToString()), main.Name);
@@ -84,15 +87,15 @@ namespace CardGame.Core.Tests
         public void Armado_RechazaMazosYHangaresInvalidos()
         {
             var catalog = Catalog.Default();
-            Assert.IsNull(MatchFactory.Validate(catalog, DocDeck(1, "vanta")));
-            Assert.IsNull(MatchFactory.Validate(catalog, DocDeck(2, "bastion")));
-            var shortDeck = DocDeck(1, "vanta");
+            Assert.IsNull(MatchFactory.Validate(catalog, DocDeck("Asalto veloz", "vanta")));
+            Assert.IsNull(MatchFactory.Validate(catalog, DocDeck("Línea firme", "bastion")));
+            var shortDeck = DocDeck("Asalto veloz", "vanta");
             shortDeck.Deck.RemoveAt(0);
             Assert.IsNotNull(MatchFactory.Validate(catalog, shortDeck));
-            var copies = DocDeck(1, "vanta");
+            var copies = DocDeck("Asalto veloz", "vanta");
             copies.Deck[copies.Deck.FindIndex(id => id == "granada")] = "rafaga";
             Assert.IsNotNull(MatchFactory.Validate(catalog, copies));
-            var hangar = DocDeck(1, "vanta");
+            var hangar = DocDeck("Asalto veloz", "vanta");
             hangar.Hangar[0] = hangar.Hangar[1];
             Assert.IsNotNull(MatchFactory.Validate(catalog, hangar));
         }
@@ -153,7 +156,7 @@ namespace CardGame.Core.Tests
                 Assert.GreaterOrEqual(player.Scrap, 0, where);
                 Assert.LessOrEqual(player.Hand.Count, 8, where);
                 Assert.LessOrEqual(state.TroopCount(p), 4, where);
-                Assert.AreEqual(6, player.Hangar.Count + player.Equipped.Count(id => id != null), "piezas, " + where);
+                Assert.AreEqual(8, player.Hangar.Count + player.Equipped.Count(id => id != null), "piezas, " + where);
             }
         }
 

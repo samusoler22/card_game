@@ -26,7 +26,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 
 ## Elegí tu robot
 
-![Modo libre: los seis robots y los tres rivales](docs/imagenes/menu.png)
+![Modo libre: los dieciséis robots y los tres rivales](docs/imagenes/menu.png)
 
 | Robot | Vida | Movimiento | Pasiva | Cómo se juega |
 |---|---|---|---|---|
@@ -36,6 +36,16 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 | **Ariete** | 33 | 2 | Si recorre 2 o más casillas, pega 2 más fuerte a rivales pegados | Correr hasta el rival y descargar todo |
 | **Colmena** | 34 | 2 | Despliega 1 casilla más lejos y sus tropas tienen 2 más de vida | Llenar la arena de tropas |
 | **Forja** | 32 | 2 | Cada pieza le cuesta 1 menos de chatarra | Equiparse antes y adaptarse todo el tiempo |
+| **Jano** | 27 | 2 | Alterna: un turno en Defensa, el siguiente en Ataque | Aguantar cerrado y pegar abierto |
+| **Azor** | 28 | 3 | Alterna: un turno vuela sobre todo, el siguiente dispara de lejos | Buscar el ángulo y después tirar |
+| **Náutilo** | 28 | 2 | Si no ataca, se sumerge y los ataques guiados fallan; al salir, torpedo | Elegir cuándo desaparecer |
+| **Parca** | 29 | 2 | Remata lo que deja con 3 de vida o menos y se repara con cada caído | Muchos golpes chicos, muchas tropas |
+| **Piraña** | 33 | 3 | Muerde a los rivales por los que pasa al lado | Trazar bien el recorrido |
+| **Brasa** | 25 | 2 | La primera vez que cae, renace y quema alrededor | Arriesgarse cerca del rival |
+| **Nemea** | 35 | 3 | Salta sobre lo que golpea y lo frena | Pegar a media distancia y terminar encima |
+| **Tejedora** | 39 | 2 | Deja trampas por donde camina | Cerrar pasillos con solo moverse |
+| **Órbita** | 38 | 2 | Atrae a los rivales antes de atacar | Juntarlos y pegarles en área |
+| **Eco** | 32 | 2 | En los turnos pares, su primera carta de ataque sale dos veces | Guardar la mejor carta para ese turno |
 
 Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
 En el **torneo** los enfrentás en orden y cada victoria desbloquea 6 cartas y 3 piezas; en el **modo libre** está todo disponible.

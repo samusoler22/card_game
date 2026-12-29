@@ -37,7 +37,7 @@ namespace CardGame.Core
         public static int PlannedMove(MatchState state, int player, PlayerPlan plan)
         {
             var legs = PlannedPiece(state, player, plan, Slot.Legs);
-            int move = state.MainOf(player).Main.Move + PlanValidator.PiecesMove(state, player, plan.BuyPiece);
+            int move = Stats.BaseMove(state, state.MainOf(player)) + PlanValidator.PiecesMove(state, player, plan.BuyPiece);
             bool steady = legs?.Steady ?? false;
             foreach (var play in plan.Cards)
             {
@@ -48,6 +48,10 @@ namespace CardGame.Core
             // Un freno que quedó del turno anterior ya se conoce al planear.
             return steady ? System.Math.Max(0, move) : System.Math.Max(0, move - state.MainOf(player).Sum(SupportEffect.Emp));
         }
+
+        /// <summary>Si con este plan pasa por encima de obstáculos y unidades.</summary>
+        public static bool PlannedLeaps(MatchState state, int player, PlayerPlan plan) =>
+            Stats.IsFlying(state, state.MainOf(player)) || (PlannedPiece(state, player, plan, Slot.Legs)?.Leaps ?? false);
 
         /// <summary>Pieza que habrá en la ranura al resolver este plan.</summary>
         public static PieceDef PlannedPiece(MatchState state, int player, PlayerPlan plan, Slot slot) => Stats.Planned(state, player, slot, plan.BuyPiece);

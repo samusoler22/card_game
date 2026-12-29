@@ -116,8 +116,7 @@ namespace CardGame.View
 
         public Dictionary<Cell, List<Cell>> Reachable()
         {
-            var legs = PathFinder.PlannedPiece(State, Player, Plan, Slot.Legs);
-            return PathFinder.Reachable(State, Main, MaxMove, legs?.Leaps ?? false);
+            return PathFinder.Reachable(State, Main, MaxMove, PathFinder.PlannedLeaps(State, Player, Plan));
         }
 
         /// <summary>Casillas donde un ataque puede pegar desde el destino elegido.</summary>
@@ -169,7 +168,7 @@ namespace CardGame.View
             if (attack.Aim == Aim.Line)
             {
                 var cell = Destination;
-                for (int i = 0; i < attack.Range; i++)
+                for (int i = 0; i < Stats.Range(State, Main, attack); i++)
                 {
                     cell = cell.Step(target.Direction);
                     if (!State.Board.Contains(cell) || (State.Board.IsObstacle(cell) && !attack.IgnoresObstacles)) break;
@@ -182,6 +181,19 @@ namespace CardGame.View
                 foreach (var direction in Board.Directions)
                     if (State.Board.Contains(target.Cell.Step(direction))) cells.Add(target.Cell.Step(direction));
             return cells;
+        }
+
+        /// <summary>Con este plan el submarino pasa el turno bajo el agua.</summary>
+        public bool Diving => Stats.CanSubmerge(Main) && Plan.BasicAttack == null && !Plan.Cards.Exists(IsAttack);
+
+        private bool IsAttack(CardPlay play) => Card(play.HandIndex).Kind == CardKind.Attack;
+
+        /// <summary>Sumergirse es no atacar: quita los ataques del plan. Si ya estaba sumergido, vuelve a apuntar.</summary>
+        public void ToggleDive()
+        {
+            if (Diving) { AimAtRivalByDefault(); return; }
+            Plan.Cards.RemoveAll(IsAttack);
+            Plan.BasicAttack = null;
         }
 
         public void Clear()

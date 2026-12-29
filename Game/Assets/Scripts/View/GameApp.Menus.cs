@@ -117,6 +117,13 @@ namespace CardGame.View
             ShowSelection();
         }
 
+        /// <summary>Elige el robot propio del modo actual.</summary>
+        public void ChooseRobot(string mainId)
+        {
+            _loadout = _catalog.StarterLoadouts.FindIndex(loadout => loadout.MainId == mainId);
+            ShowSelection();
+        }
+
         /// <summary>Pantalla del modo actual, donde se elige robot y rival.</summary>
         public void ShowSelection()
         {
@@ -153,16 +160,16 @@ namespace CardGame.View
                 text.Add(!open ? State(Icon.Lock, $"Vencé a {_catalog.Rivals[i - 1].Name} para enfrentarlo", Palette.Rival)
                     : beaten ? State(Icon.Check, "Vencido", Palette.Good) : State(Icon.Target, "Próximo rival", Palette.Scrap));
                 text.Add(Ui.Text((beaten ? "Ya ganaste: " : "Premio: ") + PrizeNames(rival), Ui.Body, beaten ? Palette.Muted : Palette.Scrap).Gap(6));
-                var view = _portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 546, 370);
+                var view = _portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 546, 316);
                 view.style.opacity = open ? 1 : 0.3f;
-                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(560, 580);
+                var option = Option("rival-" + rival.Id, _rival == i, Palette.Rival, () => _rival = index).Size(560, 526);
                 Lock(option, open);
                 route.Add(option.With(view, text));
             }
 
             var right = Ui.Box().Gap(0, 20).With(HangarButton(true), Levels().Gap(12), PlayButton().Gap(12));
             var bottom = Ui.Box(row: true).With(Ui.Box().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine),
-                Ui.Box(row: true).Gap(10).With(Robots(6, 138, 146), RobotInfo().Size(390, 190))), Ui.Space(), right);
+                Ui.Box(row: true).Gap(10).With(Robots(8, 112, 100), RobotInfo().Size(390, 278))), Ui.Space(), right);
             bottom.style.alignItems = Align.FlexEnd;
             page.With(route, Ui.Space(), bottom);
         }
@@ -183,7 +190,7 @@ namespace CardGame.View
                 rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 210, 188), text));
             }
             page.With(Ui.Box(row: true).Gap(28).With(
-                    Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), Robots(3, 276, 210).Gap(12), RobotInfo(), HangarButton().Gap(12)),
+                    Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), Robots(6, 134, 122).Gap(12), RobotInfo(), HangarButton().Gap(12)),
                     Column().Gap(0, 48).With(Ui.Heading("Rival", Icon.Enemy, Palette.Rival), rivals, Levels().Gap(12))),
                 Ui.Space(), Ui.Row(Ui.Space(), PlayButton()));
         }
@@ -198,12 +205,12 @@ namespace CardGame.View
                 int index = i;
                 if (i % columns == 0) grid.Add(row = Ui.Box(row: true));
                 var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
-                var title = Ui.Row(Ui.Text(main.Name, 20, Palette.Mine, true), Ui.Space(), _loadout == i ? new IconView(Icon.Check, Ui.Strong, Palette.Mine) : null);
+                var title = Ui.Row(Ui.Text(main.Name, Ui.Body, Palette.Mine, true), Ui.Space(), _loadout == i ? new IconView(Icon.Check, Ui.Body, Palette.Mine) : null);
                 title.pickingMode = PickingMode.Ignore;
                 title.style.paddingLeft = title.style.paddingRight = 8;
                 title.style.flexGrow = 1;
-                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(width, height + 44).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
-                option.style.marginRight = option.style.marginBottom = 10;
+                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(width, height + 36).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
+                option.style.marginRight = option.style.marginBottom = 8;
                 row.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, width - 6, height), title));
             }
             return grid;

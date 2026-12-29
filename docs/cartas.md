@@ -9,8 +9,7 @@ Reglas en [mecanicas.md](mecanicas.md); robots y tropas en [personajes.md](perso
 
 - [D] Mazo de 20 cartas, hasta 2 copias de cada una. Se pagan con **energía**.
 - [D] Hangar elegido antes de la partida y siempre disponible. Se paga con **chatarra**.
-- [P] Hangar de **6 piezas**, no 8 como habíamos hablado: se fijó cuando había 9 piezas. Con 63 se puede revisar.
-  Vuelve a 8 cuando haya más contenido.
+- [D] Hangar de **8 piezas**. Fue de 6 mientras hubo solo 9 piezas en el juego.
 - [P] Las cartas dan efectos inmediatos; las piezas cambian qué robot tenés. Por eso adaptarse no depende del robo.
 - [P] Todo ataque tiene una respuesta barata: armadura, escudo, moverse o cortar la línea de tiro.
 
@@ -125,6 +124,30 @@ Se equipan en la fase **Equipar**. [D] Tres ranuras: arma, armadura y piernas.
 
 Las piezas puestas se pueden [mejorar con chatarra](mecanicas.md#hangar).
 
+### Piezas ideales de cada robot
+
+[P] Los seis primeros tienen piezas hechas para ellos. Los otros diez aprovechan piezas que ya existían y combinan con su
+habilidad. Vienen en el hangar inicial de cada uno.
+
+| Robot | Arma | Armadura | Piernas |
+|---|---|---|---|
+| Vanta | Filo Cometa | Velo de Estela | Botas Cometa |
+| Bastión | Cañón de Asedio | Muro Andante | Pilotes |
+| Aguja | Lanza Estelar | Visor Táctico | Trípode |
+| Ariete | Puño Demoledor | Carcasa de Choque | Pistones de Embestida |
+| Colmena | Baliza Reina | Manto de Colonia | Patas de Reina |
+| Forja | Martillo de Chatarra | Chapa Soldada | Piernas Recolectoras |
+| Jano | Rociador Ácido | Manto Prisma | Piernas Reparadoras |
+| Azor | Rifle Vigía | Chaleco Ligero | Piernas de Carrera |
+| Náutilo | Cañón Riel | Coraza Titán | Amortiguadores |
+| Parca | Cuchillas Gemelas | Coraza Recolectora | Deslizador |
+| Piraña | Dispersor | Coraza de Púas | Turbinas |
+| Brasa | Haz Prisma | Armadura Fénix | Piernas Blindadas |
+| Nemea | Criocañón | Placas Reactivas | Botas Magnéticas |
+| Tejedora | Gancho Magnético | Malla Aislante | Patas de Araña |
+| Órbita | Lanzagranadas | Erizo | Barreminas |
+| Eco | Riel Pesado | Reactor Portátil | Piernas Aisladas |
+
 ### Equipo inicial
 
 | Ranura | Pieza | Efecto |
@@ -159,7 +182,7 @@ Reemplazan el ataque básico, que es gratis todos los turnos.
 
 La penetración de un arma vale solo para el ataque básico.
 
-[D] Cada robot tiene además un arma ideal, que ya viene en su hangar inicial. Cualquiera puede usarla, pero combina con
+[D] Cada robot tiene además un arma ideal. Igual que su armadura y sus piernas ideales, ya viene en su hangar inicial. Cualquiera puede usarla, pero combina con
 la pasiva o la forma de jugar de ese robot.
 
 | Pieza | Chatarra | Ideal para | Puntería | Efecto |
@@ -267,6 +290,71 @@ Usan solo cartas disponibles desde el inicio.
 - **Choque frontal:** Impulso para llegar, y Pistón con Ráfaga en el turno en que quedás pegado.
 - **Colonia:** todas las tropas posibles, con Nodrizas que las sostienen.
 - **Taller móvil:** Chatarreros primero, dos piezas en los primeros turnos y un poco de todo para adaptarse.
+
+### Mazos de la segunda tanda de robots
+
+| Carta | Jano: Dos caras | Azor: Pasada rasante | Náutilo: Aguas profundas | Parca: Última cosecha | Piraña: Cardumen |
+|---|---|---|---|---|---|
+| Colibrí | 1 | 1 | 1 | 2 | 2 |
+| Chatarrero | 2 | 2 | 2 | 2 | 2 |
+| Ráfaga | 2 | 2 | 2 | 2 | 2 |
+| Granada | 1 | 0 | 1 | 1 | 0 |
+| Golpe de Pistón | 1 | 0 | 0 | 0 | 1 |
+| Misil Cazador | 2 | 2 | 1 | 2 | 1 |
+| Lanza Térmica | 2 | 2 | 2 | 1 | 1 |
+| Impulso | 1 | 0 | 1 | 1 | 1 |
+| Placas de Emergencia | 1 | 1 | 1 | 1 | 1 |
+| Barrera | 1 | 1 | 1 | 1 | 1 |
+| Reparación | 2 | 2 | 2 | 2 | 2 |
+| Munición Perforante | 0 | 1 | 0 | 0 | 0 |
+| Sobremarcha | 1 | 1 | 2 | 0 | 1 |
+| Muralla | 1 | 1 | 0 | 1 | 0 |
+| Torreta | 1 | 2 | 2 | 2 | 2 |
+| Nodriza | 1 | 0 | 0 | 1 | 1 |
+| Aguijón | 0 | 1 | 0 | 0 | 0 |
+| Dardo Tungsteno | 0 | 1 | 0 | 0 | 0 |
+| Generador | 0 | 0 | 1 | 0 | 0 |
+| Estabilizadores | 0 | 0 | 1 | 0 | 0 |
+| Cuchilla de Plasma | 0 | 0 | 0 | 1 | 2 |
+| **Total** | **20** | **20** | **20** | **20** | **20** |
+
+| Carta | Brasa: Segundo fuego | Nemea: Gran cacería | Tejedora: Red tendida | Órbita: Pozo de gravedad | Eco: Doble disparo |
+|---|---|---|---|---|---|
+| Colibrí | 1 | 2 | 0 | 1 | 0 |
+| Chatarrero | 2 | 2 | 2 | 2 | 2 |
+| Ráfaga | 2 | 2 | 2 | 2 | 2 |
+| Granada | 0 | 1 | 1 | 2 | 1 |
+| Golpe de Pistón | 0 | 1 | 0 | 0 | 0 |
+| Misil Cazador | 1 | 1 | 1 | 0 | 2 |
+| Lanza Térmica | 2 | 1 | 2 | 1 | 2 |
+| Impulso | 2 | 0 | 1 | 1 | 1 |
+| Placas de Emergencia | 1 | 1 | 1 | 1 | 1 |
+| Barrera | 1 | 1 | 1 | 1 | 1 |
+| Reparación | 2 | 2 | 2 | 2 | 2 |
+| Sobremarcha | 1 | 1 | 0 | 1 | 0 |
+| Muralla | 0 | 0 | 2 | 0 | 1 |
+| Torreta | 1 | 2 | 2 | 2 | 1 |
+| Nodriza | 0 | 1 | 1 | 0 | 0 |
+| Dardo Tungsteno | 0 | 0 | 0 | 0 | 2 |
+| Generador | 0 | 0 | 0 | 0 | 1 |
+| Cuchilla de Plasma | 0 | 2 | 0 | 1 | 1 |
+| Detonador | 2 | 0 | 0 | 0 | 0 |
+| Granada Iónica | 2 | 0 | 0 | 2 | 0 |
+| Cepo | 0 | 0 | 1 | 0 | 0 |
+| Arpón | 0 | 0 | 1 | 0 | 0 |
+| Escudero | 0 | 0 | 0 | 1 | 0 |
+| **Total** | **20** | **20** | **20** | **20** | **20** |
+
+- **Dos caras:** pega fuerte en los turnos de Ataque y despliega o se repara en los de Defensa.
+- **Pasada rasante:** volar para ubicarse y, al turno siguiente, tirar desde donde no te alcanzan.
+- **Aguas profundas:** las Torretas y el Colibrí pelean mientras el robot está sumergido.
+- **Última cosecha:** muchas tropas propias y ajenas en la arena: cada una que cae, repara.
+- **Cardumen:** Impulso para pasar pegado a varios rivales y Cuchilla de Plasma al llegar.
+- **Segundo fuego:** jugar arriesgado cerca del rival, para que renacer también lo queme.
+- **Gran cacería:** golpear a media distancia, saltar encima y rematar de cerca.
+- **Red tendida:** Murallas que cierran el paso y Arpón para meter al rival en las trampas.
+- **Pozo de gravedad:** juntar a los rivales y pegarles a todos con las Granadas.
+- **Doble disparo:** guardar la mejor carta de ataque para el turno en que se repite.
 
 ## Aspecto de las cartas
 

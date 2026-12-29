@@ -14,7 +14,7 @@ namespace CardGame.View
 
         public event Action<int> CardClicked;
         public event Action<string> PieceClicked;
-        public event Action AttackClicked, ClearClicked, ConfirmClicked, MulliganClicked, ThreatsClicked, SpeedClicked, HelpClicked, OptionsClicked, MenuClicked;
+        public event Action AttackClicked, ClearClicked, ConfirmClicked, MulliganClicked, ThreatsClicked, SpeedClicked, HelpClicked, OptionsClicked, MenuClicked, DiveClicked;
 
         public readonly VisualElement Root = Ui.Layer();
         private readonly VisualElement _overlay = Ui.Layer(), _mine, _rival, _hand, _actions, _phases;
@@ -124,11 +124,15 @@ namespace CardGame.View
             energy.pickingMode = PickingMode.Ignore;
             energy.style.marginRight = 12;
             energy.style.minWidth = 136;
+            // Con los dos botones que no están siempre, la fila entra solo sin íconos.
+            bool dives = Stats.CanSubmerge(planner.Main), tight = dives && canMulligan;
+            Icon Look(Icon icon) => tight ? Icon.None : icon;
             _actions.With(energy, Ui.Button(aimingBasic ? "Elegí el objetivo…" : "Ataque: " + TargetName(state, planner.Weapon, planner.Plan.BasicAttack),
-                () => AttackClicked?.Invoke(), aimingBasic ? Palette.Area : (Color?)null, Ui.Body, Icon.Target, Shortcuts.Label(_keys.Attack)));
-            if (canMulligan) _actions.Add(Ui.Button("Cambiar mano", () => MulliganClicked?.Invoke(), size: Ui.Body, icon: Icon.Cards));
-            _actions.With(Ui.Button(threats ? "Ocultar" : "Amenazas", () => ThreatsClicked?.Invoke(), threats ? Palette.Rival : (Color?)null, Ui.Body, Icon.Threat, Shortcuts.Label(_keys.Threats)),
-                Ui.Button("Limpiar", () => ClearClicked?.Invoke(), size: Ui.Body, icon: Icon.Clear, key: Shortcuts.Label(_keys.Clear)),
+                () => AttackClicked?.Invoke(), aimingBasic ? Palette.Area : (Color?)null, Ui.Body, Look(Icon.Target), Shortcuts.Label(_keys.Attack)));
+            if (dives) _actions.Add(Ui.Button(planner.Diving ? "Salir a flote" : "Sumergirse", () => DiveClicked?.Invoke(), planner.Diving ? Palette.Good : (Color?)null, Ui.Body, Look(Icon.Shield)));
+            if (canMulligan) _actions.Add(Ui.Button(tight ? "Otra mano" : "Cambiar mano", () => MulliganClicked?.Invoke(), size: Ui.Body, icon: Look(Icon.Cards)));
+            _actions.With(Ui.Button(threats ? "Ocultar" : "Amenazas", () => ThreatsClicked?.Invoke(), threats ? Palette.Rival : (Color?)null, Ui.Body, Look(Icon.Threat), Shortcuts.Label(_keys.Threats)),
+                Ui.Button("Limpiar", () => ClearClicked?.Invoke(), size: Ui.Body, icon: Look(Icon.Clear), key: Shortcuts.Label(_keys.Clear)),
                 Ui.Button("Resolver turno", () => ConfirmClicked?.Invoke(), Palette.Good, 20, Icon.Check, Shortcuts.Label(_keys.Resolve)));
             // El teclado se maneja con atajos: con foco, la barra espaciadora apretaría dos cosas a la vez.
             foreach (var button in _actions.Children()) button.focusable = false;
@@ -165,6 +169,8 @@ namespace CardGame.View
                 Ui.Stat(Icon.Move, Stats.Move(state, unit).ToString(), Palette.Good, 20, "Mov")).Gap(10);
             stats.style.justifyContent = Justify.SpaceBetween;
             panel.With(stats, Ui.Text(Texts.Passive(unit.Main, state.Catalog.Rules), Ui.Small, Palette.Muted).Gap(6));
+            var status = Texts.Status(state, unit);
+            if (status != null) panel.Add(Ui.Text(status, 15, color, true).Gap(4));
 
             var effects = new List<string>();
             foreach (var e in unit.Effects) effects.Add(EffectName(e));
@@ -244,6 +250,8 @@ namespace CardGame.View
                 case SupportEffect.Thorns: return $"Espinas {e.Amount}";
                 case SupportEffect.Sabotage: return $"Sabotaje -{e.Amount}";
                 case SupportEffect.Regen: return $"Regeneración +{e.Amount}";
+                case SupportEffect.Submerged: return "Sumergido";
+                case SupportEffect.Torpedo: return $"Torpedo listo +{e.Amount}";
                 default: return "Reparación";
             }
         }

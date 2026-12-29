@@ -6,7 +6,7 @@ from piezas_base import *
 ARMORS, LEGS = [], []
 
 
-def armor(name, part="Armadura"):
+def armor(name, part="Armadura", back=0.11):
     """Registra una armadura: la función recibe la pieza vacía y le agrega formas."""
     def wrap(shape):
         def build():
@@ -14,7 +14,7 @@ def armor(name, part="Armadura"):
             p = Part(part, root)
             shape(p)
             p.build(col, 0.004)
-            return root
+            return split(root, back)
         build.__doc__ = shape.__doc__
         ARMORS.append(build)
         return build
@@ -239,7 +239,7 @@ def aegis(p):
     p.loft("Metal", [((0, 0.120, 0.0), 0.040, 0.026), ((0, 0.160, 0.060), 0.030, 0.022)])
 
 
-@armor("velo_estela")
+@armor("velo_estela", back=9)  # sus alerones salen de los hombros
 def veil(p):
     """Alerones finos hacia atrás que dejan una estela."""
     p.loft("Cuerpo", [((0, -0.120, -0.09), 0.030, 0.016), ((0, -0.165, 0.02), 0.090, 0.022), ((0, -0.110, 0.105), 0.120, 0.018)])
@@ -554,6 +554,8 @@ def gatherer(p):
     sole(p, "Oscuro", -0.18, 0.10, 0.066)
     p.loft("Chatarra", [((0, -0.160, -0.225), 0.080, 0.018), ((0, -0.250, -0.235), 0.115, 0.014), ((0, -0.300, -0.190), 0.120, 0.008)])
     shin(p, "Metal", 0.044, 0.09, -0.12)
+    # Tobillo: en los robots sin pierna propia, el pie quedaba suelto.
+    p.tube("Oscuro", (0, 0.030, -0.04), (0, -0.010, -0.230), 0.028, 0.024, 8)
 
 
 BUILDERS = ARMORS + LEGS

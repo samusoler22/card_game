@@ -290,14 +290,14 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
-        public void CadaRobot_ArrancaConSuArmaIdeal()
+        public void CadaRobot_ArrancaConSusPiezasIdeales()
         {
             var catalog = Catalog.Default();
             foreach (var main in catalog.Mains.Keys)
             {
                 var ideal = catalog.Pieces.Values.Where(p => p.BestFor == main).ToList();
                 CollectionAssert.AreEquivalent(new[] { Slot.Weapon, Slot.Armor, Slot.Legs }, ideal.Select(p => p.Slot), main);
-                CollectionAssert.Contains(catalog.StarterLoadouts.Single(l => l.MainId == main).Hangar, ideal.Single(p => p.Slot == Slot.Weapon).Id);
+                CollectionAssert.IsSubsetOf(ideal.Select(p => p.Id), catalog.StarterLoadouts.Single(l => l.MainId == main).Hangar);
             }
         }
     }

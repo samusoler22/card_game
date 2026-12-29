@@ -82,8 +82,32 @@ namespace CardGame.PlayTests
             app.ShowSelection();
             yield return null;
             Assert.AreEqual(home, app.BoardCamera.transform.position, "la cámara no volvió a su lugar");
-            Assert.AreEqual(9, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
+            Assert.AreEqual(19, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
             Assert.AreEqual(won, root.Q("rival-voltaje").enabledSelf, "el segundo rival");
+        }
+
+        /// <summary>Los robots con habilidades especiales, animados en la escena hasta el final de la partida.</summary>
+        [UnityTest]
+        public IEnumerator Escena_CadaRobotNuevoPelea([Values("jano", "azor", "nautilo", "parca", "pirana", "brasa", "nemea", "tejedora", "orbita", "eco")] string robot)
+        {
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameApp>();
+            app.OpenMode(true);
+            yield return null;
+            app.ChooseRobot(robot);
+            app.StartMatch(7);
+            var match = app.Match;
+            match.StepSeconds = 0.012f;
+            Assert.AreEqual(robot, match.State.MainOf(0).DefId);
+            var random = new System.Random(7);
+            float limit = Time.realtimeSinceStartup + 40;
+            while (match.State.Outcome == Outcome.Ongoing)
+            {
+                Assert.Less(Time.realtimeSinceStartup, limit, "la partida se trabó en el turno " + match.State.Turn);
+                if (match.IsPlanning) match.Confirm(AiPlayer.Choose(match.State, 0, new RivalDef(), Difficulty.Easy, random));
+                yield return null;
+            }
         }
 
         /// <summary>Maneja el juego con un mouse simulado: menú, casilla, carta y resolver.</summary>
@@ -131,10 +155,10 @@ namespace CardGame.PlayTests
             CheckTexts(root);
             yield return Click(mouse, Center(root, Shown(root, "pieza-orugas")));
             yield return Click(mouse, Center(root, Shown(root, "pieza-mortero_nova")));
-            Assert.IsNotNull(root.Query<Label>().Where(l => l.text == "Piezas 5/6").First(), "una pieza bloqueada se puede elegir");
+            Assert.IsNotNull(root.Query<Label>().Where(l => l.text == "Piezas 7/8").First(), "una pieza bloqueada se puede elegir");
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             CheckTexts(root);
-            Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 5 piezas");
+            Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 7 piezas");
             yield return Click(mouse, Center(root, FindButton(root, "Volver")));
             Assert.IsNotNull(Object.FindAnyObjectByType<TitleScene>(), "la portada quedó vacía");
             yield return Click(mouse, Center(root, root.Q("ir-libre")));
@@ -172,7 +196,7 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
 
             // Los seis robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
-            Assert.AreEqual(9, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
+            Assert.AreEqual(19, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             Assert.IsNull(Object.FindAnyObjectByType<TitleScene>(), "la pelea de la portada sigue durante la partida");

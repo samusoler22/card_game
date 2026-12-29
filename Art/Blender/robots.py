@@ -249,6 +249,7 @@ def build_hive():
             stock(col, fore, p(0.272, -0.09, 0.665))
             anchor("Ancla_Arma", col, fore, p(0.272, -0.09, 0.665))
     anchor("Ancla_Armadura", col, torso, (0, 0, 0.80), (0.88, 1.0, 0.95))
+    sockets(col, torso, ((0, -0.175, 0.80), (0.88, 1.0, 0.95), (0, 0, 0)))
     return root
 
 

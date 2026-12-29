@@ -130,8 +130,8 @@ namespace CardGame.Core
         private static string CheckPath(MatchState state, Unit main, PieceDef bought, List<Cell> path, int extraMove)
         {
             var legs = bought != null && bought.Slot == Slot.Legs ? bought : Stats.Piece(state, main, Slot.Legs);
-            int move = main.Main.Move + PiecesMove(state, main.Owner, bought?.Id) + extraMove;
-            bool leaps = legs?.Leaps ?? false;
+            int move = Stats.BaseMove(state, main) + PiecesMove(state, main.Owner, bought?.Id) + extraMove;
+            bool leaps = Stats.IsFlying(state, main) || (legs?.Leaps ?? false);
             if (path.Count > move) return "Recorrido demasiado largo";
             var previous = main.Cell;
             for (int i = 0; i < path.Count; i++)

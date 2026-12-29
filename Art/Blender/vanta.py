@@ -111,7 +111,7 @@ def build_armor():
         armor.loft("Equipo", [(p(0.300, -0.055, 0.196), 0.010, 0.016), (p(0.300, 0.055, 0.196), 0.010, 0.016)])
         armor.loft("Blindaje", [(p(0.13, 0.115, 0.09), 0.060, 0.022), (p(0.10, 0.125, -0.10), 0.035, 0.018)])
     armor.build(col)
-    return root
+    return split(root)
 
 
 def build_thruster():

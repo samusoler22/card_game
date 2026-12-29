@@ -80,9 +80,38 @@ namespace CardGame.View
                 case Core.Passive.Sight: return $"Mira: sus ataques a {r.SightRange}+ casillas hacen +{r.SightDamage} de daño.";
                 case Core.Passive.Ram: return $"Embestida: si recorre {r.RamSteps}+ casillas, sus ataques a rivales pegados hacen +{r.RamDamage} de daño.";
                 case Core.Passive.Swarm: return $"Colonia: despliega {r.SwarmRange} casilla más lejos y sus tropas tienen +{r.SwarmHp} de vida.";
+                case Core.Passive.Duality: return $"Dualidad: un turno en Defensa (+{r.DualGuard} armadura y escudo, -{r.DualCalm} de daño) y el siguiente en Ataque (+{r.DualDamage} de daño).";
+                case Core.Passive.Flight: return $"Vuelo rasante: un turno es avión (+{r.FlightMove} movimiento, pasa sobre todo) y el siguiente francotirador (+{r.SniperRange} de alcance, +{r.SniperDamage} de daño, -{r.SniperBrake} movimiento).";
+                case Core.Passive.Dive: return $"Inmersión: si no ataca, se sumerge y los ataques guiados fallan. Al turno siguiente sale con un torpedo: +{r.TorpedoDamage} al ataque básico.";
+                case Core.Passive.Reap: return $"Cosecha: lo que golpea y queda con {r.ReapLimit} de vida o menos, cae. Repara {r.ReapRepair} por cada unidad destruida, tuya o rival.";
+                case Core.Passive.Bite: return $"Dentellada: al moverse muerde a cada rival que roza: {r.BiteDamage} de daño balístico, una vez por turno.";
+                case Core.Passive.Rebirth: return $"Renacer: la primera vez que cae, vuelve con {r.RebirthHp} de vida y hace {r.RebirthDamage} de energía a los rivales pegados.";
+                case Core.Passive.Pounce: return $"Zarpazo: si su ataque básico golpea a {r.PounceRange} casillas o menos, salta al lado y lo frena {r.PounceSlow} el turno siguiente.";
+                case Core.Passive.Web: return $"Telaraña: al moverse deja un Cepo donde estaba. Hasta {r.WebLimit} a la vez.";
+                case Core.Passive.Gravity: return $"Gravedad: después de que todos se mueven, acerca 1 casilla a los rivales que estén a {r.GravityRange} o menos.";
+                case Core.Passive.Echo: return $"Repetición: {(r.EchoTurns == 2 ? "en los turnos pares" : $"cada {r.EchoTurns} turnos")}, su primera carta de ataque se dispara dos veces.";
                 case Core.Passive.Salvage: return $"Taller: cada pieza le cuesta {r.SalvageDiscount} menos de chatarra.";
                 default: return "";
             }
+        }
+
+        /// <summary>Modo actual de un robot de dos formas, o nulo.</summary>
+        public static string Form(MatchState state, Unit unit) => Form(unit, Stats.SecondForm(state, unit));
+
+        private static string Form(Unit unit, bool second)
+        {
+            if (Stats.HasPassive(unit, Core.Passive.Duality)) return second ? "Modo Ataque" : "Modo Defensa";
+            return Stats.HasPassive(unit, Core.Passive.Flight) ? second ? "Francotirador" : "En vuelo" : null;
+        }
+
+        /// <summary>En qué anda la habilidad del robot este turno, o nulo si no cambia.</summary>
+        public static string Status(MatchState state, Unit unit)
+        {
+            if (Stats.HasForms(unit)) return $"Ahora: {Form(state, unit)} · Después: {Form(unit, !Stats.SecondForm(state, unit))}";
+            if (Stats.HasPassive(unit, Core.Passive.Rebirth)) return unit.Reborn ? "Ya renació" : "Renacer disponible";
+            if (Stats.HasPassive(unit, Core.Passive.Echo)) return Stats.Echoes(state, unit) ? "Este turno repite" : null;
+            if (Stats.HasPassive(unit, Core.Passive.Dive)) return Stats.CanSubmerge(unit) ? "Puede sumergirse" : "En la superficie";
+            return null;
         }
 
         public static string Card(CardDef c)
@@ -186,7 +215,17 @@ namespace CardGame.View
             if (catalog.Cards.TryGetValue(id, out var card)) return card.Name;
             if (catalog.Pieces.TryGetValue(id, out var piece)) return piece.Name;
             if (catalog.Mains.TryGetValue(id, out var main)) return main.Name;
-            return id == "arma_serie" ? "Arma de serie" : id;
+            switch (id)
+            {
+                case "arma_serie": return "Arma de serie";
+                case "inmersion": return "Inmersión";
+                case "cosecha": return "Cosecha";
+                case "dentellada": return "Dentellada";
+                case "renacer": return "Renacer";
+                case "gravedad": return "Gravedad";
+                case "zarpazo": return "Zarpazo";
+                default: return id;
+            }
         }
 
         /// <summary>Motivo de un fallo, para el registro.</summary>
@@ -195,10 +234,11 @@ namespace CardGame.View
             string goal = e.TargetId != 0 ? "el objetivo" : "la casilla " + e.To;
             switch (e.Reason)
             {
-                case MissReason.OutOfRange: return $"{goal} quedó a {e.Amount} casillas y alcanza {AttackOf(catalog, e.Ref).Range}";
+                case MissReason.OutOfRange: return $"{goal} quedó a {e.Amount} casillas y alcanza {e.Reach}";
                 case MissReason.Interference: return $"la Interferencia le acortó el alcance ({goal} quedó a {e.Amount} casillas)";
                 case MissReason.Obstacle: return $"un obstáculo tapaba {goal}";
                 case MissReason.Decoy: return "lo desvió un Señuelo";
+                case MissReason.Submerged: return $"{goal} estaba sumergido";
                 case MissReason.MineGone: return "la mina ya no estaba";
                 default: return AttackOf(catalog, e.Ref).Aim == Aim.Line ? "no había rivales en la línea" : "no había rivales donde apuntó";
             }
@@ -213,6 +253,7 @@ namespace CardGame.View
                 case MissReason.Interference: return "Falla: Interferencia";
                 case MissReason.Obstacle: return "Falla: tapado";
                 case MissReason.Decoy: return "Falla: Señuelo";
+                case MissReason.Submerged: return "Falla: sumergido";
                 default: return "Falla: vacío";
             }
         }
@@ -244,7 +285,9 @@ namespace CardGame.View
                 case EventType.MineDestroyed: return $"{unit(e.UnitId)} destruye la mina de {e.To} ({cause})";
                 case EventType.AttackMissed: return $"{unit(e.UnitId)} falla {cause}: {Miss(e, catalog)}";
                 case EventType.Damaged: return $"{unit(e.TargetId)} recibe {e.Amount} ({cause})";
-                case EventType.Pushed: return $"{unit(e.TargetId)} es desplazado a {e.To}";
+                case EventType.Pushed: return $"{unit(e.TargetId)} es desplazado a {e.To}{(e.Ref == null ? "" : $" ({cause})")}";
+                case EventType.Reborn: return $"{unit(e.UnitId)} renace con {e.Amount} de vida";
+                case EventType.Moved: return e.Ref == null ? null : $"{unit(e.UnitId)} salta a {e.To} ({cause})";
                 case EventType.Overload: return $"Sobrecarga de la arena: {unit(e.TargetId)} pierde {e.Amount}";
                 case EventType.Destroyed: return $"{unit(e.UnitId)} {(e.Amount > 0 ? "explota" : "destruido")}";
                 case EventType.DepotControlled: return $"{who}: controla el depósito {e.To}";

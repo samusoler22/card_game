@@ -7,7 +7,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import bpy
 from mathutils import Matrix
-import arena, armas, bastion, colibri, equipo, piezas, refuerzos, robots, tropas, vanta
+import arena, armas, bastion, colibri, equipo, piezas, prototipos, refuerzos, robots, tropas, vanta
 
 OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
 BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thruster, colibri.build,
@@ -16,6 +16,7 @@ BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thru
             *refuerzos.BUILDERS,
             *armas.BUILDERS,
             *equipo.BUILDERS,
+            *prototipos.BUILDERS,
             arena.build_table, arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot]
 
 def turn(root):
@@ -23,6 +24,8 @@ def turn(root):
     half = Matrix.Rotation(3.141592653589793, 4, "Z")
     for obj in root.children_recursive:
         obj.location = half @ obj.location
+        if obj.type == "EMPTY":
+            obj.rotation_euler = (half @ obj.rotation_euler.to_matrix().to_4x4() @ half).to_euler()
         if obj.type == "MESH":
             obj.data.transform(half)
 

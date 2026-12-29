@@ -1,5 +1,6 @@
 """Herramientas de modelado low poly. Frente = -Y, arriba = +Z, 1 unidad = 1 casilla."""
 import bpy, bmesh
+from math import radians
 from mathutils import Vector
 
 # Nombre: (color, emisión). Unity reemplaza "Equipo" y "Luz" por el color del bando.
@@ -118,21 +119,85 @@ class Part:
 
 
 def place(obj, parent, world):
-    """Ubica en coordenadas del modelo, aunque tenga padre. Ningún objeto lleva rotación; solo los anclajes llevan escala."""
+    """Ubica en coordenadas del modelo, aunque tenga padre. Solo los anclajes llevan escala o rotación."""
     obj.parent = parent
     obj["pivote"] = list(world)
     base = Vector(parent["pivote"]) if parent else Vector()
     obj.location = Vector(world) - base
 
 
-def anchor(name, collection, parent=None, at=(0, 0, 0), scale=(1, 1, 1)):
-    """Punto de enganche. La escala agranda lo que se cuelgue de él, para robots más anchos."""
+def anchor(name, collection, parent=None, at=(0, 0, 0), scale=(1, 1, 1), turn=(0, 0, 0)):
+    """Punto de enganche. La escala agranda lo que se cuelgue de él, para robots más anchos; turn lo inclina, en grados."""
     obj = bpy.data.objects.new(name, None)
     obj.empty_display_size = 0.06
     collection.objects.link(obj)
     place(obj, parent, Vector(at))
     obj.scale = scale
+    obj.rotation_euler = [radians(v) for v in turn]
     return obj
+
+
+# Dónde se apoya cada parte de una armadura sobre un torso humano.
+MOUNTS = {"Pecho": (0, -0.135, 0), "Hombro_D": (-0.255, 0, 0.165), "Hombro_I": (0.255, 0, 0.165), "Espalda": (0, 0.12, 0.05)}
+
+
+def sockets(collection, parent, chest=None, shoulder=None, back=None):
+    """Lugares propios para las partes de una armadura, cada uno (posición, escala, inclinación).
+    El hombro se da del lado izquierdo y se refleja. Lo que no se define queda donde iría en un torso humano."""
+    spots = {"Pecho": chest, "Espalda": back}
+    if shoulder:
+        (x, y, z), scale, (a, b, c) = shoulder
+        spots["Hombro_I"] = shoulder
+        spots["Hombro_D"] = ((-x, y, z), scale, (a, -b, -c))
+    for name, spot in spots.items():
+        if spot:
+            anchor("Ancla_" + name, collection, parent, *spot)
+
+
+def split(root, back=0.11):
+    """Separa una armadura en pecho, hombros y espalda, para que cada robot ubique cada parte en su cuerpo."""
+    source, = root.children
+    whole = bmesh.new()
+    whole.from_mesh(source.data)
+    groups, seen = {}, set()
+    for first in whole.verts:
+        if first in seen:
+            continue
+        island, stack = [], [first]
+        seen.add(first)
+        while stack:
+            vert = stack.pop()
+            island.append(vert)
+            for edge in vert.link_edges:
+                other = edge.other_vert(vert)
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
+        x, y, z = sum((v.co for v in island), Vector()) / len(island)
+        if y > back and (abs(x) < 0.23 or y > back + 0.04):
+            name = "Espalda"
+        elif abs(x) > 0.15 or abs(x) > 0.09 and z > 0.13:
+            name = "Hombro_I" if x > 0 else "Hombro_D"
+        else:
+            name = "Pecho"
+        groups.setdefault(name, set()).update(v.index for v in island)
+    whole.free()
+    for name, keep in groups.items():
+        bm = bmesh.new()
+        bm.from_mesh(source.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.index not in keep], context="VERTS")
+        for vert in bm.verts:
+            vert.co -= Vector(MOUNTS[name])
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        for mat in source.data.materials:
+            mesh.materials.append(mat)
+        obj = bpy.data.objects.new(name, mesh)
+        source.users_collection[0].objects.link(obj)
+        place(obj, root, MOUNTS[name])
+    bpy.data.objects.remove(source)
+    return root
 
 
 def fresh(name):

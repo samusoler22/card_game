@@ -49,6 +49,25 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
+        public void Arte_LasArmadurasSeRepartenEnElCuerpo()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<ArtSet>("Assets/Data/Arte.asset");
+            var parts = new[] { "Pecho", "Hombro_D", "Hombro_I", "Espalda" };
+            foreach (var piece in Asset.ToCatalog().Pieces.Values.Where(p => p.Slot == Slot.Armor))
+            {
+                var names = art.Find(piece.Id).transform.Cast<Transform>().Select(t => t.name).ToList();
+                CollectionAssert.IsSubsetOf(names, parts, piece.Id);
+                CollectionAssert.Contains(names, "Pecho", piece.Id);
+            }
+            // Los que no tienen torso humano dicen dónde va cada parte.
+            foreach (var id in new[] { "nautilo", "pirana", "nemea", "orbita" })
+                foreach (var part in parts)
+                    Assert.IsTrue(art.Find(id).GetComponentsInChildren<Transform>().Any(t => t.name == "Ancla_" + part), id + ": falta el lugar de " + part);
+            Assert.AreEqual(4, art.Find("nemea").GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Ancla_Pierna")));
+            Assert.AreEqual(6, art.Find("tejedora").GetComponentsInChildren<Transform>().Count(t => t.name.StartsWith("Ancla_Pierna")));
+        }
+
+        [Test]
         public void Textos_TodasLasCartasYPiezasTienenDescripcion()
         {
             var catalog = Catalog.Default();

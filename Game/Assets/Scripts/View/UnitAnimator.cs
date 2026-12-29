@@ -7,12 +7,19 @@ namespace CardGame.View
     public sealed class UnitAnimator : MonoBehaviour
     {
         /// <summary>Los que marchan con pasos pesados en vez de deslizarse.</summary>
-        public static bool IsHeavy(string id) => id == "bastion" || id == "ariete" || id == "forja";
+        public static bool IsHeavy(string id) => id == "bastion" || id == "ariete" || id == "forja" || id == "orbita";
+        /// <summary>Los que no tocan el piso.</summary>
+        public static bool Hovers(string id) => id == "colibri" || id == "nodriza" || id == "avispa" || id == "nautilo" || id == "parca" || id == "pirana";
+        /// <summary>Los que dejan una estela al moverse.</summary>
+        public static bool Trails(string id) => id == "vanta" || id == "azor" || id == "brasa" || id == "parca";
+
+        public const string FirstPart = "Forma1", SecondPart = "Forma2";
 
         private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight"), RevealBase = Shader.PropertyToID("_RevealBase");
 
         private readonly Dictionary<string, (Transform part, Vector3 position, Quaternion rotation)> _parts = new Dictionary<string, (Transform, Vector3, Quaternion)>();
-        private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>();
+        private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>(), _screws = new List<Transform>();
+        private readonly List<(Transform part, bool second, Vector3 size)> _forms = new List<(Transform, bool, Vector3)>();
         private readonly List<string> _legs = new List<string>();
         private Transform _body;
         private Renderer[] _renderers;
@@ -24,6 +31,18 @@ namespace CardGame.View
         private Color _color;
         private float _stride, _rest, _trailClock, _soles;
         private readonly List<(Transform part, Vector3 size, float age)> _pops = new List<(Transform, Vector3, float)>();
+
+        /// <summary>Forma que muestra un robot de dos formas; los demás la ignoran.</summary>
+        public bool Second;
+
+        /// <summary>Bajo el piso, con solo el periscopio a la vista.</summary>
+        public bool Submerged;
+
+        /// <summary>Cuánto se eleva en vuelo.</summary>
+        public float Soar = 0.3f;
+        private const float DiveDepth = 0.92f;
+        private float _form, _sink, _lift;
+        private bool _bird, _spider;
 
         /// <summary>De 0 a 1: vencido, con el cuerpo caído hacia adelante.</summary>
         public float Slump;
@@ -41,8 +60,12 @@ namespace CardGame.View
             _last = transform.position;
             _block = new MaterialPropertyBlock();
             transform.rotation = Quaternion.Euler(0, yaw, 0);
-            foreach (var part in body.GetComponentsInChildren<Transform>())
+            _bird = body.name == "azor";
+            foreach (var part in body.GetComponentsInChildren<Transform>(true))
             {
+                if (part.name.StartsWith("Turbina")) _screws.Add(part);
+                if (part.name.StartsWith("Pata_M")) _spider = true;
+                if (part.name.StartsWith(FirstPart) || part.name.StartsWith(SecondPart)) _forms.Add((part, part.name.StartsWith(SecondPart), part.localScale));
                 _parts[part.name] = (part, part.localPosition, part.localRotation);
                 if (part.name.StartsWith("Helice")) _rotors.Add(part);
                 if (part.name.StartsWith("Rueda")) _wheels.Add(part);
@@ -72,11 +95,18 @@ namespace CardGame.View
         /// <summary>Hay que llamarlo al agregar o quitar partes.</summary>
         public void Refresh()
         {
-            _renderers = _body.GetComponentsInChildren<Renderer>();
+            _renderers = _body.GetComponentsInChildren<Renderer>(true);
             Apply();
         }
 
         public Transform Part(string name) => _parts.TryGetValue(name, out var entry) ? entry.part : null;
+
+        public List<string> PartsNamed(string prefix)
+        {
+            var names = new List<string>();
+            foreach (var name in _parts.Keys) if (name.StartsWith(prefix)) names.Add(name);
+            return names;
+        }
 
         /// <summary>De dónde sale el disparo: del arma si el modelo tiene una.</summary>
         public Vector3 Muzzle => Part("Ancla_Arma") is Transform gun ? gun.position + _body.forward * 0.25f : transform.position + Vector3.up * 0.5f;
@@ -89,6 +119,9 @@ namespace CardGame.View
 
         public void Recoil() => _recoil = 1;
         public void Hit() => _flash = 1;
+
+        /// <summary>Vuelve a materializarse desde cero.</summary>
+        public void Rekindle() => _reveal = 0;
 
         /// <summary>Se deshace en luz.</summary>
         public void Dissolve() => _vanishing = true;
@@ -117,7 +150,12 @@ namespace CardGame.View
             var local = transform.InverseTransformDirection(_velocity);
             float time = Time.time + _phase, breath = Mathf.Sin(time * 2.1f), moving = Mathf.Clamp01(_velocity.magnitude / 2);
             _body.localRotation = Quaternion.Euler(local.z * 7f - _recoil * 5, 0, -local.x * 7f);
-            _body.localPosition = new Vector3(0, _flies ? Mathf.Sin(time * 2.6f) * 0.035f : 0, -_recoil * 0.05f);
+            _sink = Mathf.MoveTowards(_sink, Submerged ? 1 : 0, dt * 1.8f);
+            _lift = Mathf.MoveTowards(_lift, _bird && !Second ? 1 : 0, dt * 1.6f);
+            float bob = _flies || _bird ? Mathf.Sin(time * 2.6f) * 0.035f * (_flies ? 1 : _lift) : 0;
+            _body.localPosition = new Vector3(0, bob + Mathf.SmoothStep(0, Soar, _lift) * (1 - Slump) - Mathf.SmoothStep(0, DiveDepth, _sink), -_recoil * 0.05f);
+            Morph(dt);
+            Swim(time, moving);
 
             Turn("Cabeza", -moving * 8 + Slump * 26, Mathf.Sin(time * 0.9f + 1) * 7 * (1 - Slump), Slump * 8);
             if (_heavy) Stomp(dt, moving, breath);
@@ -125,11 +163,35 @@ namespace CardGame.View
             Grow(dt);
             Turn("Grua", 0, Mathf.Sin(time * 0.8f) * 14, 0);
             // Trote: se mueven juntas las patas opuestas (delantera derecha con trasera izquierda).
-            foreach (var leg in _legs) Turn(leg, Mathf.Sin(time * 16 + (leg == "Pata_AD" || leg == "Pata_TI" ? 0 : Mathf.PI)) * 26 * moving, 0, 0);
+            foreach (var leg in _legs) Turn(leg, Mathf.Sin(time * 16 + (leg == "Pata_AD" || leg == (_spider ? "Pata_TD" : "Pata_TI") || leg == "Pata_MI" ? 0 : Mathf.PI)) * (_spider ? 13 : 26) * moving, 0, 0);
             foreach (var wheel in _wheels) wheel.Rotate(local.z * 600 * dt, 0, 0, Space.Self);
             foreach (var halo in _halos) halo.Rotate(0, 50 * dt, 0, Space.Self);
             foreach (var rotor in _rotors) rotor.Rotate(0, 1400 * dt, 0, Space.Self);
             Apply();
+        }
+
+        /// <summary>Primero se pliega lo de una forma y después se despliega lo de la otra.</summary>
+        private void Morph(float dt)
+        {
+            float target = Second ? 1 : 0;
+            if (_forms.Count == 0 || _form == target) return;
+            _form = Mathf.MoveTowards(_form, target, dt * 2.2f);
+            foreach (var (part, second, size) in _forms)
+            {
+                float open = Mathf.Clamp01(second ? _form * 2 - 1 : 1 - _form * 2);
+                part.gameObject.SetActive(open > 0.01f);
+                part.localScale = size * Mathf.SmoothStep(0, 1, open);
+            }
+        }
+
+        /// <summary>Alas, cola y hélice: aletean solas y más rápido al moverse.</summary>
+        private void Swim(float time, float moving)
+        {
+            float beat = _bird ? Mathf.Lerp(2, 9, _lift) : 3 + moving * 5, flap = Mathf.Sin(time * beat) * (_bird ? 4 + 14 * _lift : 8 + 6 * moving) * (1 - Slump);
+            Turn("Ala_D", 0, 0, flap - Slump * 40);
+            Turn("Ala_I", 0, 0, -flap + Slump * 40);
+            Turn("Cola", 0, Mathf.Sin(time * (3 + moving * 9)) * (6 + 14 * moving), 0);
+            foreach (var screw in _screws) screw.Rotate(0, 0, (200 + 1200 * moving) * Time.deltaTime, Space.Self);
         }
 
         /// <summary>Se desliza con las piernas en posición de carrera.</summary>

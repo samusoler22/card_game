@@ -39,11 +39,11 @@ namespace CardGame.Core
     {
         PieceEquipped, EffectApplied, EffectResisted, Repaired, Deployed, DeployCancelled,
         Moved, MoveBlocked, MineTriggered, MineDestroyed, AttackFired, AttackMissed, Damaged, Pushed,
-        Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded, PieceUpgraded
+        Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded, PieceUpgraded, Reborn
     }
 
     /// <summary>Por qué falló un ataque.</summary>
-    public enum MissReason { None, OutOfRange, Interference, Obstacle, Decoy, Empty, MineGone }
+    public enum MissReason { None, OutOfRange, Interference, Obstacle, Decoy, Empty, MineGone, Submerged }
 
     /// <summary>Algo que pasó al resolver el turno. La vista los anima en orden.</summary>
     public sealed class GameEvent
@@ -57,7 +57,9 @@ namespace CardGame.Core
         public int Amount;
         /// <summary>Solo en AttackMissed. Amount lleva la distancia al objetivo.</summary>
         public MissReason Reason;
-        /// <summary>Carta, pieza o efecto que lo causó.</summary>
+        /// <summary>Solo en AttackMissed: hasta dónde llegaba el ataque, sin contar la Interferencia.</summary>
+        public int Reach;
+        /// <summary>Carta, pieza, habilidad o efecto que lo causó.</summary>
         public string Ref;
 
         public override string ToString() =>
