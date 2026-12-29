@@ -15,6 +15,7 @@ namespace CardGame.View
     {
         public ContentAsset Content;
         public ArtSet Art;
+        public SoundSet Sounds;
         public Font BodyFont, BoldFont;
         public Camera BoardCamera;
 
@@ -37,6 +38,7 @@ namespace CardGame.View
         private void Start()
         {
             _catalog = Content.ToCatalog();
+            SoundPlayer.Create(Sounds, transform);
             _tournament = new Tournament(_catalog, Progress.Wins);
             _freeEditors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout)).ToArray();
             _tournamentEditors = _catalog.StarterLoadouts.ConvertAll(loadout => new LoadoutEditor(_catalog, loadout, _tournament)).ToArray();
@@ -133,6 +135,7 @@ namespace CardGame.View
             var hangar = new HangarScreen(_catalog, _editors[_loadout], _portraits, _free ? "Modo libre" : "Torneo", ShowSelection);
             _root.Add(hangar.Root.Appear());
             _screen = "hangar";
+            Sound.Music(Track.Menu);
         }
 
         public void StartMatch(int seed)
@@ -145,6 +148,7 @@ namespace CardGame.View
             var keys = new Shortcuts();
             var hud = new MatchHud(_portraits, keys);
             hud.HelpClicked += ShowHelp;
+            hud.OptionsClicked += ShowOptions;
             hud.MenuClicked += ShowSelection;
             _root.Add(hud.Root);
             Match = new GameObject("Partida").AddComponent<MatchController>();
@@ -154,6 +158,8 @@ namespace CardGame.View
         private void ShowResult(Outcome outcome)
         {
             var rival = _catalog.Rivals[_rival];
+            Sound.Music(Track.None);
+            Sound.Play(outcome == Outcome.Player0Wins ? Cue.Victory : Cue.Defeat, 0.2f);
             VisualElement prize = null;
             if (!_free && outcome == Outcome.Player0Wins && _tournament.Win(_rival))
             {
@@ -198,16 +204,41 @@ namespace CardGame.View
 
         private void ShowOptions()
         {
-            Dialog("Opciones", Palette.Mine, "Reducir movimiento deja quietos a los robots del menú y quita el crecimiento de las cartas, la caída de las barras, el desplazamiento de los números y el temblor de la cámara.", true,
-                Ui.Button("Reducir movimiento: " + (Preferences.LessMotion ? "sí" : "no"), () =>
-                {
-                    Preferences.LessMotion = !Preferences.LessMotion;
-                    _root.Q("dialogo")?.RemoveFromHierarchy();
-                    ShowOptions();
-                }, Preferences.LessMotion ? Palette.Scrap : (Color?)null));
+            var volumes = Ui.Box().Gap(18).With(
+                Level("Volumen general", "general", Preferences.Master),
+                Level("Música", "musica", Preferences.Music),
+                Level("Efectos", "efectos", Preferences.Effects));
+            volumes.Add(Ui.Text("Reducir movimiento deja quietos a los robots del menú y quita el crecimiento de las cartas, la caída de las barras, el desplazamiento de los números y el temblor de la cámara.", Ui.Body, Palette.Muted).Gap(18));
+            Button motion = null;
+            string Motion() => "Reducir movimiento: " + (Preferences.LessMotion ? "sí" : "no");
+            motion = Ui.Button(Motion(), () => { Preferences.LessMotion = !Preferences.LessMotion; motion.text = Motion(); });
+            Dialog("Opciones", Palette.Mine, volumes, true, motion);
         }
 
-        private void Dialog(string title, Color color, string body, bool closable, params Button[] buttons)
+        /// <summary>Volumen con botones, para poder cambiarlo también con el teclado.</summary>
+        private static VisualElement Level(string title, string name, Preferences.Volume volume)
+        {
+            var bars = Ui.Box(row: true).Gap(0, 12);
+            var number = Ui.Text("", Ui.Strong, bold: true).Size(64).Gap(0, 14);
+            Button less = null, more = null;
+            void Draw()
+            {
+                bars.Clear();
+                for (int i = 0; i < 10; i++) bars.Add(Ui.Box(i < volume.Level ? Palette.Mine : Palette.Line).Size(22, 20).Gap(0, 4));
+                number.text = volume.Level * 10 + " %";
+                less.SetEnabled(volume.Level > 0);
+                more.SetEnabled(volume.Level < 10);
+            }
+            Button Step(string sign, int change) => Named(Ui.Button(sign, () => { volume.Level += change; Draw(); }, size: Ui.Title).Size(56, 48), name + (change > 0 ? "-mas" : "-menos"));
+            less = Step("-", -1);
+            more = Step("+", 1);
+            Draw();
+            return Ui.Row(Ui.Text(title, Ui.Strong, bold: true).Size(190), less, bars, number, more).Gap(6);
+        }
+
+        private void Dialog(string title, Color color, string body, bool closable, params Button[] buttons) => Dialog(title, color, Ui.Text(body, Ui.Strong).Gap(14), closable, buttons);
+
+        private void Dialog(string title, Color color, VisualElement body, bool closable, params Button[] buttons)
         {
             var shade = Named(Ui.Layer(), "dialogo");
             shade.pickingMode = PickingMode.Position;
@@ -221,7 +252,7 @@ namespace CardGame.View
             var row = Ui.Row().Gap(24);
             if (closable) row.Add(Ui.Button(color == Palette.Bad ? "Cancelar" : "Entendido", Close, color == Palette.Bad ? (Color?)null : Palette.Good));
             row.With(buttons);
-            shade.Add(Ui.Box(padding: 34).Size(860).Skin(Palette.Panel, color, 2, 22).With(Ui.Text(title, 38, color, true), Ui.Text(body, Ui.Strong).Gap(14), row).Appear());
+            shade.Add(Ui.Box(padding: 34).Size(860).Skin(Palette.Panel, color, 2, 22).With(Ui.Text(title, 38, color, true), body, row).Appear());
             if (closable) shade.RegisterCallback<NavigationCancelEvent>(_ => Close());
             _root.Add(shade);
             shade.schedule.Execute(() => row.Q<Button>()?.Focus());

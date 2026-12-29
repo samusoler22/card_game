@@ -246,6 +246,20 @@ namespace CardGame.Core.Tests
             }
         }
 
+        [Test]
+        public void Sonidos_CadaMomentoTieneArchivo()
+        {
+            var sounds = AssetDatabase.LoadAssetAtPath<SoundSet>("Assets/Data/Sonidos.asset");
+            foreach (Cue cue in System.Enum.GetValues(typeof(Cue)))
+            {
+                var effect = sounds.Of(cue);
+                Assert.IsTrue(effect != null && effect.Clips.Count > 0 && effect.Clips.All(clip => clip != null), "sin sonido: " + cue);
+                Assert.Greater(effect.Volume, 0, cue.ToString());
+            }
+            foreach (Track track in System.Enum.GetValues(typeof(Track)))
+                if (track != Track.None) Assert.IsNotNull(sounds.Of(track)?.Clip, "sin música: " + track);
+        }
+
         private static string MissText(Scenario s, MissReason expected)
         {
             s.Resolve();

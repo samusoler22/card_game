@@ -20,6 +20,7 @@ namespace CardGame.PlayTests
         [SetUp]
         public void SeparateSaves()
         {
+            Sound.Muted = true;
             _prefix = LoadoutEditor.SavePrefix;
             LoadoutEditor.SavePrefix = "pruebas.";
             DeleteSaves();
@@ -28,6 +29,7 @@ namespace CardGame.PlayTests
         [TearDown]
         public void RestoreSaves()
         {
+            Sound.Muted = false;
             DeleteSaves();
             LoadoutEditor.SavePrefix = _prefix;
         }
@@ -103,6 +105,17 @@ namespace CardGame.PlayTests
             // El menú principal lleva a cada modo, y Escape vuelve.
             CheckTexts(root);
             Assert.IsNull(FindButton(root, "Jugar"), "el menú principal no elige partida");
+            Assert.AreEqual(Track.Menu, Sound.Playing);
+            // Los volúmenes se cambian de a un paso y se dejan como estaban.
+            int level = Preferences.Music.Level;
+            yield return Click(mouse, Center(root, root.Q("opciones")));
+            CheckTexts(root);
+            yield return Click(mouse, Center(root, root.Q(level > 0 ? "musica-menos" : "musica-mas")));
+            int changed = Preferences.Music.Level;
+            yield return Click(mouse, Center(root, root.Q(level > 0 ? "musica-mas" : "musica-menos")));
+            Assert.AreEqual(1, Mathf.Abs(changed - level), "el volumen no cambió");
+            Assert.AreEqual(level, Preferences.Music.Level);
+            yield return Click(mouse, Center(root, FindButton(root, "Entendido")));
             yield return Click(mouse, Center(root, root.Q("ir-torneo")));
             CheckTexts(root);
             // En el torneo recién empezado, lo que guarda cada rival no se puede elegir.
@@ -153,6 +166,7 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "los robots del menú siguen gastando durante la partida");
+            Assert.AreEqual(Track.Battle, Sound.Playing);
             app.Match.StepSeconds = 0;
             var own = app.Match.State.Players[0];
             Assert.Contains("mortero_nova", own.Hangar);

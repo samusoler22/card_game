@@ -170,6 +170,7 @@ namespace CardGame.View
             // Solo al entrar: si se cambió una opción, la pantalla ya estaba a la vista.
             if (_screen != screen) page.Appear();
             _screen = screen;
+            Sound.Music(Track.Menu);
             // El foco recién se puede dar cuando el elemento ya está ubicado.
             page.schedule.Execute(() => (page.Q(focus) ?? page.Q("jugar"))?.Focus());
         }

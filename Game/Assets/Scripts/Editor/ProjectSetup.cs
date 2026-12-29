@@ -17,6 +17,8 @@ namespace CardGame.EditorTools
         public const string ModelsFolder = "Assets/Art/Models/";
         public const string CardsFolder = "Assets/Art/Cards/";
         private const string ArtPath = "Assets/Data/Arte.asset";
+        public const string AudioFolder = "Assets/Audio/";
+        private const string SoundsPath = "Assets/Data/Sonidos.asset";
         private const string DustPath = "Assets/Data/Polvo.mat";
         private const string LookPath = "Assets/Data/Imagen.asset";
         private const string ThemePath = "Assets/Data/Tema.tss";
@@ -75,6 +77,40 @@ namespace CardGame.EditorTools
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
             return art;
+        }
+
+        /// <summary>Asigna los archivos de Audio a cada momento por su nombre, sin pisar volúmenes ya ajustados.</summary>
+        [MenuItem("CardGame/Actualizar catálogo de sonido")]
+        public static SoundSet UpdateSounds()
+        {
+            var set = AssetDatabase.LoadAssetAtPath<SoundSet>(SoundsPath);
+            if (set == null)
+            {
+                set = ScriptableObject.CreateInstance<SoundSet>();
+                AssetDatabase.CreateAsset(set, SoundsPath);
+            }
+            var clips = new List<AudioClip>();
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { AudioFolder.TrimEnd('/') }))
+                clips.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)));
+            clips.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            foreach (Cue cue in System.Enum.GetValues(typeof(Cue)))
+            {
+                var effect = set.Of(cue);
+                if (effect == null) set.Effects.Add(effect = new SoundSet.Effect { Cue = cue });
+                effect.Name = cue.ToString();
+                effect.Clips = clips.FindAll(clip => clip.name.StartsWith(cue + "_"));
+            }
+            foreach (Track track in System.Enum.GetValues(typeof(Track)))
+            {
+                if (track == Track.None) continue;
+                var music = set.Of(track);
+                if (music == null) set.Tracks.Add(music = new SoundSet.Music { Track = track });
+                music.Name = track.ToString();
+                music.Clip = clips.Find(clip => clip.name == track.ToString());
+            }
+            EditorUtility.SetDirty(set);
+            AssetDatabase.SaveAssets();
+            return set;
         }
 
         /// <summary>Brillo, contraste y viñeta. Se crea una vez y después se ajusta a mano.</summary>
@@ -191,6 +227,7 @@ namespace CardGame.EditorTools
             var app = document.gameObject.AddComponent<GameApp>();
             app.Content = content;
             app.Art = art;
+            app.Sounds = UpdateSounds();
             app.BodyFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/ChakraPetch-Medium.ttf");
             app.BoldFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/ChakraPetch-Bold.ttf");
             app.BoardCamera = camera;

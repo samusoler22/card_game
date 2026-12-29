@@ -84,7 +84,7 @@ Todavía no hay una versión para descargar: se juega desde Unity.
 | `Espacio` | Resolver el turno |
 | `Esc` | Cancelar |
 
-En **Opciones** se puede reducir el movimiento de la interfaz y la cámara.
+En **Opciones** se ajustan los volúmenes y se puede reducir el movimiento de la interfaz y la cámara.
 
 ## Cómo está hecho
 
@@ -102,10 +102,12 @@ En **Opciones** se puede reducir el movimiento de la interfaz y la cámara.
 - [x] Reglas completas, IA y tres rivales
 - [x] Modelos, ilustraciones, interfaz y animaciones
 - [x] Torneo con desbloqueos y modo libre
-- [ ] Sonido, tutorial y versiones para Mac y Windows
+- [x] Sonido y música
+- [ ] Cámara de acción, tutorial y versiones para Mac y Windows
 - [ ] Partidas online
 
 ## Créditos
 
 Inspirado en *Custom Robo*, con nombres, robots y diseños originales. Tipografía
-[Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch), con licencia OFL.
+[Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch), con licencia OFL. Efectos de Kenney y hc, y música de
+SRG774 y MintoDog, todo con licencia CC0: ver el [detalle](Game/Assets/Audio/CREDITOS.md).

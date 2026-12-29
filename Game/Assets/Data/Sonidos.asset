@@ -1,0 +1,278 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06ef4f10ba0ad42fc8959246ac402f84, type: 3}
+  m_Name: Sonidos
+  m_EditorClassIdentifier: CardGame.View::CardGame.View.SoundSet
+  Effects:
+  - Name: Hover
+    Cue: 0
+    Clips:
+    - {fileID: 8300000, guid: ec8b8cc7a196a4362b91f5ab27918ac3, type: 3}
+    Volume: 0.22
+    Pitch: 1
+    Spread: 0.04
+    Seconds: 0
+  - Name: Click
+    Cue: 1
+    Clips:
+    - {fileID: 8300000, guid: 469e699055e844c1da571b7409feb00a, type: 3}
+    Volume: 0.86
+    Pitch: 1
+    Spread: 0.05
+    Seconds: 0
+  - Name: Error
+    Cue: 2
+    Clips:
+    - {fileID: 8300000, guid: 84ab5e38415f849d98ab3e96d631f4c9, type: 3}
+    Volume: 0.51
+    Pitch: 1
+    Spread: 0.02
+    Seconds: 0
+  - Name: Card
+    Cue: 3
+    Clips:
+    - {fileID: 8300000, guid: 465291d7c536a410bb9e7b6f8f270db0, type: 3}
+    - {fileID: 8300000, guid: 42cff89d7e1fd4e85910dae2e20bfbca, type: 3}
+    - {fileID: 8300000, guid: fb25261c34d334c93a0031d8f5203d1a, type: 3}
+    Volume: 0.56
+    Pitch: 1
+    Spread: 0.06
+    Seconds: 0
+  - Name: Buy
+    Cue: 4
+    Clips:
+    - {fileID: 8300000, guid: 1fb439d346be346d0bbf15dbac49c933, type: 3}
+    Volume: 0.22
+    Pitch: 1
+    Spread: 0.02
+    Seconds: 0
+  - Name: Resolve
+    Cue: 5
+    Clips:
+    - {fileID: 8300000, guid: df6b780fb41ac42b7b653dbeb5e4e349, type: 3}
+    Volume: 0.37
+    Pitch: 1
+    Spread: 0.02
+    Seconds: 0
+  - Name: Turn
+    Cue: 6
+    Clips:
+    - {fileID: 8300000, guid: 5ec9febdd90ba44389ecc4f60386c8ae, type: 3}
+    Volume: 0.47
+    Pitch: 1
+    Spread: 0.01
+    Seconds: 0
+  - Name: Ballistic
+    Cue: 7
+    Clips:
+    - {fileID: 8300000, guid: f4022bad2b7b3492798c3e639f9e8a77, type: 3}
+    Volume: 0.42
+    Pitch: 1.7
+    Spread: 0.08
+    Seconds: 0.35
+  - Name: Energy
+    Cue: 8
+    Clips:
+    - {fileID: 8300000, guid: 43411ea94190b4630a66c3617fadd7b9, type: 3}
+    - {fileID: 8300000, guid: 4b06d18663a5640a0afc694085a69de0, type: 3}
+    - {fileID: 8300000, guid: 60ee83fe8845b4c798f56085a7ce8279, type: 3}
+    - {fileID: 8300000, guid: 68a896e2662be4415b5aa5419a92e0b0, type: 3}
+    - {fileID: 8300000, guid: 28165222ac55c40b4a435df9634bf7f0, type: 3}
+    Volume: 0.33
+    Pitch: 1
+    Spread: 0.08
+    Seconds: 0
+  - Name: Beam
+    Cue: 9
+    Clips:
+    - {fileID: 8300000, guid: b8bdbd1c648994587ab852cf30b5c44c, type: 3}
+    - {fileID: 8300000, guid: eaaac05a2daa74934a12d945822d2368, type: 3}
+    - {fileID: 8300000, guid: 942470bb7800848fe920c4c1ab688b84, type: 3}
+    Volume: 0.45
+    Pitch: 0.95
+    Spread: 0.05
+    Seconds: 0
+  - Name: Mortar
+    Cue: 10
+    Clips:
+    - {fileID: 8300000, guid: 5c753d406e2d745a380ea1081bd4da78, type: 3}
+    Volume: 0.38
+    Pitch: 1.3
+    Spread: 0.05
+    Seconds: 0
+  - Name: Impact
+    Cue: 11
+    Clips:
+    - {fileID: 8300000, guid: 6cabf2f49143749fea5d30ba541e8478, type: 3}
+    - {fileID: 8300000, guid: 5bf19bac8a15849329ff97fa4b3704c6, type: 3}
+    - {fileID: 8300000, guid: c122b356c3031476ba42c3e363e36cec, type: 3}
+    - {fileID: 8300000, guid: d91e27279284f41708cb31cc47d528f9, type: 3}
+    - {fileID: 8300000, guid: 3da216656f680442197f0e3925ddfcd7, type: 3}
+    Volume: 0.63
+    Pitch: 1
+    Spread: 0.1
+    Seconds: 0
+  - Name: Explosion
+    Cue: 12
+    Clips:
+    - {fileID: 8300000, guid: f66efbde053ce4667a31c1a9fd8b0ee0, type: 3}
+    - {fileID: 8300000, guid: 2676a7dd2c97747d1a8648b58f26a7d8, type: 3}
+    - {fileID: 8300000, guid: f583207ca2f3a42798ae353106da29bc, type: 3}
+    Volume: 0.72
+    Pitch: 1
+    Spread: 0.08
+    Seconds: 0
+  - Name: Destroyed
+    Cue: 13
+    Clips:
+    - {fileID: 8300000, guid: 704cf0144446f4529ab12fac8c74abb1, type: 3}
+    Volume: 0.82
+    Pitch: 0.9
+    Spread: 0.05
+    Seconds: 0
+  - Name: Miss
+    Cue: 14
+    Clips:
+    - {fileID: 8300000, guid: 89f1d4f24c1b74f408c35bf9b63327a3, type: 3}
+    Volume: 0.13
+    Pitch: 1
+    Spread: 0.03
+    Seconds: 0
+  - Name: Overload
+    Cue: 15
+    Clips:
+    - {fileID: 8300000, guid: d6473fa94dbcd4b298ee8ff12187f376, type: 3}
+    - {fileID: 8300000, guid: 20a32bdd49771433b8a69d0b5c28a529, type: 3}
+    Volume: 0.23
+    Pitch: 1
+    Spread: 0.05
+    Seconds: 0
+  - Name: Shield
+    Cue: 16
+    Clips:
+    - {fileID: 8300000, guid: 965965fc98d614215adbff16da3878a7, type: 3}
+    - {fileID: 8300000, guid: b5fb18ef9543c4067a79683e03dd94be, type: 3}
+    - {fileID: 8300000, guid: 5e2877f26ef6b43a097182295556a0e1, type: 3}
+    Volume: 0.17
+    Pitch: 1
+    Spread: 0.05
+    Seconds: 0
+  - Name: Boost
+    Cue: 17
+    Clips:
+    - {fileID: 8300000, guid: 67e319d1174eb4982a89d4bee69ff5b2, type: 3}
+    - {fileID: 8300000, guid: 38bfd37ab5e9347a8856ac5c0230f610, type: 3}
+    Volume: 0.38
+    Pitch: 1
+    Spread: 0.03
+    Seconds: 0
+  - Name: Weaken
+    Cue: 18
+    Clips:
+    - {fileID: 8300000, guid: 42e0694af79f146a398c747dc4243c22, type: 3}
+    - {fileID: 8300000, guid: 1e1b2c134094e4dfcb6b175ae77f4899, type: 3}
+    - {fileID: 8300000, guid: aeb4c2a23da0b404cbcef5d33304c33a, type: 3}
+    Volume: 0.31
+    Pitch: 0.9
+    Spread: 0.04
+    Seconds: 0
+  - Name: Repair
+    Cue: 19
+    Clips:
+    - {fileID: 8300000, guid: 60086e174b4f94140a91380574c15d25, type: 3}
+    - {fileID: 8300000, guid: 50a9b075fa22f4af7b2ccd993ca8d8a0, type: 3}
+    Volume: 0.33
+    Pitch: 1
+    Spread: 0.03
+    Seconds: 0
+  - Name: Equip
+    Cue: 20
+    Clips:
+    - {fileID: 8300000, guid: 5e49cfef842ca434cab33a4faa29be1b, type: 3}
+    - {fileID: 8300000, guid: 5387d326fb1444dbbade4991b0a858ab, type: 3}
+    - {fileID: 8300000, guid: f568b02084be144d98552caebf97360d, type: 3}
+    Volume: 0.65
+    Pitch: 1
+    Spread: 0.06
+    Seconds: 0
+  - Name: Deploy
+    Cue: 21
+    Clips:
+    - {fileID: 8300000, guid: 804ff4a76370a4f5cb980dd100f42b0b, type: 3}
+    - {fileID: 8300000, guid: b0ac696c6fdd944b9821e38b44821fad, type: 3}
+    - {fileID: 8300000, guid: c2cc8bf048931475396da96639253a49, type: 3}
+    Volume: 0.25
+    Pitch: 1
+    Spread: 0.04
+    Seconds: 0
+  - Name: Depot
+    Cue: 22
+    Clips:
+    - {fileID: 8300000, guid: 6b23f35aa27a74cb0851daae973681e8, type: 3}
+    Volume: 0.12
+    Pitch: 1
+    Spread: 0.02
+    Seconds: 0
+  - Name: Step
+    Cue: 23
+    Clips:
+    - {fileID: 8300000, guid: a08209493dc5a4528976cad2dbfe732c, type: 3}
+    Volume: 0.86
+    Pitch: 0.9
+    Spread: 0.08
+    Seconds: 0
+  - Name: Glide
+    Cue: 24
+    Clips:
+    - {fileID: 8300000, guid: 4b32ccca9f4f044ef9b2e9fe661a5294, type: 3}
+    - {fileID: 8300000, guid: 113cef7c063ac4789bb4d0c15e90e679, type: 3}
+    Volume: 0.37
+    Pitch: 1.2
+    Spread: 0.06
+    Seconds: 0.45
+  - Name: Troop
+    Cue: 25
+    Clips:
+    - {fileID: 8300000, guid: 4ea97044221514348980b302ce954e88, type: 3}
+    Volume: 0.17
+    Pitch: 1.2
+    Spread: 0.08
+    Seconds: 0.35
+  - Name: Victory
+    Cue: 26
+    Clips:
+    - {fileID: 8300000, guid: 5c398ac436ca1434d86b22e046e6b350, type: 3}
+    Volume: 0.51
+    Pitch: 1
+    Spread: 0
+    Seconds: 0
+  - Name: Defeat
+    Cue: 27
+    Clips:
+    - {fileID: 8300000, guid: 243d6b0f4b57f4881a82d59b228806e8, type: 3}
+    Volume: 0.32
+    Pitch: 0.6
+    Spread: 0
+    Seconds: 0
+  Tracks:
+  - Name: Menu
+    Track: 1
+    Clip: {fileID: 8300000, guid: 62f388a4121ea4b9ca95b37ab8024a83, type: 3}
+    Volume: 0.8
+  - Name: Battle
+    Track: 2
+    Clip: {fileID: 8300000, guid: bbdb5f8c54d1d499e83dad7180fa9cb3, type: 3}
+    Volume: 0.26
+  - Name: Final
+    Track: 3
+    Clip: {fileID: 8300000, guid: 7e98495e22bee4875b0e6cf32c7f232d, type: 3}
+    Volume: 0.8

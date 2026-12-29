@@ -14,7 +14,7 @@ namespace CardGame.View
 
         public event Action<int> CardClicked;
         public event Action<string> PieceClicked;
-        public event Action AttackClicked, ClearClicked, ConfirmClicked, MulliganClicked, ThreatsClicked, SpeedClicked, HelpClicked, MenuClicked;
+        public event Action AttackClicked, ClearClicked, ConfirmClicked, MulliganClicked, ThreatsClicked, SpeedClicked, HelpClicked, OptionsClicked, MenuClicked;
 
         public readonly VisualElement Root = Ui.Layer();
         private readonly VisualElement _overlay = Ui.Layer(), _mine, _rival, _hand, _actions, _phases;
@@ -54,7 +54,7 @@ namespace CardGame.View
             _turn = Ui.Text("", 26, bold: true).Size(334);
             _phases = Ui.Row();
             _speed = Ui.Button("x1", () => SpeedClicked?.Invoke(), icon: Icon.Speed, size: Ui.Body);
-            var menu = Ui.Row(_speed, Ui.Button("Cómo se juega", () => HelpClicked?.Invoke(), size: Ui.Body), Ui.Button("Salir", () => MenuClicked?.Invoke(), size: Ui.Body));
+            var menu = Ui.Row(_speed, Ui.Button("Cómo se juega", () => HelpClicked?.Invoke(), size: Ui.Body), Ui.Button("Opciones", () => OptionsClicked?.Invoke(), size: Ui.Body), Ui.Button("Salir", () => MenuClicked?.Invoke(), size: Ui.Body));
             foreach (var button in menu.Children()) button.focusable = false;
             top.With(_turn, _phases, menu);
 

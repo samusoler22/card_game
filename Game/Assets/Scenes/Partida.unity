@@ -181,6 +181,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1075439014}
   - component: {fileID: 1075439013}
+  - component: {fileID: 1075439015}
   m_Layer: 0
   m_Name: Luz
   m_TagString: Untagged
@@ -268,6 +269,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1075439015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075439012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1490037873
 GameObject:
   m_ObjectHideFlags: 0
@@ -2753,6 +2783,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CardGame.View::CardGame.View.GameApp
   Content: {fileID: 11400000, guid: 19cae90ccf84a442b83558fde7daba91, type: 2}
   Art: {fileID: 11400000, guid: d919634ea67264468b27d9d729e99bd0, type: 2}
+  Sounds: {fileID: 11400000, guid: 906fa23bf072e49519ca226383fc5759, type: 2}
   BodyFont: {fileID: 12800000, guid: b71cba5542b1c44d498ae1e1d6d598c9, type: 3}
   BoldFont: {fileID: 12800000, guid: 4bf2ca8c88b4a4cd5989a88f711f2118, type: 3}
   BoardCamera: {fileID: 1547881142}

@@ -21,6 +21,27 @@ namespace CardGame.View
             get => PlayerPrefs.GetInt(Key, 0) == 1;
             set { PlayerPrefs.SetInt(Key, value ? 1 : 0); PlayerPrefs.Save(); }
         }
+
+        public static readonly Volume Master = new Volume("general", 8), Music = new Volume("musica", 7), Effects = new Volume("efectos", 10);
+        public static float MasterVolume => Master.Level / 10f;
+        public static float MusicVolume => Music.Level / 10f;
+        public static float EffectsVolume => Effects.Level / 10f;
+
+        /// <summary>Volumen de 0 a 10. Se lee una vez y queda en memoria: se consulta en cada cuadro.</summary>
+        public sealed class Volume
+        {
+            private readonly string _key;
+            private readonly int _initial;
+            private int? _level;
+
+            public Volume(string name, int initial) { _key = "opciones.volumen." + name; _initial = initial; }
+
+            public int Level
+            {
+                get => _level ??= Mathf.Clamp(PlayerPrefs.GetInt(_key, _initial), 0, 10);
+                set { _level = Mathf.Clamp(value, 0, 10); PlayerPrefs.SetInt(_key, _level.Value); PlayerPrefs.Save(); }
+            }
+        }
     }
 
     /// <summary>Avance del torneo. Comparte prefijo con los armados, así las pruebas no tocan los del jugador.</summary>
@@ -150,7 +171,7 @@ namespace CardGame.View
 
         public static Button Button(string text, Action onClick, Color? color = null, int size = Strong, Icon icon = Icon.None, string key = null)
         {
-            var button = new Button(onClick) { text = text };
+            var button = new Button(() => { Sound.Play(Cue.Click); onClick(); }) { text = text };
             var ink = color.HasValue ? Palette.Background : Palette.Text;
             button.style.fontSize = size;
             button.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -237,19 +258,20 @@ namespace CardGame.View
                 p.Stroke();
             } + e.generateVisualContent;
             if (!interactive) return e;
-            e.RegisterCallback<PointerEnterEvent>(_ => { hover = true; e.MarkDirtyRepaint(); });
+            e.RegisterCallback<PointerEnterEvent>(_ => { hover = true; e.MarkDirtyRepaint(); if (e.enabledInHierarchy) Sound.Play(Cue.Hover); });
             e.RegisterCallback<PointerLeaveEvent>(_ => { hover = false; e.MarkDirtyRepaint(); });
             e.RegisterCallback<FocusInEvent>(_ => { focus = true; e.MarkDirtyRepaint(); });
             e.RegisterCallback<FocusOutEvent>(_ => { focus = false; e.MarkDirtyRepaint(); });
             return e;
         }
 
-        /// <summary>Responde al clic y, si puede recibir el foco, a la tecla de aceptar.</summary>
+        /// <summary>Responde al clic y, si puede recibir el foco, a la tecla de aceptar. Lo que no recibe foco (la mano, el hangar en partida) suena según lo que pase.</summary>
         public static T OnPress<T>(this T e, Action action, bool focusable = true) where T : VisualElement
         {
             e.focusable = focusable;
-            e.RegisterCallback<ClickEvent>(_ => action());
-            e.RegisterCallback<NavigationSubmitEvent>(submit => { if (submit.target == e) action(); });
+            void Press() { if (focusable) Sound.Play(Cue.Click); action(); }
+            e.RegisterCallback<ClickEvent>(_ => Press());
+            e.RegisterCallback<NavigationSubmitEvent>(submit => { if (submit.target == e) Press(); });
             return e;
         }
 

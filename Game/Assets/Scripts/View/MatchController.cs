@@ -60,7 +60,7 @@ namespace CardGame.View
             _board.Sync(state);
 
             hud.CardClicked += OnCard;
-            hud.PieceClicked += id => Act(_planner.ToggleBuy(id));
+            hud.PieceClicked += id => Act(_planner.ToggleBuy(id), Cue.Buy);
             hud.AttackClicked += ToggleAim;
             hud.ClearClicked += ClearPlan;
             hud.ConfirmClicked += () => Confirm(_planner.Plan);
@@ -83,11 +83,19 @@ namespace CardGame.View
             var snapshot = State.Clone();
             var random = new System.Random(_random.Next());
             _rivalPlan = Task.Run(() => AiPlayer.Choose(snapshot, 1 - Viewer, _rival, _difficulty, random));
+            Sound.Music(Tense() ? Track.Final : Track.Battle);
+            Say(Cue.Turn);
             _hud.SetPhase(-1);
             _hud.Deal();
             if (StepSeconds > 0) _hud.Announce("Turno " + State.Turn);
             Redraw();
         }
+
+        /// <summary>La música cambia cuando la partida puede definirse pronto.</summary>
+        private bool Tense() => State.Turn >= State.Catalog.Rules.OverloadTurn || State.MainOf(0).Hp * 4 <= State.MainOf(0).MaxHp || State.MainOf(1).Hp * 4 <= State.MainOf(1).MaxHp;
+
+        /// <summary>Suena solo si la partida se está mostrando: las pruebas la resuelven sin animar.</summary>
+        private void Say(Cue cue, float steps = 0) { if (StepSeconds > 0) Sound.Play(cue, steps * Step); }
 
         private void CancelAim() { _selectedCard = null; _aimingBasic = false; }
 
@@ -95,21 +103,22 @@ namespace CardGame.View
         private void ToggleThreats() { _threats = !_threats; Redraw(); }
         private void ClearPlan() { _planner.Clear(); CancelAim(); Redraw(); }
 
-        private void Act(string error)
+        private void Act(string error, Cue done = Cue.Card)
         {
             Redraw();
+            Say(error == null ? done : Cue.Error);
             if (error != null) _hud.Prompt(error, true);
         }
 
         private void OnCard(int index)
         {
             _aimingBasic = false;
-            if (_planner.IsPlanned(index)) { _planner.Unplay(index); _selectedCard = null; Redraw(); return; }
+            if (_planner.IsPlanned(index)) { _planner.Unplay(index); _selectedCard = null; Act(null); return; }
             var card = _planner.Card(index);
             if (card.Energy > _planner.EnergyLeft) { _selectedCard = null; Act("No alcanza la energía"); return; }
             if (!Planner.NeedsTarget(card)) { _selectedCard = null; Act(_planner.Play(index)); return; }
             _selectedCard = _selectedCard == index ? (int?)null : index;
-            Redraw();
+            Act(null);
         }
 
         private void OnCell(Cell cell)
@@ -244,7 +253,8 @@ namespace CardGame.View
         {
             if (!IsPlanning) return;
             var error = PlanValidator.Validate(State, Viewer, plan);
-            if (error != null) { _hud.Prompt(error, true); return; }
+            if (error != null) { _hud.Prompt(error, true); Say(Cue.Error); return; }
+            Say(Cue.Resolve);
             StartCoroutine(ResolveTurn(plan));
         }
 
@@ -289,18 +299,22 @@ namespace CardGame.View
                     case EventType.Moved:
                         // Los pasos seguidos de unidades distintas se muestran a la vez.
                         var moving = new HashSet<int> { e.UnitId };
+                        Say(StepOf(e.UnitId));
                         StartCoroutine(_board.Slide(_board.Units[e.UnitId].Root, e.To, Step));
                         while (i + 1 < events.Count && events[i + 1].Type == EventType.Moved && moving.Add(events[i + 1].UnitId))
                         {
                             i++;
+                            Say(StepOf(events[i].UnitId));
                             StartCoroutine(_board.Slide(_board.Units[events[i].UnitId].Root, events[i].To, Step));
                         }
                         yield return Wait(1.1f);
                         break;
                     case EventType.Pushed:
+                        Say(Cue.Impact);
                         yield return _board.Slide(_board.Units[e.TargetId].Root, e.To, Step * 0.6f);
                         break;
                     case EventType.Deployed:
+                        Say(Cue.Deploy);
                         if (e.UnitId == 0) _board.AddMine(e.To, e.Player);
                         else
                         {
@@ -327,18 +341,22 @@ namespace CardGame.View
                             shooter.Animator.Recoil();
                         }
                         var muzzle = shooter != null ? shooter.Animator.Muzzle : _board.World(e.From) + Vector3.up * 0.7f;
+                        Fire(Texts.AttackOf(State.Catalog, e.Ref));
                         if (Step > 0) yield return _board.Effects.Shoot(muzzle, _board.World(e.To) + Vector3.up * 0.45f, Texts.AttackOf(State.Catalog, e.Ref), Step * 1.3f);
                         yield return Wait(0.2f);
                         break;
                     case EventType.AttackMissed:
+                        Say(Cue.Miss);
                         _hud.Float(Texts.ShortMiss(e.Reason), Palette.Muted, _board.World(e.To), _camera, 0.9f);
                         break;
                     case EventType.Damaged:
                     case EventType.Overload:
+                        Say(e.Type == EventType.Overload ? Cue.Overload : Cue.Impact);
                         ChangeHp(e.TargetId, -e.Amount, Palette.Bad);
                         yield return Wait(0.8f);
                         break;
                     case EventType.Repaired:
+                        Say(Cue.Repair);
                         ChangeHp(e.TargetId, e.Amount, Palette.Good);
                         yield return Wait(0.8f);
                         break;
@@ -348,11 +366,13 @@ namespace CardGame.View
                         if (e.Type == EventType.PieceEquipped) _board.Wear(_board.Units[e.UnitId], State.Catalog.Pieces[e.Ref].Slot, e.Ref);
                         int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
                         bool harmful = State.Catalog.Cards.TryGetValue(e.Ref, out var played) && Texts.Kind(played) == "Debuff";
+                        Say(e.Type == EventType.PieceEquipped ? Cue.Equip : harmful ? Cue.Weaken : played != null && Texts.Kind(played) == "Defensa" ? Cue.Shield : Cue.Boost);
                         if (Step > 0) _board.Effects.Aura(_board.Units[subject].Root.position, harmful ? Palette.Bad : Palette.Of(e.Player), _board.Units[subject].Height, !harmful);
                         _hud.Float(Texts.NameOf(State.Catalog, e.Ref), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
                         yield return Wait(2.8f);
                         break;
                     case EventType.DepotControlled:
+                        Say(Cue.Depot);
                         if (Step > 0) _board.Effects.Projection(_board.World(e.To), Palette.Scrap);
                         break;
                     case EventType.Destroyed:
@@ -386,6 +406,19 @@ namespace CardGame.View
             if (Step <= 0) return;
             _board.Effects.Explosion(at, color, force);
             Shake(0.06f * force);
+            Say(force > 1 ? Cue.Destroyed : Cue.Explosion);
+        }
+
+        private Cue StepOf(int unit) => !_board.Units[unit].IsMain ? Cue.Troop : State.MainOf(_board.Units[unit].Owner).Main.Id == "bastion" ? Cue.Step : Cue.Glide;
+
+        /// <summary>Un sonido por cada proyectil que se ve salir.</summary>
+        private void Fire(AttackDef attack)
+        {
+            bool lob = attack.Aim == Aim.Cross || attack.IgnoresObstacles;
+            if (attack.Aim == Aim.Line) Say(Cue.Beam);
+            else if (lob) Say(Cue.Mortar);
+            else if (attack.Type == DamageType.Energy) for (int i = 0; i < 5; i++) Say(Cue.Energy, i * 0.1f);
+            else for (int i = 0; i < 3; i++) Say(Cue.Ballistic, i * 0.2f);
         }
 
         private void Shake(float strength)
