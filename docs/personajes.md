@@ -121,7 +121,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** un turno busca el ángulo y al siguiente tira.
 - **Por qué esta habilidad:** une las dos ideas en un ciclo: primero dónde, después a quién.
 - **Cómo se le responde:** acercársele en su turno de vuelo, o la Interferencia en el de tiro.
-- **Silueta:** Dos cuerpos completos. En vuelo, un avión de alas en flecha con un arma bajo cada ala. Al tirar, un ave de presa posada: alas del avión plegadas, monóculo de mira, garras, una estaca que la clava al piso y el rifle sobre el lomo. Las piezas del hangar se ven en los dos.
+- **Silueta:** Dos cuerpos completos. En vuelo, un avión de alas en flecha con un arma bajo cada ala. Al tirar, un ave de presa posada: alas del avión plegadas, garras, una estaca que la clava al piso y el arma hundida en el lomo, con el caño saliendo entre las plumas. Las dos formas comparten pico, monóculo de mira, cresta, plumas y garras, para que se lea como un solo robot. Las piezas del hangar se ven en los dos.
 
 ### Náutilo
 

@@ -123,17 +123,41 @@ def build_goshawk():
 
 
 def jet(col, root):
-    """Caza de alas en flecha, con un arma igual colgada de cada ala."""
+    """Caza de alas en flecha, con un arma igual colgada de cada ala. Pico, monóculo, cresta, plumas y garras son los del ave."""
     hull = Part("Torso", root, (0, 0, 0.75))
     hull.loft("Cuerpo", [((0, -0.480, 0.735), 0.010, 0.008), ((0, -0.360, 0.742), 0.046, 0.034), ((0, -0.160, 0.755), 0.080, 0.056), ((0, 0.100, 0.760), 0.095, 0.058), ((0, 0.300, 0.755), 0.075, 0.046)])
     hull.loft("Oscuro", [((0, -0.300, 0.715), 0.040, 0.022), ((0, -0.050, 0.705), 0.080, 0.030), ((0, 0.260, 0.715), 0.070, 0.030)])
+    # Morro de pico curvo, con el monóculo a la derecha y el otro ojo a la izquierda.
+    hull.loft("Metal", [((0, -0.385, 0.744), 0.044, 0.034), ((0, -0.460, 0.742), 0.028, 0.026), ((0, -0.515, 0.722), 0.014, 0.016), ((0, -0.532, 0.682), 0.003, 0.004)])
+    hull.loft("Oscuro", [((0, -0.370, 0.712), 0.030, 0.010), ((0, -0.460, 0.704), 0.010, 0.007)])
+    hull.tube("Metal", (-0.056, -0.260, 0.766), (-0.056, -0.350, 0.762), 0.022, 0.025)
+    hull.tube("Oscuro", (-0.056, -0.340, 0.762), (-0.056, -0.385, 0.760), 0.028, 0.033)
+    hull.tube("Luz", (-0.056, -0.377, 0.760), (-0.056, -0.395, 0.760), 0.025, 0.019)
+    hull.tube("Luz", (0.038, -0.352, 0.758), (0.056, -0.360, 0.757), 0.012, 0.009, 8)
+    # Abanico de plumas entre los motores.
+    for k in range(-2, 3):
+        top, low = Vector((k * 0.018, 0.290, 0.785)), Vector((k * 0.062, 0.560 - abs(k) * 0.035, 0.775))
+        wide = Vector((0.020, 0, 0))
+        hull.plate("Equipo" if k % 2 else "Cuerpo", [top - wide * 0.7, top.lerp(low, 0.72) - wide * 1.4, low, top.lerp(low, 0.72) + wide * 1.4, top + wide * 0.7], 0.012 + 0.004 * (k % 2), 0.88, axis=(0, 0, 1))
+    tag_of, claws = {-1: "D", 1: "I"}, []
     # Cabina y lomo.
     hull.loft("Luz", [((0, -0.320, 0.775), 0.014, 0.008), ((0, -0.230, 0.810), 0.034, 0.022), ((0, -0.110, 0.822), 0.026, 0.014)])
     hull.loft("Equipo", [((0, -0.125, 0.818), 0.032, 0.018), ((0, 0.060, 0.826), 0.030, 0.016), ((0, 0.300, 0.802), 0.014, 0.010)])
     for s in (-1, 1):
         p = mirror(s)
-        # Ojos en el morro: sigue siendo un robot.
-        hull.loft("Luz", [(p(0.030, -0.405, 0.748), 0.006, 0.006), (p(0.052, -0.330, 0.758), 0.007, 0.008)], side=(0, 0, 1))
+        # Ceño y cresta del ave, a los costados de la cabina.
+        hull.plate("Equipo", [p(0.012, -0.420, 0.762), p(0.050, -0.345, 0.784), p(0.082, -0.225, 0.812), p(0.040, -0.285, 0.800)], 0.014, 0.88, axis=(0.4 * s, 0, 1))
+        for k in range(3):
+            x, y = 0.044 + k * 0.016, -0.215 + k * 0.020
+            hull.plate("Cuerpo" if k == 1 else "Equipo", [p(x - 0.008, y, 0.808 - k * 0.010), p(x + 0.012, y, 0.804 - k * 0.010), p(x + 0.034, y + 0.130, 0.850 - k * 0.018), p(x + 0.040, y + 0.235 - k * 0.030, 0.878 - k * 0.024), p(x + 0.012, y + 0.130, 0.854 - k * 0.018)], 0.012, 0.86, axis=(0.5 * s, 0, 1))
+        # Garras recogidas contra la panza; las reemplazan las piernas del hangar.
+        claw = Part("Pierna_serie_" + tag_of[s], root, p(0.062, 0.040, 0.690))
+        claw.loft("Oscuro", [(p(0.060, -0.040, 0.690), 0.020, 0.018), (p(0.064, 0.110, 0.664), 0.015, 0.015)])
+        claw.loft("Equipo", [(p(0.062, -0.030, 0.672), 0.018, 0.008), (p(0.064, 0.080, 0.652), 0.015, 0.008)])
+        for dx in (-0.030, 0, 0.030):
+            claw.loft("Cuerpo", [(p(0.064 + dx * 0.4, 0.100, 0.662), 0.011, 0.012), (p(0.066 + dx, 0.180, 0.652), 0.009, 0.010)])
+            claw.loft("Metal", [(p(0.066 + dx, 0.175, 0.652), 0.008, 0.009), (p(0.066 + dx * 1.2, 0.232, 0.622), 0.002, 0.003)])
+        claws.append(claw)
         # Toma de aire y motor.
         hull.loft("Cuerpo", [(p(0.115, -0.130, 0.745), 0.036, 0.046), (p(0.125, 0.080, 0.745), 0.044, 0.050), (p(0.105, 0.300, 0.750), 0.046, 0.046)])
         hull.loft("Oscuro", [(p(0.115, -0.142, 0.745), 0.028, 0.038), (p(0.115, -0.120, 0.745), 0.028, 0.038)])
@@ -145,12 +169,21 @@ def jet(col, root):
         hull.plate("Cuerpo", [p(0.120, 0.270, 0.750), p(0.290, 0.400, 0.745), p(0.290, 0.455, 0.745), p(0.120, 0.380, 0.750)], 0.018, 0.86, axis=(0, 0, 1))
         hull.plate("Metal", [p(0.050, -0.330, 0.735), p(0.150, -0.225, 0.730), p(0.150, -0.190, 0.730), p(0.070, -0.230, 0.735)], 0.014, 0.86, axis=(0, 0, 1))
     hull = hull.build(col)
+    for claw in claws:
+        claw.parent = hull
+        claw.build(col)
     for s, tag in SIDES:
         p = mirror(s)
         wing = Part("Ala_" + tag, hull, p(0.130, 0.08, 0.750))
         wing.plate("Cuerpo", [p(0.130, -0.110, 0.752), p(0.500, 0.170, 0.742), p(0.500, 0.250, 0.742), p(0.300, 0.235, 0.746), p(0.130, 0.270, 0.752)], 0.030, 0.88, axis=(0, 0, 1))
         wing.plate("Equipo", [p(0.150, -0.105, 0.754), p(0.500, 0.160, 0.744), p(0.500, 0.195, 0.744), p(0.150, -0.035, 0.754)], 0.036, 0.92, axis=(0, 0, 1))
         wing.plate("Equipo", [p(0.495, 0.150, 0.735), p(0.520, 0.215, 0.835), p(0.520, 0.265, 0.835), p(0.500, 0.265, 0.735)], 0.018, 0.86, axis=(1, 0, -0.2 * s))
+        # Plumas en el borde de atrás, las mismas que el ave lleva plegadas.
+        for i in range(5):
+            x = 0.205 + i * 0.066
+            top, low = Vector(p(x, 0.205, 0.746)), Vector(p(x + 0.040 + i * 0.006, 0.395 - abs(i - 2) * 0.012, 0.738))
+            wide = Vector((0.030, 0, 0))
+            wing.plate("Equipo" if i % 2 else "Cuerpo", [top - wide, top.lerp(low, 0.65) - wide, low, top.lerp(low, 0.65) + wide, top + wide], 0.014 + 0.004 * (i % 2), 0.88, axis=(0, 0, 1))
         for x, y in ((0.440, 0.170),):
             wing.loft("Metal", [(p(x, y + 0.02, 0.735), 0.010, 0.016), (p(x, y + 0.09, 0.735), 0.010, 0.016)])
             wing.tube("Oscuro", p(x, y - 0.070, 0.710), p(x, y + 0.130, 0.710), 0.019, 0.019, 8)
@@ -176,8 +209,8 @@ def jet(col, root):
 
 
 def raptor(col, root):
-    """Francotirador: ave de presa posada, con las alas del avión plegadas. El rifle va sobre el lomo y tira por encima
-    de la cabeza; una estaca atrás la clava al piso."""
+    """Francotirador: ave de presa posada, con las alas del avión plegadas. El arma es parte del lomo: va hundida
+    en un canal entre las alas y el caño sale entre las plumas de la cresta; una estaca atrás la clava al piso."""
     hips = Part("Cadera", root, (0, 0.06, 0.64))
     hips.loft("Oscuro", [((0, 0.190, 0.640), 0.045, 0.040), ((0, 0.060, 0.650), 0.095, 0.070), ((0, -0.060, 0.700), 0.075, 0.060)])
     # Estaca de apoyo: el tercer punto fijo para tirar.
@@ -228,28 +261,39 @@ def raptor(col, root):
         # Motores del avión, ahora apagados a los costados de la cola.
         torso.tube("Metal", p(0.070, 0.200, 0.725), p(0.074, 0.315, 0.690), 0.040, 0.034)
         torso.tube("Luz", p(0.074, 0.305, 0.693), p(0.075, 0.326, 0.687), 0.025, 0.019)
-        # Derivas: quedan como crestas sobre el lomo.
-        torso.plate("Cuerpo", [p(0.066, 0.090, 0.810), p(0.120, 0.260, 0.985), p(0.125, 0.330, 0.965), p(0.072, 0.240, 0.750)], 0.020, 0.86, axis=(1, 0, -0.3 * s))
-        torso.plate("Equipo", [p(0.106, 0.215, 0.940), p(0.122, 0.262, 0.992), p(0.128, 0.335, 0.971), p(0.113, 0.300, 0.905)], 0.028, 0.9, axis=(1, 0, -0.3 * s))
+        # Alerones que suben desde el lomo y abrazan el arma; atrás se vuelven las derivas del avión.
+        torso.plate("Cuerpo", [p(0.120, -0.150, 0.865), p(0.074, -0.165, 0.975), p(0.066, -0.060, 1.040), p(0.070, 0.120, 1.030), p(0.082, 0.240, 0.960), p(0.105, 0.230, 0.800), p(0.140, 0.040, 0.860)], 0.034, 0.86, axis=(1, 0, 0.55 * s))
+        torso.plate("Equipo", [p(0.086, -0.150, 0.968), p(0.074, -0.055, 1.046), p(0.076, 0.110, 1.038), p(0.092, 0.050, 0.985), p(0.098, -0.080, 0.960)], 0.040, 0.90, axis=(1, 0, 0.55 * s))
+        torso.plate("Cuerpo", [p(0.074, 0.120, 0.900), p(0.116, 0.300, 1.060), p(0.122, 0.375, 1.040), p(0.080, 0.270, 0.780)], 0.022, 0.86, axis=(1, 0, -0.25 * s))
+        torso.plate("Equipo", [p(0.103, 0.248, 1.010), p(0.118, 0.302, 1.068), p(0.125, 0.380, 1.047), p(0.110, 0.340, 0.975)], 0.030, 0.9, axis=(1, 0, -0.25 * s))
+        # Conductos: la energía de los motores alimenta el arma.
+        torso.tube("Metal", p(0.066, 0.225, 0.770), p(0.040, 0.190, 0.940), 0.017, 0.015, 8)
+        torso.tube("Luz", p(0.060, 0.219, 0.810), p(0.050, 0.205, 0.875), 0.021, 0.021, 8)
+    # Canal del arma y apoyo del caño, que nace del cuello.
+    torso.loft("Oscuro", [((0, 0.280, 0.800), 0.040, 0.050), ((0, 0.120, 0.900), 0.066, 0.066), ((0, -0.080, 0.925), 0.066, 0.056), ((0, -0.170, 0.910), 0.044, 0.040)])
+    torso.loft("Cuerpo", [((0, -0.110, 0.955), 0.050, 0.022), ((0, -0.190, 0.968), 0.032, 0.022), ((0, -0.245, 0.985), 0.016, 0.010)])
     torso.tube("Metal", (0, -0.130, 0.880), (0, -0.230, 0.915), 0.044, 0.036)
     torso = torso.build(col)
 
-    head = Part("Cabeza", torso, (0, -0.210, 0.905))
-    head.loft("Cuerpo", [((0, -0.120, 0.915), 0.036, 0.030), ((0, -0.215, 0.930), 0.062, 0.050), ((0, -0.320, 0.915), 0.044, 0.036)], cut=0.45)
-    head.loft("Metal", [((0, -0.305, 0.918), 0.034, 0.030), ((0, -0.385, 0.908), 0.020, 0.022), ((0, -0.425, 0.872), 0.010, 0.012), ((0, -0.430, 0.838), 0.003, 0.004)])
-    head.loft("Oscuro", [((0, -0.290, 0.885), 0.026, 0.010), ((0, -0.375, 0.872), 0.010, 0.007)])
+    head = Part("Cabeza", torso, (0, -0.210, 0.870))
+    head.loft("Cuerpo", [((0, -0.120, 0.880), 0.036, 0.030), ((0, -0.215, 0.895), 0.062, 0.050), ((0, -0.320, 0.880), 0.044, 0.036)], cut=0.45)
+    head.loft("Metal", [((0, -0.305, 0.883), 0.034, 0.030), ((0, -0.385, 0.873), 0.020, 0.022), ((0, -0.425, 0.837), 0.010, 0.012), ((0, -0.430, 0.803), 0.003, 0.004)])
+    head.loft("Oscuro", [((0, -0.290, 0.850), 0.026, 0.010), ((0, -0.375, 0.837), 0.010, 0.007)])
     for s in (-1, 1):
         p = mirror(s)
         # Ceño fruncido.
-        head.plate("Equipo", [p(0.018, -0.345, 0.946), p(0.062, -0.265, 0.962), p(0.086, -0.140, 0.990), p(0.030, -0.200, 0.982)], 0.016, 0.88, axis=(0.35 * s, 0, 1))
-    head.tube("Luz", (0.040, -0.268, 0.932), (0.062, -0.276, 0.931), 0.014, 0.011, 8)
+        head.plate("Equipo", [p(0.018, -0.345, 0.911), p(0.062, -0.265, 0.927), p(0.086, -0.140, 0.955), p(0.030, -0.200, 0.947)], 0.016, 0.88, axis=(0.35 * s, 0, 1))
+    head.tube("Luz", (0.040, -0.268, 0.897), (0.062, -0.276, 0.896), 0.014, 0.011, 8)
     # Monóculo de mira sobre el ojo derecho.
-    head.tube("Metal", (-0.062, -0.180, 0.940), (-0.062, -0.300, 0.936), 0.026, 0.030)
-    head.tube("Oscuro", (-0.062, -0.290, 0.936), (-0.062, -0.345, 0.934), 0.034, 0.040)
-    head.tube("Luz", (-0.062, -0.335, 0.934), (-0.062, -0.355, 0.933), 0.031, 0.024)
-    for k in range(5):
-        x = (k - 2) * 0.020
-        head.plate("Cuerpo" if k % 2 else "Equipo", [(x - 0.010, -0.190, 0.968), (x + 0.010, -0.190, 0.968), (x * 2.3 + 0.010, -0.060, 0.985 - abs(k - 2) * 0.012), (x * 3.0, 0.030 - abs(k - 2) * 0.020, 0.965 - abs(k - 2) * 0.020), (x * 2.3 - 0.010, -0.060, 0.985 - abs(k - 2) * 0.012)], 0.012, 0.86, axis=(0, 0, 1))
+    head.tube("Metal", (-0.062, -0.180, 0.905), (-0.062, -0.300, 0.901), 0.026, 0.030)
+    head.tube("Oscuro", (-0.062, -0.290, 0.901), (-0.062, -0.345, 0.899), 0.034, 0.040)
+    head.tube("Luz", (-0.062, -0.335, 0.899), (-0.062, -0.355, 0.898), 0.031, 0.024)
+    # Cresta partida al medio: por ahí pasa el caño.
+    for s in (-1, 1):
+        p = mirror(s)
+        for k in range(3):
+            x, back, z = 0.030 + k * 0.016, 0.070 - k * 0.035, 1.052 - k * 0.030
+            head.plate("Cuerpo" if k == 1 else "Equipo", [p(x - 0.010, -0.225, 0.968 - k * 0.006), p(x + 0.012, -0.225, 0.966 - k * 0.006), p(x + 0.030, -0.080, z - 0.012), p(x + 0.026, back, z), p(x + 0.004, -0.080, z - 0.004)], 0.012, 0.86, axis=(0.5 * s, 0, 1))
     head.build(col)
 
     # Alas del avión, plegadas: un hombro de placas y las plumas largas hacia atrás.
@@ -273,30 +317,26 @@ def raptor(col, root):
         tail.plate("Equipo" if k % 2 else "Cuerpo", [top - wide * 0.7, top.lerp(low, 0.75) - wide * 1.5, low, top.lerp(low, 0.75) + wide * 1.5, top + wide * 0.7], 0.016 + 0.004 * (k % 2), 0.88, axis=(0, 0.5, 1))
     tail.build(col)
 
-    # Afuste sobre el lomo y el rifle largo.
-    mount = Part("Brazo_D", torso, (0, 0.040, 0.910))
-    mount.tube("Metal", (-0.050, 0.040, 0.915), (0.050, 0.040, 0.915), 0.034)
-    for x in (-0.036, 0.036):
-        mount.loft("Oscuro", [((x, 0.040, 0.915), 0.012, 0.030), ((x * 0.8, 0.010, 1.100), 0.012, 0.024)])
-    mount.loft("Metal", [((0, 0.100, 1.097), 0.034, 0.012), ((0, -0.080, 1.097), 0.034, 0.012)])
+    # Corredera hundida en el canal: es lo único que se mueve al retroceder.
+    mount = Part("Brazo_D", torso, (0, 0.060, 0.970))
+    mount.loft("Metal", [((0, 0.150, 0.955), 0.046, 0.022), ((0, -0.110, 0.965), 0.046, 0.022)])
     mount = mount.build(col)
-    at = lambda y, dz=0.0, x=0.0: (x, y, 1.145 + dz)
+    # De serie: el lomo mismo se afina hasta ser el caño, sin culata ni partes sueltas.
+    at = lambda y, dz=0.0, x=0.0: (x, y, 1.020 + dz)
     rifle = Part("Arma_serie", mount, at(0))
-    rifle.loft("Cuerpo", [(at(0.330, -0.018), 0.018, 0.046), (at(0.240, -0.006), 0.022, 0.032), (at(0.140), 0.030, 0.036)])
-    rifle.loft("Metal", [(at(0.170), 0.034, 0.040), (at(-0.150), 0.030, 0.034)])
-    rifle.loft("Equipo", [(at(0.110, 0.006), 0.038, 0.020), (at(-0.090, 0.004), 0.035, 0.016)])
-    rifle.tube("Oscuro", at(-0.140), at(-0.590), 0.017, 0.013, 8)
-    for x in (-0.026, 0.026):
-        rifle.loft("Metal", [(at(-0.140, 0, x), 0.006, 0.014), (at(-0.400, 0, x * 0.85), 0.005, 0.009)])
-    rifle.loft("Metal", [(at(-0.550), 0.026, 0.022), (at(-0.640), 0.024, 0.020)])
-    rifle.tube("Luz", at(-0.632), at(-0.652), 0.013, 0.010, 8)
-    rifle.tube("Cuerpo", at(0.090, 0.068), at(-0.090, 0.068), 0.020, 0.028)
-    rifle.tube("Luz", at(-0.082, 0.068), at(-0.098, 0.068), 0.022, 0.017)
-    rifle.loft("Metal", [(at(0.040, 0.040), 0.008, 0.012), (at(-0.040, 0.040), 0.008, 0.012)])
-    for i in range(3):
-        rifle.loft("Luz", [(at(0.080 - i * 0.055, -0.004, -0.037), 0.004, 0.008), (at(0.050 - i * 0.055, -0.004, -0.036), 0.004, 0.008)])
+    rifle.loft("Cuerpo", [(at(0.330, -0.125), 0.014, 0.014), (at(0.200, -0.040), 0.040, 0.040), (at(0.040, 0.004), 0.054, 0.050), (at(-0.130, 0.004), 0.040, 0.036), (at(-0.220), 0.024, 0.022)], cut=0.45)
+    rifle.loft("Equipo", [(at(0.230, -0.012), 0.010, 0.010), (at(0.060, 0.054), 0.022, 0.012), (at(-0.110, 0.042), 0.014, 0.008)])
+    rifle.tube("Oscuro", at(-0.200), at(-0.590), 0.019, 0.013, 8)
+    for s in (-1, 1):
+        # Plumas de acero que acompañan el caño y rejillas con luz.
+        rifle.plate("Cuerpo", [at(-0.120, 0.018, 0.034 * s), at(-0.300, 0.016, 0.034 * s), at(-0.440, 0.002, 0.018 * s), at(-0.300, -0.012, 0.030 * s), at(-0.130, -0.018, 0.034 * s)], 0.012, 0.88, axis=(1, 0, 0))
+        for i in range(3):
+            rifle.loft("Luz", [(at(0.090 - i * 0.055, 0.020, 0.050 * s), 0.005, 0.010), (at(0.058 - i * 0.055, 0.020, 0.049 * s), 0.005, 0.010)])
+        rifle.plate("Metal", [at(-0.560, 0.012, 0.012 * s), at(-0.630, 0.022, 0.030 * s), at(-0.665, 0.004, 0.018 * s), at(-0.620, -0.014, 0.016 * s)], 0.012, 0.86, axis=(1, 0, 0))
+    rifle.tube("Metal", at(-0.560), at(-0.625), 0.021, 0.019, 8)
+    rifle.tube("Luz", at(-0.615), at(-0.645), 0.012, 0.008, 8)
     rifle.build(col)
-    anchor("Ancla_Arma", col, mount, at(-0.030, -0.008), (0.88, 0.88, 0.88))
+    anchor("Ancla_Arma", col, mount, (0, -0.010, 1.045), (0.84, 0.84, 0.84))
     anchor("Ancla_Armadura", col, torso, (0, -0.020, 0.810), (0.80, 1.00, 0.95))
     # Peto sobre la pechera, hombreras sobre el pliegue del ala y lo de la espalda en la grupa, detrás del rifle.
     sockets(col, torso, ((0, -0.205, 0.800), (0.72, 0.75, 0.76), (14, 0, 0)), ((0.205, -0.030, 0.905), (0.72, 0.90, 0.78), (0, 0, 0)), ((0, 0.215, 0.800), (0.55, 0.55, 0.55), (66, 0, 0)))
