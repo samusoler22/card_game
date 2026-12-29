@@ -9,33 +9,94 @@ namespace CardGame.View
     /// <summary>Menú principal y la pantalla propia de cada modo.</summary>
     public sealed partial class GameApp
     {
-        /// <summary>Menú principal: solo lleva a otras pantallas.</summary>
+        private TitleScene _title;
+        private static Texture2D _shade;
+
+        /// <summary>Menú principal: solo lleva a otras pantallas. Detrás, los robots pelean.</summary>
         public void ShowMenu()
         {
-            var page = Page("menu", Palette.Art);
-            // Se miran de frente, detrás de la lista.
-            page.With(_portraits.Live("portada-vanta", "vanta", 0, true, 640, 900).At(right: 560, bottom: 40),
-                _portraits.Live("portada-bastion", "bastion", 1, true, 640, 900).At(right: 0, bottom: 40));
+            var page = Page("menu", Color.clear);
+            if (_title == null) _title = TitleScene.Create(_catalog, Art, BoardCamera);
+            var shade = Ui.Layer();
+            shade.style.backgroundImage = Shade();
+            shade.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
+            page.Add(shade);
 
-            var list = Ui.Box().Size(520).Gap(56);
-            list.With(
+            var name = Ui.Box().Gap(70).With(Ui.Text("DUELO DE", 52, Palette.Muted, true), Ui.Text("MECHAS", 148, bold: true).Gap(-34), Slashes().Gap(-14),
+                Ui.Text("Combate táctico de cartas", 24, Palette.Muted).Gap(16));
+            var list = Ui.Box().Size(520).Gap(32);
+            var entries = new[]
+            {
                 Entry("Torneo", _tournament.Finished ? "Ganado: todo desbloqueado" : $"{_tournament.Wins} de {_catalog.Rivals.Count} rivales vencidos", "ir-torneo", Icon.Flag, Palette.Scrap, () => OpenMode(false)),
                 Entry("Modo libre", "Cualquier rival, con todas las cartas y piezas", "ir-libre", Icon.Target, Palette.Mine, () => OpenMode(true)),
                 Entry("Cómo se juega", null, "ayuda-general", Icon.Cards, Palette.Muted, ShowHelp),
                 Entry("Opciones", null, "opciones", Icon.Chip, Palette.Muted, ShowOptions),
-                Entry("Salir", null, "salir", Icon.Clear, Palette.Muted, Quit));
-            page.With(Ui.Text("DUELO DE MECHAS", 84, bold: true).Gap(110), Ui.Text("Combate táctico de cartas", 26, Palette.Muted), list);
+                Entry("Salir", null, "salir", Icon.Clear, Palette.Muted, Quit)
+            };
+            for (int i = 0; i < entries.Length; i++) list.Add(Ui.Box().With(entries[i]).Appear(120 + i * 60));
+            page.With(name.Appear(40), list);
             Present(page, "menu", "ir-torneo");
+        }
+
+        /// <summary>Oscurece la izquierda, donde va el menú, y deja limpia la pelea.</summary>
+        private static Texture2D Shade()
+        {
+            if (_shade != null) return _shade;
+            _shade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            for (int x = 0; x < 128; x++)
+            {
+                var color = Palette.Background;
+                color.a = Mathf.SmoothStep(0.94f, 0, Mathf.Clamp01((x / 127f - 0.12f) / 0.4f));
+                _shade.SetPixel(x, 0, color);
+            }
+            _shade.Apply();
+            return _shade;
+        }
+
+        /// <summary>Franjas inclinadas con los colores de los dos bandos.</summary>
+        private static VisualElement Slashes()
+        {
+            var view = Ui.Box().Size(520, 14);
+            view.pickingMode = PickingMode.Ignore;
+            view.generateVisualContent += context =>
+            {
+                var p = context.painter2D;
+                void Bar(float x, float width, Color color)
+                {
+                    p.fillColor = color;
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(x + 8, 0));
+                    p.LineTo(new Vector2(x + width + 8, 0));
+                    p.LineTo(new Vector2(x + width, 14));
+                    p.LineTo(new Vector2(x, 14));
+                    p.ClosePath();
+                    p.Fill();
+                }
+                Bar(0, 300, Palette.Mine);
+                Bar(312, 120, Palette.Rival);
+                for (int i = 0; i < 3; i++) Bar(444 + i * 22, 10, Palette.Rival);
+            };
+            return view;
         }
 
         private static VisualElement Entry(string title, string detail, string name, Icon icon, Color color, Action go)
         {
-            var text = Ui.Box().Gap(0, 20).With(Ui.Text(title, 30, bold: true), detail == null ? null : Ui.Text(detail, Ui.Strong, Palette.Muted));
+            var text = Ui.Box().Gap(0, 20).With(Ui.Text(title, 28, bold: true), detail == null ? null : Ui.Text(detail, Ui.Strong, Palette.Muted));
             text.pickingMode = PickingMode.Ignore;
-            var entry = Ui.Row(new IconView(icon, 32, color), text).Size(520, detail == null ? 72 : 104).Gap(12);
-            entry.style.paddingLeft = 28;
+            var entry = Ui.Row(new IconView(icon, 30, color), text).Size(520, detail == null ? 64 : 94).Gap(10);
+            entry.style.paddingLeft = 26;
             entry.pickingMode = PickingMode.Position;
-            return Named(entry.Skin(Palette.Panel, Palette.Line, 1, 14, color, interactive: true).OnPress(go), name);
+            var fill = Palette.Panel;
+            fill.a = 0.85f;
+            entry.Skin(fill, Palette.Line, 1, 14, color, interactive: true).OnPress(go);
+            if (!Preferences.LessMotion)
+            {
+                entry.style.transitionProperty = new System.Collections.Generic.List<StylePropertyName> { "translate" };
+                entry.style.transitionDuration = new System.Collections.Generic.List<TimeValue> { new TimeValue(140, TimeUnit.Millisecond) };
+                entry.RegisterCallback<PointerEnterEvent>(_ => entry.style.translate = new Translate(14, 0));
+                entry.RegisterCallback<PointerLeaveEvent>(_ => entry.style.translate = new Translate(0, 0));
+            }
+            return Named(entry, name);
         }
 
         private static void Quit()
@@ -154,7 +215,7 @@ namespace CardGame.View
         /// <summary>Página vacía a pantalla completa. Los robots solo se conservan al redibujar la misma pantalla.</summary>
         private VisualElement Page(string screen, Color background)
         {
-            Clear();
+            Clear(screen == "menu");
             if (_screen != screen) _portraits.CloseStage();
             var page = Named(Ui.Layer(), "pagina");
             page.pickingMode = PickingMode.Position;

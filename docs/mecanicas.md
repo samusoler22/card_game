@@ -184,6 +184,7 @@ terminar en el depósito te dejó dentro de la Granada.
 - [D] Serie de rivales con estilos propios; vencerlos desbloquea cartas y piezas.
 - [P] Son 3, en orden. Si perdés, reintentás sin penalidad.
 - [D] Es un modo aparte: en el **modo libre** está todo desbloqueado y se elige cualquier rival.
+- [D] Detrás del menú principal, Vanta y Bastión pelean en la arena. Con **Reducir movimiento** quedan frente a frente.
 - [D] El menú principal lleva a cada modo, y cada uno tiene su propia pantalla para elegir robot, mazo y rival.
 - [N] A los rivales vencidos se los puede volver a enfrentar, sin repetir el premio.
 - [N] La dificultad se elige en cada partida. Se puede reiniciar el torneo: se pierden los premios y sus mazos.

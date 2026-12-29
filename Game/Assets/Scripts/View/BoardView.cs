@@ -98,6 +98,9 @@ namespace CardGame.View
             if (from != to) _marks.Add(Beam(World(from) + Vector3.up * height, World(to) + Vector3.up * height, color, 0.06f));
         }
 
+        /// <summary>Bloque decorativo.</summary>
+        public void Prop(Vector3 position, Vector3 scale, Color color, float glow = 0) => Shape(PrimitiveType.Cube, transform, position, scale, color, glow);
+
         // ---------- Unidades ----------
 
         /// <summary>Iguala lo que se ve con el estado real.</summary>

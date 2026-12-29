@@ -120,8 +120,15 @@ namespace CardGame.View
             _portraits?.Dispose();
         }
 
-        private void Clear()
+        private void CloseTitle()
         {
+            if (_title != null) _title.Close();
+            _title = null;
+        }
+
+        private void Clear(bool keepTitle = false)
+        {
+            if (!keepTitle) CloseTitle();
             _root.Clear();
             _hovered = null;
             if (Match != null) Destroy(Match.gameObject);

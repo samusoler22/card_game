@@ -103,6 +103,7 @@ namespace CardGame.PlayTests
             yield return null;
             var app = Object.FindAnyObjectByType<GameApp>();
             var root = app.GetComponent<UIDocument>().rootVisualElement;
+            var cameraHome = new Vector3(0, 12.4f, -10.6f);
 
             // El menú principal lleva a cada modo, y Escape vuelve.
             CheckTexts(root);
@@ -132,7 +133,7 @@ namespace CardGame.PlayTests
             CheckTexts(root);
             Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 5 piezas");
             yield return Click(mouse, Center(root, FindButton(root, "Volver")));
-            Assert.AreEqual(2, Object.FindObjectsByType<StageActor>().Length, "robots de la portada");
+            Assert.IsNotNull(Object.FindAnyObjectByType<TitleScene>(), "la portada quedó vacía");
             yield return Click(mouse, Center(root, root.Q("ir-libre")));
             Assert.IsTrue(root.Q("rival-relevo").enabledSelf, "el modo libre bloquea rivales");
             Assert.IsTrue(FindButton(root, "Jugar").enabledSelf, "el torneo cambió el armado del modo libre");
@@ -167,6 +168,8 @@ namespace CardGame.PlayTests
             Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
+            Assert.IsNull(Object.FindAnyObjectByType<TitleScene>(), "la pelea de la portada sigue durante la partida");
+            Assert.AreEqual(cameraHome, app.BoardCamera.transform.position, "la portada dejó corrida la cámara");
             Assert.AreEqual(0, Object.FindObjectsByType<StageActor>().Length, "los robots del menú siguen gastando durante la partida");
             Assert.AreEqual(Track.Battle, Sound.Playing);
             app.Match.StepSeconds = 0;

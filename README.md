@@ -22,7 +22,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 - **El mazo pelea.** 20 cartas de ataques, defensas, trampas y tropas que actúan solas. Se pagan con energía.
 - **El hangar adapta.** Con la chatarra que juntás comprás armas, armaduras y piernas en plena partida. ¿Te atacan con energía? Poné escudo. ¿Se cubre detrás de los obstáculos? Comprá el mortero.
 
-![Menú principal con Vanta y Bastión frente a frente](docs/imagenes/portada.png)
+![Menú principal: Vanta y Bastión pelean de fondo](docs/imagenes/portada.gif)
 
 ## Elegí tu robot
 
