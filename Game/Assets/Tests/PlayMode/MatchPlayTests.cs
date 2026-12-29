@@ -78,8 +78,10 @@ namespace CardGame.PlayTests
             bool won = match.State.Outcome == Outcome.Player0Wins;
             Assert.AreEqual(won, root.Q("premio") != null, "premio");
             Assert.AreEqual(won ? 1 : 0, Progress.Wins, "avance guardado");
+            var home = app.BoardCamera.transform.position;
             app.ShowSelection();
             yield return null;
+            Assert.AreEqual(home, app.BoardCamera.transform.position, "la cámara no volvió a su lugar");
             Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
             Assert.AreEqual(won, root.Q("rival-voltaje").enabledSelf, "el segundo rival");
         }

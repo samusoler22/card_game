@@ -260,6 +260,35 @@ namespace CardGame.Core.Tests
                 if (track != Track.None) Assert.IsNotNull(sounds.Of(track)?.Clip, "sin música: " + track);
         }
 
+        [Test]
+        public void CamaraDeAccion_EligeUnGolpeYSoloCambiaElOrden()
+        {
+            GameEvent E(Phase phase, EventType type, int unit = 0, int target = 0, int amount = 0, string cause = null) =>
+                new GameEvent { Phase = phase, Type = type, UnitId = unit, TargetId = target, Amount = amount, Ref = cause };
+            var mains = new[] { 1, 2 };
+            var events = new System.Collections.Generic.List<GameEvent>
+            {
+                E(Phase.Move, EventType.Damaged, 0, 1, 9, "mina"),
+                E(Phase.Attack, EventType.AttackFired, 1, 2, 0, "a"), E(Phase.Attack, EventType.MineDestroyed, 1, 0, 0, "a"),
+                E(Phase.Attack, EventType.AttackFired, 2, 1, 0, "b"), E(Phase.Attack, EventType.AttackMissed, 2, 1, 0, "b"),
+                E(Phase.Attack, EventType.Damaged, 2, 3, 8, "c"), E(Phase.Attack, EventType.Damaged, 1, 2, 5, "a"), E(Phase.Attack, EventType.Pushed, 0, 2)
+            };
+            var best = Highlight.Find(events, mains);
+            Assert.AreSame(events[6], best.Hit, "ni la mina ni el golpe a una tropa cuentan");
+            var order = best.Arrange(events);
+            CollectionAssert.AreEquivalent(events, order);
+            CollectionAssert.AreEqual(new[] { events[0], events[3], events[4], events[1], events[2], events[6], events[5], events[7] }, order);
+
+            events[6].Amount = 4;
+            Assert.IsNull(Highlight.Find(events, mains), "un golpe común no mueve la cámara");
+            events.Add(E(Phase.Close, EventType.Destroyed, 2));
+            Assert.AreSame(events[6], Highlight.Find(events, mains).Hit, "el que derriba cuenta aunque sea débil");
+            events[8].UnitId = 1;
+            var fall = Highlight.Find(events, mains);
+            Assert.IsNull(fall.Shot);
+            Assert.AreSame(events, fall.Arrange(events), "sin disparo no hay nada que reordenar");
+        }
+
         private static string MissText(Scenario s, MissReason expected)
         {
             s.Resolve();

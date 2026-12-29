@@ -208,11 +208,14 @@ namespace CardGame.View
                 Level("Volumen general", "general", Preferences.Master),
                 Level("Música", "musica", Preferences.Music),
                 Level("Efectos", "efectos", Preferences.Effects));
-            volumes.Add(Ui.Text("Reducir movimiento deja quietos a los robots del menú y quita el crecimiento de las cartas, la caída de las barras, el desplazamiento de los números y el temblor de la cámara.", Ui.Body, Palette.Muted).Gap(18));
-            Button motion = null;
+            volumes.Add(Ui.Text("Reducir movimiento deja quietos a los robots del menú y quita el crecimiento de las cartas, la caída de las barras, el desplazamiento de los números, el temblor y los acercamientos de la cámara.", Ui.Body, Palette.Muted).Gap(18));
+            Button motion = null, camera = null;
+            string Camera() => "Cámara de acción: " + (Preferences.ActionCamera && !Preferences.LessMotion ? "sí" : "no");
+            camera = Ui.Button(Camera(), () => { Preferences.ActionCamera = !Preferences.ActionCamera; camera.text = Camera(); });
+            camera.SetEnabled(!Preferences.LessMotion);
             string Motion() => "Reducir movimiento: " + (Preferences.LessMotion ? "sí" : "no");
-            motion = Ui.Button(Motion(), () => { Preferences.LessMotion = !Preferences.LessMotion; motion.text = Motion(); });
-            Dialog("Opciones", Palette.Mine, volumes, true, motion);
+            motion = Ui.Button(Motion(), () => { Preferences.LessMotion = !Preferences.LessMotion; motion.text = Motion(); camera.text = Camera(); camera.SetEnabled(!Preferences.LessMotion); });
+            Dialog("Opciones", Palette.Mine, volumes, true, camera, motion);
         }
 
         /// <summary>Volumen con botones, para poder cambiarlo también con el teclado.</summary>

@@ -191,7 +191,9 @@ terminar en el depósito te dejó dentro de la Granada.
 
 ## Cómo se ve una partida
 
-- [D] Mesa que proyecta la arena holográfica; cámara diagonal con acercamientos en golpes fuertes, [P] desactivables.
+- [D] Mesa que proyecta la arena holográfica; cámara diagonal con acercamientos en golpes fuertes, desactivables en Opciones.
+- [N] La cámara se acerca una vez por turno como mucho: al golpe más fuerte contra un robot principal, si hace 5 o más de
+  daño, o a su destrucción. Ese disparo se muestra último; el daño sigue siendo simultáneo.
 - [D] Al pasar el mouse por una carta o pieza aparece una explicación completa, en la partida y en el Hangar.
 - [D] El registro dice por qué falló cada ataque: lejos, tapado, Señuelo, Interferencia o casilla vacía.
 - [P] Abajo, tu mano y energía. A la izquierda, tu robot y hangar. A la derecha, el rival, sus piezas y chatarra.

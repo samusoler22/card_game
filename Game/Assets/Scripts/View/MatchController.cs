@@ -15,6 +15,8 @@ namespace CardGame.View
     public sealed class MatchController : MonoBehaviour
     {
         private const int Viewer = 0;
+        /// <summary>Cuánto tarda la cámara en acercarse o volver, en pasos de animación.</summary>
+        private const float CameraSteps = 0.95f;
 
         public MatchState State { get; private set; }
         public MatchSummary Summary { get; } = new MatchSummary();
@@ -25,9 +27,9 @@ namespace CardGame.View
         private BoardView _board;
         private MatchHud _hud;
         private Camera _camera;
-        private Vector3 _cameraHome;
+        private ActionCamera _action;
+        private Highlight _highlight;
         private float _shake;
-        private bool _shaken;
         private RivalDef _rival;
         private Difficulty _difficulty;
         private System.Random _random;
@@ -52,7 +54,7 @@ namespace CardGame.View
             _hud = hud;
             _keys = keys;
             _camera = camera;
-            _cameraHome = camera.transform.position;
+            _action = new ActionCamera(camera);
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();
             _board.transform.SetParent(transform);
@@ -284,8 +286,17 @@ namespace CardGame.View
         private static string NameFor(string name, int owner) => owner == Viewer ? "Tu " + name : name + " rival";
         private string NameOf(int id) => _names.TryGetValue(id, out var name) ? name : "?";
 
+        /// <summary>Acerca la cámara y espera a que llegue. Con un solo punto, encuadra ese lugar.</summary>
+        private object Focus(Vector3 from, Vector3 to)
+        {
+            _action.Focus(from, to);
+            return Wait(CameraSteps);
+        }
+
         private IEnumerator Animate(List<GameEvent> events)
         {
+            _highlight = Step > 0 && Preferences.ActionCamera && !Preferences.LessMotion ? Highlight.Find(events, new[] { State.MainOf(0).Id, State.MainOf(1).Id }) : null;
+            if (_highlight != null) events = _highlight.Arrange(events);
             for (int i = 0; i < events.Count; i++)
             {
                 var e = events[i];
@@ -335,6 +346,7 @@ namespace CardGame.View
                         Explode(_board.World(e.To) + Vector3.up * 0.1f, Palette.Energy, 0.8f);
                         break;
                     case EventType.AttackFired:
+                        if (_highlight != null && e == _highlight.Shot) yield return Focus(_board.World(e.From), _board.Units[_highlight.Hit.TargetId].Root.position);
                         if (_board.Units.TryGetValue(e.UnitId, out var shooter))
                         {
                             shooter.Animator.Face(_board.World(e.To) - _board.World(e.From));
@@ -354,6 +366,12 @@ namespace CardGame.View
                         Say(e.Type == EventType.Overload ? Cue.Overload : Cue.Impact);
                         ChangeHp(e.TargetId, -e.Amount, Palette.Bad);
                         yield return Wait(0.8f);
+                        if (_highlight != null && e == _highlight.Hit)
+                        {
+                            yield return Wait(1.4f);
+                            // Si el robot va a caer, la cámara se queda hasta verlo.
+                            if (_highlight.Fall == null) _action.Release();
+                        }
                         break;
                     case EventType.Repaired:
                         Say(Cue.Repair);
@@ -376,13 +394,21 @@ namespace CardGame.View
                         if (Step > 0) _board.Effects.Projection(_board.World(e.To), Palette.Scrap);
                         break;
                     case EventType.Destroyed:
+                        bool falls = _highlight != null && e == _highlight.Fall;
+                        if (falls)
+                        {
+                            var place = _board.Units[e.UnitId].Root.position;
+                            yield return Focus(place, place);
+                        }
                         Explode(_board.Units[e.UnitId].Root.position + Vector3.up * 0.4f, Palette.Of(_board.Units[e.UnitId].Owner), _board.Units[e.UnitId].IsMain ? 2 : 1);
                         if (_board.Units[e.UnitId].IsMain) _board.Units[e.UnitId].Animator.Dissolve();
                         else _board.Remove(e.UnitId);
-                        yield return Wait(1f);
+                        yield return Wait(falls ? 2.2f : 1f);
+                        if (falls) _action.Release();
                         break;
                 }
             }
+            _action.Release();
             yield return Wait(1f);
         }
 
@@ -433,8 +459,8 @@ namespace CardGame.View
         private void Update()
         {
             if (_hud == null) return;
-            // El temblor se aplica después de ubicar la interfaz, para que solo se mueva el tablero.
-            if (_shaken) { _camera.transform.position = _cameraHome; _shaken = false; }
+            // El temblor se suma después de ubicar la interfaz, para que solo se mueva el tablero.
+            _action.Tick(Step * CameraSteps);
             _hud.TrackUnits(_board.Units.Values, _camera);
             if (IsPlanning && !_hud.Blocked) Keyboard();
             var mouse = Mouse.current;
@@ -471,15 +497,14 @@ namespace CardGame.View
         private void LateUpdate()
         {
             if (_shake <= 0) return;
-            _camera.transform.position = _cameraHome + (Vector3)(UnityEngine.Random.insideUnitCircle * _shake);
-            _shaken = true;
+            _camera.transform.position += (Vector3)(UnityEngine.Random.insideUnitCircle * _shake);
             _shake = Mathf.MoveTowards(_shake, 0, Time.deltaTime * 0.35f);
         }
 
         private void OnDestroy()
         {
             _keys?.Dispose();
-            if (_shaken && _camera != null) _camera.transform.position = _cameraHome;
+            _action?.Reset();
         }
 
         private void ShowTip(Cell? cell, Vector2 at)

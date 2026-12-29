@@ -403,12 +403,17 @@ namespace CardGame.View
             var label = Ui.Text(text, 34, color, true).Outlined();
             label.style.position = Position.Absolute;
             var point = Project(world, camera);
-            label.style.left = point.x + UnityEngine.Random.Range(-30, 20);
+            var origin = camera.transform.position;
+            float aside = UnityEngine.Random.Range(-30, 20);
+            label.style.left = point.x + aside;
             _overlay.Add(label);
             float start = Time.time;
             label.schedule.Execute(() =>
             {
                 float t = (Time.time - start) / seconds;
+                // Sigue al tablero si la cámara se acerca o se aleja; el temblor no llega a moverlo.
+                if (camera != null && Root.panel != null && (camera.transform.position - origin).sqrMagnitude > 0.1f) point = Project(world, camera);
+                label.style.left = point.x + aside;
                 label.style.top = Mathf.Max(point.y - 60, TopBar + 54) - (Preferences.LessMotion ? 0 : 50 * t);
                 label.style.opacity = 1 - t * t;
                 // Entra grande y se asienta, para llamar la atención sobre el golpe.

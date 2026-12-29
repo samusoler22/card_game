@@ -103,7 +103,8 @@ En **Opciones** se ajustan los volúmenes y se puede reducir el movimiento de la
 - [x] Modelos, ilustraciones, interfaz y animaciones
 - [x] Torneo con desbloqueos y modo libre
 - [x] Sonido y música
-- [ ] Cámara de acción, tutorial y versiones para Mac y Windows
+- [x] Cámara de acción
+- [ ] Tutorial y versiones para Mac y Windows
 - [ ] Partidas online
 
 ## Créditos

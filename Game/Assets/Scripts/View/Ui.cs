@@ -22,6 +22,14 @@ namespace CardGame.View
             set { PlayerPrefs.SetInt(Key, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        private const string CameraKey = "opciones.camara_de_accion";
+        /// <summary>Acercamientos en los golpes fuertes. Con menos movimiento tampoco se hacen.</summary>
+        public static bool ActionCamera
+        {
+            get => PlayerPrefs.GetInt(CameraKey, 1) == 1;
+            set { PlayerPrefs.SetInt(CameraKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         public static readonly Volume Master = new Volume("general", 8), Music = new Volume("musica", 7), Effects = new Volume("efectos", 10);
         public static float MasterVolume => Master.Level / 10f;
         public static float MusicVolume => Music.Level / 10f;
