@@ -24,7 +24,7 @@ namespace CardGame.Core
     /// <summary>Todo lo que un jugador decide en un turno.</summary>
     public sealed class PlayerPlan
     {
-        /// <summary>Pieza a comprar, o nulo.</summary>
+        /// <summary>Pieza a comprar, o nulo. Si es una que ya está puesta, la mejora un nivel.</summary>
         public string BuyPiece;
         public List<CardPlay> Cards = new List<CardPlay>();
         /// <summary>Casillas a recorrer en orden, sin incluir la inicial.</summary>
@@ -39,7 +39,7 @@ namespace CardGame.Core
     {
         PieceEquipped, EffectApplied, EffectResisted, Repaired, Deployed, DeployCancelled,
         Moved, MoveBlocked, MineTriggered, MineDestroyed, AttackFired, AttackMissed, Damaged, Pushed,
-        Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded
+        Overload, Destroyed, DepotControlled, ScrapGained, CardDrawn, MatchEnded, PieceUpgraded
     }
 
     /// <summary>Por qué falló un ataque.</summary>
@@ -53,6 +53,7 @@ namespace CardGame.Core
         public int Player = -1;
         public int UnitId, TargetId;
         public Cell From, To;
+        /// <summary>En Destroyed vale 1 si la unidad se destruyó a sí misma.</summary>
         public int Amount;
         /// <summary>Solo en AttackMissed. Amount lleva la distancia al objetivo.</summary>
         public MissReason Reason;

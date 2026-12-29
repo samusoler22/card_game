@@ -309,8 +309,13 @@ namespace CardGame.View
         private static VisualElement State(Icon icon, string text, Color color) =>
             Ui.Row(new IconView(icon, Ui.Body, color), Ui.Text(text, Ui.Body, color, true).Gap(0, 8)).Gap(6);
 
-        private string PrizeNames(RivalDef rival) =>
-            string.Join(", ", rival.PrizeCards.ConvertAll(id => _catalog.Cards[id].Name)) + " y " + string.Join(", ", rival.PrizePieces.ConvertAll(id => _catalog.Pieces[id].Name));
+        private string PrizeNames(RivalDef rival)
+        {
+            var names = rival.PrizePieces.ConvertAll(id => _catalog.Pieces[id].Name);
+            string last = names.Count > 1 ? " y " + names[names.Count - 1] : "";
+            if (last.Length > 0) names.RemoveAt(names.Count - 1);
+            return rival.PrizeCards.Count + " cartas, " + string.Join(", ", names) + last;
+        }
 
         private static VisualElement Column()
         {

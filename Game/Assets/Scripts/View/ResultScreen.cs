@@ -64,10 +64,10 @@ namespace CardGame.View
                 var tile = Ui.Box().Skin(Palette.Background, Palette.Scrap, interactive: true).Pad(3);
                 tile.style.flexGrow = tile.style.flexShrink = 1;
                 tile.style.flexBasis = 0;
-                tile.style.marginRight = tiles.childCount < 3 ? 12 : 0;
+                tile.style.marginRight = tiles.childCount + 1 < rival.PrizeCards.Count + rival.PrizePieces.Count ? 8 : 0;
                 tile.pickingMode = PickingMode.Position;
                 art.style.width = Length.Percent(100);
-                var text = Ui.Box(padding: 8).With(Ui.Text(name, Ui.Strong, bold: true), Ui.Text(kind, Ui.Body, Palette.Muted));
+                var text = Ui.Box(padding: 6).With(Ui.Text(name, Ui.Body, bold: true), Ui.Text(kind, Ui.Small, Palette.Muted));
                 text.pickingMode = PickingMode.Ignore;
                 tiles.Add(tile.With(art, text).Help(name, help, true));
             }
@@ -79,7 +79,7 @@ namespace CardGame.View
             foreach (var id in rival.PrizePieces)
             {
                 var piece = catalog.Pieces[id];
-                Tile(piece.Name, "Pieza · " + Texts.Slot(piece.Slot), portraits.View(id, 0, 270, 100), Details.Piece(piece));
+                Tile(piece.Name, "Pieza · " + Texts.Slot(piece.Slot), portraits.View(id, 0, 270, 100), Details.Piece(piece, catalog.Rules));
             }
             var box = Ui.Box().With(Ui.Heading(finished ? "¡Ganaste el torneo! Desbloqueaste lo último" : "Desbloqueaste", Icon.Up, Palette.Scrap), tiles);
             box.name = "premio";

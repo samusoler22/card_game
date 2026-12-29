@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 import bpy, random
 from math import cos, sin, tau, radians, pi
 from mathutils import Euler, Vector
-import bastion, piezas, piezas_base, tropas, vanta
+import bastion, colibri, piezas, piezas_base, refuerzos, tropas, vanta
 from piezas_base import Part
 
 OUT = os.environ.get("CARTAS_SALIDA") or os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Cards")
@@ -557,6 +557,325 @@ def pulso_emp():
         a = tau * i / 6 + 0.4
         bolt((cos(a) * 0.55, sin(a) * 0.55 - 0.05, 0.10), (cos(a) * 0.16, sin(a) * 0.16 - 0.15, 0.55 + 0.12 * (i % 3)), 0.013, ray, 5, 0.06, i)
     halo((0, 0.4, 0.45), 0.95, BAD, 0.6)
+
+
+# ---------- Segunda tanda ----------
+
+def target_mark(at, r, color):
+    """Mira: aro con cuatro marcas."""
+    mat = light(color, 1.5)
+    hoop(at, r, r * 0.12, mat)
+    for i in range(4):
+        a = tau * i / 4
+        flat(at, [(cos(a) * d - sin(a) * w, sin(a) * d + cos(a) * w) for d, w in ((r * 0.65, -r * 0.06), (r * 1.4, -r * 0.06), (r * 1.4, r * 0.06), (r * 0.65, r * 0.06))], mat)
+
+
+def cross(at, s, color=GOOD):
+    t = s * 0.34
+    flat(at, [(-t, -s), (t, -s), (t, -t), (s, -t), (s, t), (t, t), (t, s), (-t, s), (-t, t), (-s, t), (-s, -t), (-t, -t)], light(color, 1.4))
+
+
+def tiles(color, spots, size=0.72):
+    """Casillas marcadas en el piso: la primera es la elegida."""
+    for i, (x, y) in enumerate(spots):
+        shape(lambda p: p.loft("Metal", [((x * size, y * size, -0.05), size * 0.46, size * 0.46), ((x * size, y * size, 0), size * 0.46, size * 0.46)], cut=0.15), light(color, 0.75 if i == 0 else 0.35))
+
+
+PLUS = ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
+KNEEL = {"Cadera": (16, 0, 0), "Torso": (18, 0, 0), "Cabeza": (26, 0, 0), "Brazo_D": (22, 0, 0), "Brazo_I": (24, 0, 0), "Muslo_D": (-50, 0, 0), "Muslo_I": (-30, 0, 0), "Canilla_D": (58, 0, 0), "Canilla_I": (58, 0, 0)}
+
+
+@card
+def aguijon():
+    stage(BALLISTIC, (0, -3.4, 0.4), (0, 0, 0), 62)
+    d = Vector((0.95, 0, 0.20)).normalized()
+    up = Vector((-d.z, 0, d.x))
+    for x, z, k in ((0.28, 0.0, 1.0), (-0.12, 0.34, 0.55), (0.05, -0.34, 0.55)):
+        at = lambda t, h=0.0: Vector((x, 0, z)) + (d * t + up * h) * k
+        shape(lambda p: (p.tube("Metal", at(-0.10), at(0.72), 0.050 * k, 0.003, 8), p.tube("Oscuro", at(-0.36), at(-0.10), 0.060 * k, 0.055 * k, 8), p.tube("LuzRival", at(-0.16), at(-0.10), 0.066 * k, 0.066 * k, 8),
+                         [p.plate("Equipo", [at(-0.20, 0.05 * s), at(-0.44, 0.17 * s), at(-0.50, 0.17 * s), at(-0.36, 0.04 * s)], 0.02 * k, axis=(0, 1, 0)) for s in (-1, 1)]))
+        beam(at(-0.40), at(-1.35), 0.030 * k, light(WHITE, 1.2), 0.003)
+        halo(at(-0.42), 0.26 * k, FIRE, 0.8)
+
+
+@card
+def arpon():
+    stage(BALLISTIC, (0, -3.4, 0.5), (0, 0, 0), 62)
+    d = Vector((0.96, 0, 0.16)).normalized()
+    up = Vector((-d.z, 0, d.x))
+    at = lambda t, h=0.0: d * t + up * h
+    shape(lambda p: (p.tube("Metal", at(-0.45), at(0.50), 0.050, 0.050, 8), p.tube("Equipo", at(-0.10), at(0.02), 0.066, 0.066, 8), p.tube("Oscuro", at(-0.52), at(-0.42), 0.072, 0.072, 8),
+                     p.plate("Cuerpo", [at(1.05), at(0.62, 0.20), at(0.44, 0.33), at(0.50, 0.06), at(0.50, -0.06), at(0.44, -0.33), at(0.62, -0.20)], 0.07, axis=(0, 1, 0))))
+    # Cadena que tira hacia atrás.
+    chain = light(SCRAP, 1.0)
+    for i in range(8):
+        link = hoop(at(-0.60 - i * 0.125, 0.03 * sin(i * 1.3)), 0.080, 0.026, chain, axis=(0, 1, 0) if i % 2 else (0, 0.45, 1))
+        link.scale = (1.0, 0.75, 1)
+    for i in range(3):
+        a = at(0.50 - i * 0.26, 0.40)
+        flat(a, [(0.10, -0.09), (-0.02, 0), (0.10, 0.09), (0.02, 0.09), (-0.10, 0), (0.02, -0.09)], light(FIRE, 1.5 - i * 0.35))
+
+
+@card
+def dardo_tungsteno():
+    stage(BALLISTIC, (-1.5, -3.0, 0.7), (0.05, 0, 0), 60)
+    for i, x in enumerate((-0.28, 0.12, 0.52)):
+        mesh("panel", [(x, py, pz) for py, pz in hexagon(0.62, 0.52)], [tuple(range(6))], light(MINE, 1.0, 0.28))
+        pts = [Vector((x, py, pz)) for py, pz in hexagon(0.62, 0.52)]
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            beam(a, b, 0.012, light(MINE, 1.5), sides=4)
+        hoop((x - 0.01, 0, 0), 0.20, 0.05, light(FIRE, 1.6), axis=(1, 0, 0))
+    shape(lambda p: (p.tube("Oscuro", (-0.55, 0, 0), (0.55, 0, 0), 0.075, 0.075, 10), p.tube("Metal", (0.55, 0, 0), (1.05, 0, 0), 0.075, 0.004, 10), p.tube("Chatarra", (0.46, 0, 0), (0.55, 0, 0), 0.082, 0.082, 10)))
+    beam((-0.55, 0, 0), (-1.6, 0, 0), 0.055, light(FIRE, 1.4), 0.004)
+    sparks((0.52, -0.1, 0), 12, 0.22, 0.5, FIRE, 0.015)
+
+
+@card
+def cuchilla_plasma():
+    stage(ENERGY, (-2.7, -2.3, 1.1), (-0.30, -0.80, 0.86), 58)
+    robot = model(vanta.build, pose={**AIMING, "Torso": (10, 0, 0)})
+    grip = muzzle(robot, 0.16)
+    blade = lambda k: [grip + Vector((0, y, z * k)) for y, z in ((0.02, -0.05), (-0.70, -0.07), (-1.02, 0.10), (-0.62, 0.10), (0.02, 0.06))]
+    shape(lambda p: p.plate("Metal", blade(1.7), 0.016, axis=(1, 0, 0)), light(ENERGY, 1.5), 0)
+    shape(lambda p: p.plate("Metal", blade(0.75), 0.034, 0.92, axis=(1, 0, 0)), light(WHITE, 1.5), 0)
+    halo(grip, 0.36, ENERGY, 0.9)
+    # Estela del tajo, delante del robot.
+    for w, a in ((0.30, 0.28), (0.13, 0.7), (0.035, 1.0)):
+        hoop(grip + Vector((0.04, 0.10, 0)), 1.10, w, light(WHITE if w < 0.05 else ENERGY, 1.5, a), axis=(1, 0, 0), start=0.36, end=0.56, sides=90)
+    sparks(grip + Vector((0, -1.0, 0.1)), 10, 0.05, 0.30, ENERGY, 0.014)
+
+
+@card
+def granada_ionica():
+    stage(ENERGY, (0.2, -3.2, 2.3), (0, 0, 0.42), 62)
+    tiles(ENERGY, PLUS)
+    core = Vector((0, -0.05, 0.62))
+    halo(core + Vector((0, 0.35, 0)), 0.85, ENERGY, 0.9)
+    shape(lambda p: (p.tube("Plasma", core + Vector((0, 0, -0.12)), core + Vector((0, 0, 0.12)), 0.17, 0.17, 10), p.tube("Oscuro", core + Vector((0, 0, 0.12)), core + Vector((0, 0, 0.24)), 0.19, 0.11, 10),
+                     p.tube("Oscuro", core + Vector((0, 0, -0.24)), core + Vector((0, 0, -0.12)), 0.11, 0.19, 10), p.tube("Metal", core + Vector((0, 0, 0.24)), core + Vector((0, 0, 0.32)), 0.06, 0.05, 8),
+                     [p.tube("Metal", core + Vector((cos(a) * 0.19, sin(a) * 0.19, -0.14)), core + Vector((cos(a) * 0.19, sin(a) * 0.19, 0.14)), 0.022, 0.022, 6) for a in (0.3, 1.87, 3.44, 5.01)]))
+    for x, y in PLUS[1:]:
+        bolt(core + Vector((x * 0.18, y * 0.18, -0.05)), (x * 0.72, y * 0.72, 0.02), 0.014, light(WHITE, 1.4), 6, 0.07, 5 + x * 2 + y)
+    hoop(core, 0.42, 0.022, light(ENERGY, 1.5), axis=(0.3, -0.4, 1))
+
+
+@card
+def sifon():
+    stage(ENERGY, (0, -3.6, 1.1), (0, 0, 0.72), 58)
+    model(vanta.build, at=(-0.80, 0, 0), turn=70, pose={"Brazo_D": (-10, 0, 0)}, scale=0.95)
+    model(bastion.build, at=(0.88, 0.1, 0), turn=-62, pose=dict(Torso=(14, 0, 0), Cabeza=(18, 0, 0)), scale=0.95)
+    a, b = Vector((0.52, -0.30, 0.86)), Vector((-0.55, -0.30, 0.92))
+    halo(a, 0.46, ENERGY, 0.95)
+    halo(b, 0.42, GOOD, 0.95)
+    for strand in range(3):
+        last = None
+        for i in range(25):
+            t = i / 24
+            p = a.lerp(b, t) + Vector((0, cos(t * 9 + strand * tau / 3), sin(t * 9 + strand * tau / 3))) * 0.11 * sin(pi * t)
+            color = tuple(e * (1 - t) + g * t for e, g in zip(ENERGY, GOOD))
+            if last:
+                beam(last, p, 0.017, light(color, 1.6), sides=5)
+            last = p
+    star(a, 0.15, WHITE, 7, 0.4)
+    cross(b + Vector((0.02, -0.2, 0.34)), 0.085)
+
+
+@card
+def golpe_gracia():
+    stage(BALLISTIC, (-2.2, -2.7, 1.35), (0.05, -0.35, 0.62), 56)
+    robot = model(vanta.build, at=(-0.15, 0.55, 0), turn=22, pose=AIMING, scale=0.95)
+    fallen = model(bastion.build, at=(0.42, -0.95, -0.06), turn=195, pose=KNEEL, scale=0.80)
+    chest = spot(fallen["Torso"], (0, 0, 0.10))
+    tip = muzzle(robot)
+    beam(tip, tip.lerp(chest, 0.8), 0.030, light(WHITE, 1.4), 0.012)
+    halo(tip, 0.30, FIRE, 0.9)
+    star(tip, 0.16, FIRE, 7)
+    target_mark(chest + Vector((-0.42, -0.30, 0.16)), 0.24, BAD)
+    sparks(chest, 10, 0.20, 0.45, FIRE, 0.014, up=True)
+
+
+@card
+def rayo_perforador():
+    stage(ENERGY, (-1.5, -3.0, 1.0), (0.05, 0, 0.42), 60)
+    for x in (-0.25, 0.42):
+        shape(lambda p: p.loft("Obstaculo", [((x, 0, 0), 0.15, 0.42), ((x, 0, 0.92), 0.13, 0.40)], cut=0.2))
+        shape(lambda p: p.loft("Metal", [((x, 0, 0.92), 0.14, 0.41), ((x, 0, 0.97), 0.12, 0.38)], cut=0.2))
+        for side, r in ((-0.165, 0.19), (0.165, 0.15)):
+            hoop((x + side, 0, 0.50), r, 0.055, light(FIRE, 1.6), axis=(1, 0, 0))
+    a, b = (-1.9, 0, 0.50), (2.4, 0, 0.50)
+    beam(a, b, 0.115, light(ENERGY, 1.0, 0.40), sides=12)
+    beam(a, b, 0.075, light(ENERGY, 1.6, 0.6), sides=12)
+    beam(a, b, 0.034, light(WHITE, 1.5), sides=12)
+    for x in (-0.44, 0.24):
+        halo((x, -0.12, 0.50), 0.34, ENERGY, 0.9)
+        sparks((x, -0.1, 0.50), 9, 0.15, 0.42, ENERGY, 0.016, seed=int(x * 10) + 9)
+
+
+@card
+def bombardeo():
+    stage(BALLISTIC, (0.3, -3.5, 1.7), (0, 0, 0.62), 56)
+    tiles(FIRE, PLUS)
+    for i, (x, y, z) in enumerate(((0, 0, 0.62), (0.76, 0.02, 1.02), (-0.76, 0.05, 0.86), (0.36, 0.7, 1.40), (-0.40, 0.6, 1.36))):
+        at = lambda t: Vector((x - t * 0.22, y, z + t))
+        shape(lambda p: (p.tube("Metal", at(-0.20), at(-0.02), 0.008, 0.075, 8), p.tube("LuzRival", at(-0.02), at(0.02), 0.080, 0.080, 8), p.tube("Cuerpo", at(0.02), at(0.22), 0.078, 0.078, 8), p.tube("Oscuro", at(0.22), at(0.28), 0.078, 0.050, 8),
+                         [p.plate("Equipo", [at(0.14) + Vector((0.07 * s, 0, 0)), at(0.30) + Vector((0.16 * s, 0, 0)), at(0.36) + Vector((0.16 * s, 0, 0)), at(0.27) + Vector((0.05 * s, 0, 0))], 0.02, axis=(0, 1, 0)) for s in (-1, 1)]))
+        beam(at(0.28), at(0.85), 0.050, light(FIRE, 1.3), 0.004)
+        halo(at(0.34), 0.20, FIRE, 0.8)
+    halo((0, -0.2, 0.06), 0.55, FIRE, 0.7)
+
+
+@card
+def fortificar():
+    stage(MINE, (-1.0, -3.3, 1.15), (0, -0.1, 0.70), 56)
+    model(bastion.build, turn=-8, scale=0.95)
+    # Muro de placas al frente y escudo arriba.
+    for i, x in enumerate((-0.86, -0.43, 0.0, 0.43, 0.86)):
+        y = -0.80 + 0.35 * x * x
+        part = shape(lambda p: (p.loft("Blindaje", [((0, 0, 0), 0.185, 0.05), ((0, 0, 0.34), 0.185, 0.05), ((0, 0, 0.44), 0.13, 0.04)], cut=0.2), p.loft("Equipo", [((0, -0.055, 0.12), 0.10, 0.012), ((0, -0.055, 0.30), 0.10, 0.012)])))
+        part.location, part.rotation_euler = (x, y, 0), (0, 0, radians(30 * x))
+    glass, edge = light(MINE, 0.9, 0.20), light(MINE, 1.6)
+    for x, z in ((-0.62, 0.92), (0.0, 1.0), (0.62, 0.92), (-0.31, 0.72), (0.31, 0.72)):
+        pts = [Vector((x + px, -0.72 + 0.3 * x * x, z + pz)) for px, pz in hexagon(0.20)]
+        mesh("panel", pts, [tuple(range(6))], glass)
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            beam(a, b, 0.010, edge, sides=4)
+
+
+@card
+def estabilizadores():
+    stage(MINE, (-1.3, -3.0, 0.9), (0, 0, 0.42), 58)
+    robot = model(bastion.build, turn=-14, scale=0.85, pose={"Muslo_D": (-22, 0, 0), "Muslo_I": (-22, 0, 0), "Canilla_D": (44, 0, 0), "Canilla_I": (44, 0, 0), "Pie_D": (-22, 0, 0), "Pie_I": (-22, 0, 0)})
+    for i in range(6):
+        a = tau * (i + 0.5) / 6
+        out = Vector((cos(a), sin(a), 0))
+        shape(lambda p: (p.loft("Metal", [(out * 0.42 + Vector((0, 0, 0.34)), 0.035, 0.035), (out * 0.72 + Vector((0, 0, 0.26)), 0.030, 0.030)], side=(-sin(a), cos(a), 0)), p.tube("Equipo", out * 0.74 + Vector((0, 0, 0.32)), out * 0.74 + Vector((0, 0, 0.14)), 0.050, 0.050, 8),
+                         p.tube("Metal", out * 0.74 + Vector((0, 0, 0.14)), out * 0.74 + Vector((0, 0, -0.02)), 0.044, 0.004, 8)))
+        hoop(out * 0.74 + Vector((0, 0, 0.01)), 0.13, 0.028, light(MINE, 1.6), axis=(0, 0, 1))
+    hoop((0, 0, 0.005), 1.05, 0.035, light(MINE, 1.5), axis=(0, 0, 1), sides=60)
+    hoop((0, 0, 0.005), 0.56, 0.020, light(MINE, 1.3, 0.8), axis=(0, 0, 1), sides=48)
+
+
+@card
+def espinas():
+    stage(MINE, (-1.0, -3.2, 1.15), (0, -0.05, 0.74), 56)
+    model(bastion.build, turn=-10, scale=0.95)
+    core = Vector((0, 0, 0.72))
+    rng = random.Random(8)
+    for i in range(16):
+        a = tau * i / 16 + 0.1
+        d = Vector((cos(a), -0.35 + rng.uniform(-0.15, 0.15), sin(a) * 0.85)).normalized()
+        start, end = core + d * 0.62, core + d * (1.0 + 0.16 * (i % 2))
+        shape(lambda p: p.tube("Metal", start, end, 0.050, 0.002, 6))
+        beam(start - d * 0.02, start + d * 0.05, 0.062, light(MINE, 1.6), 0.054, 6)
+    hoop(core + Vector((0, -0.25, 0)), 0.66, 0.022, light(MINE, 1.5, 0.9))
+    hit = core + Vector((-0.66, -0.55, 0.20))
+    star(hit, 0.17, FIRE, 7)
+    beam(hit, hit + Vector((-0.75, -0.1, 0.24)), 0.022, light(FIRE, 1.5), 0.003)
+
+
+@card
+def reparacion_campo():
+    stage(GOOD, (-0.6, -3.5, 1.4), (0, 0, 0.60), 54)
+    model(vanta.build, at=(0, 0.45, 0), turn=-6, scale=0.92)
+    model(tropas.build_lynx, at=(-0.88, 0, 0), turn=20)
+    model(colibri.build, at=(0.86, -0.1, 0.15), turn=-24, scale=1.05)
+    for x, y, r in ((0, 0.45, 0.46), (-0.88, 0, 0.42), (0.86, -0.1, 0.36)):
+        hoop((x, y, 0.02), r, 0.045, light(GOOD, 1.5), axis=(0, 0, 1))
+        beam((x, y, 0.02), (x, y, 0.9), r * 0.92, light(GOOD, 0.8, 0.10), r * 0.80, 20)
+    for x, y, z, s in ((0.36, -0.2, 1.28, 0.12), (-0.88, -0.4, 1.0, 0.10), (0.92, -0.5, 1.02, 0.09), (-0.36, -0.2, 0.96, 0.06), (0.42, -0.4, 0.62, 0.05)):
+        cross((x, y, z), s)
+
+
+@card
+def regeneracion():
+    stage(GOOD, (-0.7, -3.2, 1.1), (0, 0, 0.78), 60)
+    model(vanta.build, turn=-10)
+    glow = light(GOOD, 1.6)
+    # Dos hilos que suben en espiral alrededor del robot.
+    for strand in range(2):
+        last = None
+        for i in range(61):
+            t = i / 60
+            a = t * tau * 1.75 + strand * pi
+            p = Vector((cos(a) * (0.62 - 0.14 * t), sin(a) * (0.62 - 0.14 * t), 0.05 + 1.45 * t))
+            if last:
+                beam(last, p, 0.017, glow, sides=5)
+            last = p
+    # Cuatro marcas, una por turno.
+    for i in range(4):
+        cross((0.66, -0.5, 0.34 + 0.27 * i), 0.055 + 0.018 * i)
+    halo((0, 0.4, 0.8), 0.9, GOOD, 0.45)
+
+
+@card
+def reciclaje():
+    stage(SCRAP, (0, -3.2, 0.9), (0, 0, 0.30), 60)
+    rng = random.Random(12)
+    for i in range(26):
+        a, r = rng.uniform(0, tau), 0.44 * rng.random() ** 0.6
+        at = Vector((cos(a) * r, sin(a) * r * 0.7, max(0, 0.42 - r * 0.9) * rng.random()))
+        piece = shape(lambda p: p.tube(rng.choice(("Chatarra", "Metal", "Chatarra", "Oscuro")), (-0.08, 0, 0), (0.08, 0, 0), rng.uniform(0.04, 0.09), rng.uniform(0.04, 0.09), 6))
+        piece.location, piece.rotation_euler = at, [rng.uniform(0, tau) for _ in range(3)]
+    # Engranaje.
+    gear = [(cos(tau * i / 32) * (0.22 if i % 4 < 2 else 0.165), sin(tau * i / 32) * (0.22 if i % 4 < 2 else 0.165)) for i in range(32)]
+    flat((0, -0.55, 0.36), gear, light(SCRAP, 1.3))
+    flat((0, -0.57, 0.36), [(cos(tau * i / 12) * 0.075, sin(tau * i / 12) * 0.075) for i in range(12)], light(ART, 1))
+    for i in range(3):
+        start = i / 3 + 0.04
+        hoop((0, -0.62, 0.36), 0.66, 0.085, light(SCRAP, 1.5), start=start, end=start + 0.24, sides=80)
+        a = tau * (start + 0.24)
+        c, along, out = Vector((cos(a) * 0.617, sin(a) * 0.617)), Vector((-sin(a), cos(a))), Vector((cos(a), sin(a)))
+        flat((0, -0.62, 0.36), [tuple(c + out * 0.13), tuple(c + along * 0.20), tuple(c - out * 0.13)], light(SCRAP, 1.5))
+
+
+@card
+def suministros():
+    stage(SCRAP, (-0.9, -3.3, 1.2), (0, 0, 0.62), 58)
+    shape(lambda p: (p.loft("Oscuro", [((0, 0, 0), 0.52, 0.34), ((0, 0, 0.40), 0.52, 0.34)], cut=0.12), p.loft("Chatarra", [((-0.30, 0, -0.01), 0.05, 0.355), ((-0.30, 0, 0.41), 0.05, 0.355)]), p.loft("Chatarra", [((0.30, 0, -0.01), 0.05, 0.355), ((0.30, 0, 0.41), 0.05, 0.355)]),
+                     p.loft("Equipo", [((0, -0.345, 0.12), 0.12, 0.012), ((0, -0.345, 0.28), 0.12, 0.012)])))
+    lid = shape(lambda p: p.loft("Metal", [((0, 0, 0), 0.54, 0.36), ((0, 0, 0.06), 0.50, 0.32)], cut=0.12))
+    lid.location, lid.rotation_euler = (0, 0.42, 0.62), (radians(-68), 0, 0)
+    halo((0, 0.05, 0.50), 0.72, SCRAP, 0.9)
+    # Dos cartas que salen de la caja.
+    for x, z, tilt, color in ((-0.24, 0.92, 0.22, MINE), (0.24, 0.98, -0.20, RIVAL)):
+        for w, h, mat, y in ((0.185, 0.26, light(color, 1.4), 0), (0.160, 0.235, light(ART, 1.2), -0.02), (0.125, 0.09, light(color, 0.9), -0.04)):
+            lift = 0.09 if w < 0.15 else 0
+            pts = [(-w, -h + lift), (w, -h + lift), (w, h + lift), (-w, h + lift)]
+            flat((x, -0.12 + y, z), [(px * cos(tilt) - py * sin(tilt), px * sin(tilt) + py * cos(tilt)) for px, py in pts], mat)
+    sparks((0, 0, 0.60), 12, 0.25, 0.70, SCRAP, 0.013, up=True)
+
+
+@card
+def orden_ataque():
+    stage(SCRAP, (-2.6, -2.7, 1.45), (0.05, -0.42, 0.42), 50)
+    for x, y, build, s in ((0, -0.45, refuerzos.build_mastiff, 1.15), (-0.62, 0.25, tropas.build_lynx, 1.0), (0.66, 0.15, colibri.build, 1.0)):
+        model(build, at=(x, y, 0), turn=0, scale=s)
+        beam((x, y + 0.45, 0.05), (x, y + 1.3, 0.05), 0.05, light(SCRAP, 1.2), 0.004)
+    # Flechas en el piso, hacia adelante.
+    for i in range(3):
+        y, w, t = -0.95 - i * 0.27, 0.24, 0.12
+        mesh("flecha", [(-w, y, 0.01), (0, y - 0.16, 0.01), (w, y, 0.01), (w, y + t, 0.01), (0, y - 0.16 + t, 0.01), (-w, y + t, 0.01)], [(0, 1, 4, 5), (1, 2, 3, 4)], light(SCRAP, 1.6 - 0.35 * i))
+    pole = Vector((-0.05, 0.62, 0))
+    shape(lambda p: p.tube("Metal", pole, pole + Vector((0, 0, 1.25)), 0.022, 0.018, 8))
+    mesh("bandera", [pole + Vector(v) for v in ((0, 0, 1.22), (0.05, 0.55, 1.10), (0, 0.40, 0.98), (0.05, 0.55, 0.84), (0, 0, 0.80))], [(0, 1, 2, 3, 4)], light(SCRAP, 1.3))
+
+
+@card
+def sabotaje():
+    stage(BAD, (-1.9, -2.5, 1.0), (-0.12, -0.62, 0.84), 66)
+    robot = model(vanta.build, pose=AIMING)
+    tip = muzzle(robot)
+    gun = spot(robot["Arma_serie"], (0, -0.10, 0))
+    # Chispazos del arma y humo que sale por el cañón.
+    halo(gun, 0.36, BAD, 0.9)
+    ray = light(rgb("FFC2B8"), 1.4)
+    for i in range(5):
+        a = tau * i / 5 + 0.3
+        bolt(gun, gun + Vector((cos(a) * 0.12, cos(a) * -0.22, sin(a) * 0.30)), 0.010, ray, 4, 0.05, i + 1)
+    for i in range(4):
+        halo(tip + Vector((0.02 * i, -0.06 - 0.07 * i, 0.08 + 0.13 * i)), 0.13 + 0.035 * i, rgb("8A94A8"), 0.75 - 0.12 * i, 0.8)
+    for i in range(3):
+        chevron((-0.06, -1.06, 1.10 - i * 0.22), 0.15, light(BAD, 0.7 + 0.4 * i), -1)
 
 
 def main():

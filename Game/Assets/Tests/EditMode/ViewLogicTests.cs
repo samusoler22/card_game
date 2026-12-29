@@ -15,8 +15,8 @@ namespace CardGame.Core.Tests
         public void Contenido_SeConvierteSinPerderNada()
         {
             var catalog = Asset.ToCatalog();
-            Assert.AreEqual(25, catalog.Cards.Count);
-            Assert.AreEqual(9, catalog.Pieces.Count);
+            Assert.AreEqual(55, catalog.Cards.Count);
+            Assert.AreEqual(63, catalog.Pieces.Count);
             Assert.IsNull(catalog.Pieces["orugas"].Attack);
             Assert.IsNull(catalog.Cards["barrera"].Troop);
             Assert.IsNull(catalog.Cards["muralla"].Troop.Attack);
@@ -61,7 +61,7 @@ namespace CardGame.Core.Tests
             foreach (var piece in catalog.Pieces.Values)
             {
                 Assert.IsNotEmpty(Texts.Piece(piece), piece.Id);
-                Assert.Greater(Details.Piece(piece).Length, 80, piece.Id);
+                Assert.Greater(Details.Piece(piece, catalog.Rules).Length, 80, piece.Id);
             }
         }
 
@@ -190,8 +190,8 @@ namespace CardGame.Core.Tests
         {
             var catalog = Asset.ToCatalog();
             var cup = new Tournament(catalog);
-            Assert.AreEqual(16, catalog.Cards.Keys.Count(id => cup.LockedBy(id) == null), "cartas del inicio");
-            Assert.AreEqual(6, catalog.Pieces.Keys.Count(id => cup.LockedBy(id) == null), "piezas del inicio");
+            Assert.AreEqual(37, catalog.Cards.Keys.Count(id => cup.LockedBy(id) == null), "cartas del inicio");
+            Assert.AreEqual(54, catalog.Pieces.Keys.Count(id => cup.LockedBy(id) == null), "piezas del inicio");
             foreach (var loadout in catalog.StarterLoadouts)
                 foreach (var id in loadout.Deck.Concat(loadout.Hangar)) Assert.IsNull(cup.LockedBy(id), loadout.Name + " usa algo bloqueado: " + id);
 
@@ -200,8 +200,8 @@ namespace CardGame.Core.Tests
             Assert.AreEqual("oxido", cup.LockedBy("mina").Id);
             for (int i = 0; i < 3; i++)
             {
-                Assert.AreEqual(3, catalog.Rivals[i].PrizeCards.Count);
-                Assert.AreEqual(1, catalog.Rivals[i].PrizePieces.Count);
+                Assert.AreEqual(6, catalog.Rivals[i].PrizeCards.Count);
+                Assert.AreEqual(3, catalog.Rivals[i].PrizePieces.Count);
                 Assert.IsTrue(cup.CanFace(i));
                 Assert.IsTrue(cup.Win(i));
                 Assert.IsNull(cup.LockedBy(catalog.Rivals[i].PrizeCards[0]));

@@ -124,6 +124,68 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
-        public void Catalogo_Tiene9Piezas() => Assert.AreEqual(9, Catalog.Default().Pieces.Count);
+        public void Catalogo_TieneLasMismasDeCadaTipo()
+        {
+            foreach (Slot slot in System.Enum.GetValues(typeof(Slot)))
+                Assert.AreEqual(21, System.Linq.Enumerable.Count(Catalog.Default().Pieces.Values, p => p.Slot == slot), slot.ToString());
+        }
+
+        // ---------- Mejoras ----------
+
+        [Test]
+        public void Mejorar_CobraSubeElNivelYSumaDanoYaEseTurno()
+        {
+            var s = Duel().Equip(0, "enjambre_plasma").Shoot(0);
+            s.Plans[0].BuyPiece = "enjambre_plasma";
+            int scrap = Duel().Resolve().State.Players[0].Scrap;
+            s.Resolve();
+            Assert.AreEqual(44 - 5, s.Rival.Hp);
+            Assert.AreEqual(scrap - 4, s.State.Players[0].Scrap);
+            Assert.IsTrue(s.Has(EventType.PieceUpgraded));
+            s.Plans[0].BuyPiece = "enjambre_plasma";
+            Assert.AreEqual(6, PlanValidator.NetCost(s.State, 0, s.State.Catalog.Pieces["enjambre_plasma"]));
+            s.Resolve();
+            s.Plans[0].BuyPiece = "enjambre_plasma";
+            Assert.IsNotNull(s.Error(), "pasó del máximo");
+        }
+
+        [Test]
+        public void Mejorar_NoCambiaLasCartasYQuedaEnLaPieza()
+        {
+            var s = Duel().Equip(0, "enjambre_plasma");
+            s.State.Players[0].Levels["enjambre_plasma"] = 2;
+            Assert.AreEqual(41, s.Play(0, "rafaga", Target.Unit(s.Rival.Id)).Resolve().Rival.Hp);
+            s.Buy(0, "canon_riel").Resolve();
+            Assert.AreEqual(2, s.State.Players[0].LevelOf("enjambre_plasma"));
+            Assert.AreEqual(0, Stats.WeaponLevelDamage(s.State, s.Me), "el nivel es de la otra arma");
+        }
+
+        [Test]
+        public void Mejorar_DefensasYMovimiento()
+        {
+            var s = new Scenario().Equip(0, "blindaje_compuesto").Equip(0, "propulsores");
+            s.State.Players[0].Levels["blindaje_compuesto"] = 1;
+            Assert.AreEqual(3, Stats.Defense(s.State, s.Me, DamageType.Ballistic));
+            Assert.AreEqual(0, Stats.Defense(s.State, s.Me, DamageType.Energy));
+            Assert.AreEqual(4, PathFinder.PlannedMove(s.State, 0, s.Plans[0]));
+            s.Plans[0].BuyPiece = "propulsores";
+            Assert.AreEqual(5, PathFinder.PlannedMove(s.State, 0, s.Plans[0]), "la mejora sirve ese mismo turno");
+            s.Walk(0, "D2", "D3", "D4", "D5", "D6").Walk(1);
+            Assert.IsNull(s.Error());
+            Assert.AreEqual(Cell.Parse("D6"), s.Resolve().Me.Cell);
+        }
+
+        [Test]
+        public void Mejorar_NoSePuedeSinTenerlaPuestaYForjaPagaMenos()
+        {
+            var forja = new Scenario(mine: "forja").Equip(0, "orugas");
+            Assert.AreEqual(3, PlanValidator.NetCost(forja.State, 0, forja.State.Catalog.Pieces["orugas"]));
+            var s = new Scenario();
+            s.Plans[0].BuyPiece = "orugas";
+            Assert.IsNotNull(s.Error());
+            var catalog = Catalog.Default();
+            foreach (var piece in catalog.Pieces.Values) Assert.Greater(piece.Upgrade.MaxLevel, 0, piece.Id);
+            foreach (Tier tier in System.Enum.GetValues(typeof(Tier))) Assert.IsTrue(System.Linq.Enumerable.Any(catalog.Pieces.Values, x => x.Tier == tier), tier.ToString());
+        }
     }
 }

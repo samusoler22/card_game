@@ -326,7 +326,7 @@ namespace CardGame.View
                         break;
                     case EventType.Deployed:
                         Say(Cue.Deploy);
-                        if (e.UnitId == 0) _board.AddMine(e.To, e.Player);
+                        if (e.UnitId == 0) _board.AddMine(e.To, e.Player, e.Ref);
                         else
                         {
                             var troop = State.Catalog.Cards[e.Ref].Troop;
@@ -380,14 +380,16 @@ namespace CardGame.View
                         yield return Wait(0.8f);
                         break;
                     case EventType.PieceEquipped:
+                    case EventType.PieceUpgraded:
                     case EventType.EffectApplied:
                     case EventType.EffectResisted:
                         if (e.Type == EventType.PieceEquipped) _board.Wear(_board.Units[e.UnitId], State.Catalog.Pieces[e.Ref].Slot, e.Ref);
                         int subject = e.TargetId != 0 ? e.TargetId : e.UnitId;
-                        bool harmful = State.Catalog.Cards.TryGetValue(e.Ref, out var played) && Texts.Kind(played) == "Debuff";
-                        Say(e.Type == EventType.PieceEquipped ? Cue.Equip : harmful ? Cue.Weaken : played != null && Texts.Kind(played) == "Defensa" ? Cue.Shield : Cue.Boost);
+                        State.Catalog.Cards.TryGetValue(e.Ref, out var played);
+                        bool harmful = _board.Units[subject].Owner != e.Player;
+                        Say(e.Type == EventType.PieceEquipped || e.Type == EventType.PieceUpgraded ? Cue.Equip : harmful ? Cue.Weaken : played != null && Texts.Kind(played) == "Defensa" ? Cue.Shield : Cue.Boost);
                         if (Step > 0) _board.Effects.Aura(_board.Units[subject].Root.position, harmful ? Palette.Bad : Palette.Of(e.Player), _board.Units[subject].Height, !harmful);
-                        _hud.Float(Texts.NameOf(State.Catalog, e.Ref), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
+                        _hud.Float(Texts.NameOf(State.Catalog, e.Ref) + (e.Type == EventType.PieceUpgraded ? " +" + e.Amount : ""), Palette.Of(e.Player), _board.Units[subject].Root.position + Vector3.up, _camera, 0.9f);
                         yield return Wait(2.8f);
                         break;
                     case EventType.DepotControlled:

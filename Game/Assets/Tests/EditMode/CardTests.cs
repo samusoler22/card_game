@@ -317,7 +317,7 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
-        public void Catalogo_Tiene25Cartas() => Assert.AreEqual(25, Catalog.Default().Cards.Count);
+        public void Catalogo_Tiene55Cartas() => Assert.AreEqual(55, Catalog.Default().Cards.Count);
 
         [Test]
         public void CartasJugadas_SalenDeLaManoYLaEnergiaNoSeAcumula()

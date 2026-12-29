@@ -183,10 +183,19 @@ namespace CardGame.View
                 if (changing) id = planner.Plan.BuyPiece;
                 var piece = id == null ? null : state.Catalog.Pieces[id];
                 string detail = piece != null ? Texts.Piece(piece) : i == 0 ? Texts.Attack(state.Catalog.StockWeapon).Replace("\n", " · ") : "Sin bonos";
-                string title = $"{Texts.Slot((Slot)i)}: {piece?.Name ?? (i == 1 ? "ninguna" : "de serie")}";
-                var row = PieceRow(id, p, title, changing ? "Se equipa este turno" : detail, null).Skin(piece != null ? Palette.PanelLight : Palette.Art, changing ? Palette.Good : Palette.Line, changing ? 2 : 1, 8);
-                if (piece != null) row.Help(piece.Name, Details.Piece(piece));
-                else if (i == 0) row.Help("Arma de serie", Details.StockWeapon(state.Catalog.StockWeapon));
+                int level = player.LevelOf(id);
+                string title = $"{Texts.Slot((Slot)i)}: {piece?.Name ?? (i == 1 ? "ninguna" : "de serie")}{(level > 0 ? " +" + level : "")}";
+                if (level > 0) detail = $"Nivel {level}: {Texts.Upgrade(piece.Upgrade, level)} · {detail}";
+                bool upgrading = changing && id == player.Equipped[i], upgradable = p == 0 && piece != null && PlanValidator.CanUpgrade(state, p, piece);
+                int cost = upgradable ? PlanValidator.NetCost(state, p, piece) : 0;
+                // Tu pieza puesta muestra lo que cuesta mejorarla: se toca igual que las del hangar.
+                var end = upgrading ? Ui.Row(new IconView(Icon.Check, 20, Palette.Good)) : upgradable && !changing ? Ui.Row(new IconView(Icon.Up, Ui.Body, Palette.Good), Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, Ui.Strong).Gap(0, 4)) : null;
+                if (end != null && !upgrading) end.style.opacity = cost <= player.Scrap ? 1 : 0.45f;
+                var row = PieceRow(id, p, title, upgrading ? $"Mejora: {Texts.Upgrade(piece.Upgrade)}" : changing ? "Se equipa este turno" : detail, end).Skin(piece != null ? Palette.PanelLight : Palette.Art, changing ? Palette.Good : Palette.Line, changing ? 2 : 1, 8, interactive: planner != null && upgradable);
+                row.name = $"puesta-{p}-{i}";
+                if (planner != null && upgradable) row.OnPress(() => PieceClicked?.Invoke(id), false);
+                if (piece != null) row.Help(piece.Name, Details.Piece(piece, state.Catalog.Rules));
+                else if (i == 0) row.Help("Arma de serie", Details.StockWeapon(state.Catalog.StockWeapon, state.Catalog.Rules));
                 panel.Add(row);
             }
         }
@@ -225,10 +234,16 @@ namespace CardGame.View
                 case SupportEffect.Armor: return $"Armadura +{e.Amount}";
                 case SupportEffect.Shield: return $"Escudo +{e.Amount}";
                 case SupportEffect.Penetration: return $"Penetración +{e.Amount}";
-                case SupportEffect.Emp: return $"Pulso EMP -{e.Amount}";
+                case SupportEffect.Emp: return $"Movimiento -{e.Amount}";
                 case SupportEffect.Interference: return "Interferencia";
                 case SupportEffect.Decoy: return "Señuelo";
                 case SupportEffect.TroopModule: return "Módulo de Combate";
+                case SupportEffect.Fortify: return $"Fortificar +{e.Amount}";
+                case SupportEffect.Stabilize: return "Estabilizadores";
+                case SupportEffect.Rally: return $"Orden de Ataque +{e.Amount}";
+                case SupportEffect.Thorns: return $"Espinas {e.Amount}";
+                case SupportEffect.Sabotage: return $"Sabotaje -{e.Amount}";
+                case SupportEffect.Regen: return $"Regeneración +{e.Amount}";
                 default: return "Reparación";
             }
         }
@@ -242,9 +257,9 @@ namespace CardGame.View
                 int cost = PlanValidator.NetCost(state, viewer, piece), missing = cost - state.Players[viewer].Scrap;
                 bool chosen = planner?.Plan.BuyPiece == id;
                 string detail = chosen ? "Elegida: tocá para cancelar" : missing > 0 ? $"Faltan {missing} de chatarra" : Texts.Piece(piece);
-                var row = PieceRow(id, viewer, piece.Name, detail, chosen ? new IconView(Icon.Check, 20, Palette.Good) : Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, 20))
+                var row = PieceRow(id, viewer, piece.Name + (state.Players[viewer].LevelOf(id) > 0 ? " +" + state.Players[viewer].LevelOf(id) : ""), detail, chosen ? new IconView(Icon.Check, 20, Palette.Good) : Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, 20))
                     .Skin(chosen ? Palette.Reach : Palette.PanelLight, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: planner != null);
-                row.Help(piece.Name, Details.Piece(piece));
+                row.Help(piece.Name, Details.Piece(piece, state.Catalog.Rules));
                 row.style.opacity = missing <= 0 || chosen ? 1 : 0.55f;
                 if (planner != null) row.OnPress(() => PieceClicked?.Invoke(id), false);
                 _mine.Add(row);

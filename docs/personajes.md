@@ -115,6 +115,16 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Nodriza | Apoyo | 5 | 2 | No ataca | Sigue a su principal; repara 2 al aliado adyacente más dañado |
 | Faro | Potenciador | 4 | 0 | No ataca | Los aliados a 2 casillas o menos hacen +1 daño |
 | Torreta | Artillera | 3 | 0 | 3 balístico, alcance 4, ignora obstáculos | No se mueve. Prioriza al principal rival; si no lo alcanza, dispara al más cercano |
+| Avispa | Molestia | 2 | 3 | 1 energía, alcance 2 | Avanza hacia el enemigo más cercano y le dispara |
+| Mastín | Perseguidor | 7 | 2 | 4 balístico, alcance 1 | Avanza hacia el principal rival y lo prioriza |
+| Halcón | Tirador | 4 | 1 | 3 balístico, alcance 5 | Avanza hacia el principal rival y lo prioriza |
+| Coloso | Tanque | 14 (1 armadura) | 1 | 5 balístico, alcance 2 | Avanza hacia el enemigo más cercano y le dispara |
+| Escudero | Guardián | 8 | 2 | No ataca | Sigue a su principal; los aliados pegados tienen +1 armadura y +1 escudo |
+| Domo | Protector | 6 | 0 | No ataca | Los aliados a 2 casillas o menos tienen +2 escudo |
+| Detonador | Bomba | 3 | 3 | 5 energía a todos los rivales pegados | Corre hacia el enemigo más cercano, explota a su lado y se destruye |
+| Tesla | Trampa | 5 | 0 | 2 energía, alcance 2 | Le pega a todos los enemigos que alcance |
+| Saqueador | Invasor | 6 | 2 | 2 balístico, alcance 2 | Va al depósito libre más cercano, lo ocupa y dispara |
+| Generador | Economía | 7 | 0 | No ataca | Da +1 de energía por turno a su dueño, sin pasar del máximo |
 
 | Nombre | Por qué existe | Cómo se le responde | Silueta |
 |---|---|---|---|
@@ -125,6 +135,16 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 | Nodriza | Sostiene los planes largos | Eliminarla primero | Dron redondo con brazos de soldadura |
 | Faro | Premia agrupar aliados | Ataques de área sobre el grupo | Antena alta con anillo de luz |
 | Torreta | [D] Responde a quien salta de un lado a otro de los obstáculos | Es muy frágil: cualquier ataque de 3 la destruye | Esfera sobre base fija con cañón hacia arriba |
+| Avispa | Usa la energía que sobra | Cualquier golpe la destruye | Dron mínimo con alas finas y aguijón |
+| Mastín | Obliga al rival a moverse | Alejarse o frenarlo con una Muralla | Perro de presa con mandíbula de prensa |
+| Halcón | Presiona sin exponer al principal | Obstáculos, o un ataque de alcance | Ave de dos patas con un cañón más largo que ella |
+| Coloso | Da un uso a la energía del final | Energía, y no pelearle de cerca | Torre blindada de cuatro patas |
+| Escudero | Defiende sin gastar energía cada turno | Separarlo del grupo o eliminarlo primero | Guardián con dos escudos más grandes que él |
+| Domo | Responde a los mazos de energía | Daño balístico | Cúpula de gajos sobre un plato |
+| Detonador | Premia medir distancias | Dispararle antes de que llegue: no da chatarra si explota | Bomba con ruedas, púas y mecha |
+| Tesla | Castiga a los mazos de muchas tropas | Atacarla desde 3 casillas o más | Bobina de anillos con esfera de plasma |
+| Saqueador | Disputa depósitos ocupados | Concentrar el daño en él | Buggy con torreta y botín atrás |
+| Generador | Invertir ahora para jugar más cartas después | Eliminarlo pronto | Reactor vertical con núcleo de luz |
 
 ## Rivales del torneo
 
@@ -152,7 +172,7 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
 
 ### Modelos y colores
 
-- [N] Tienen modelo los seis principales, las 7 tropas, las 9 piezas, la mina y la arena. Una prueba avisa si se agrega
+- [N] Tienen modelo los seis principales, las 17 tropas, las 63 piezas, las tres minas y la arena. Una prueba avisa si se agrega
   contenido sin modelo, sin color o sin anclajes.
 - [N] Los anclajes de cada robot agrandan o achican la pieza, para que la misma sirva en todos.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda

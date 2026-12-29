@@ -57,8 +57,13 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 - [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 6 piezas y las 20 cartas de cada robot. [N] El
   armado se guarda solo y siempre se puede volver al original.
-- [D] Tres ranuras: arma, armadura y piernas. [P] Un cambio de pieza por turno.
+- [D] Tres ranuras: arma, armadura y piernas. [P] Una compra o mejora por turno.
 - [D] La pieza reemplazada vuelve al hangar y devuelve la mitad de su costo, [P] redondeada hacia abajo.
+- [D] Mejoras: una pieza puesta se puede subir de nivel con chatarra. [P] Ocupa la compra del turno, el primer nivel
+  cuesta 4 y el segundo 6. Cada nivel suma 1 a lo que la pieza ya da: daño del ataque básico, armadura, escudo o movimiento.
+- [P] Se llega al nivel 2 si la pieza mejora una sola cosa. Al nivel 1, si mejora armadura y escudo a la vez, si mejora
+  movimiento o si ya da 3 o más de una defensa.
+- [P] El nivel queda en la pieza aunque la cambies, pero no aumenta lo que devuelve. Taller de Forja también descuenta 1 acá.
 - [N] Esa devolución se puede usar para pagar la pieza nueva. Ejemplo: pasar de Blindaje Compuesto a Escudo de Fase
   cuesta 5 - 2 = 3.
 
@@ -92,7 +97,7 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 - [P] Dos principales, o dos tropas rivales, que van a la misma casilla o se cruzan: ambos frenan antes.
 - [P] Como los principales se mueven primero, le ganan la casilla a cualquier tropa que quisiera entrar.
 - [N] Si dos tropas del mismo jugador van a la misma casilla, pasa la más antigua y la otra espera.
-- [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan y se gastan. También se activan
+- [N] Las minas son visibles. Dañan a la primera unidad rival que las pisa, no la frenan (salvo el Cepo) y se gastan. También se activan
   si la unidad llega empujada, pero no si las Saltadoras le pasan por encima.
 - [D] Las minas rivales se pueden destruir de un disparo, sin que dañen a nadie. Sirve cualquier ataque de tu principal
   con alcance y línea de tiro, incluso los guiados. [N] Como se ataca después de mover, el paso queda libre el turno
@@ -121,6 +126,11 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
   disparo se pierde. En las líneas, la dirección se conserva y sale desde la posición final.
 - [N] Los ataques no dañan a los propios. La energía de un ataque fallado no se devuelve.
 - [N] El empuje aleja en línea recta desde el atacante. Si la casilla está ocupada o fuera de la arena, no pasa nada.
+  El arrastre hace lo mismo, pero hacia el atacante.
+- [P] Algunas armas debilitan al objetivo durante el turno siguiente: el Rociador Ácido le baja las defensas y el
+  Criocañón, el movimiento. Las Orugas resisten el freno.
+- [N] Las Espinas devuelven daño por cada ataque recibido, aunque el robot caiga ese turno. Ninguna defensa lo reduce.
+- [N] Una tropa que explota se destruye en el cierre y no le da chatarra al rival.
 
 ## Daño
 

@@ -1,6 +1,6 @@
 # Cartas y piezas
 
-Las 25 cartas del mazo y las 9 piezas del hangar de la primera versión.
+Las 55 cartas del mazo y las 63 piezas (21 armas, 21 armaduras y 21 piernas) del hangar de la primera versión.
 Reglas en [mecanicas.md](mecanicas.md); robots y tropas en [personajes.md](personajes.md).
 
 **[D]** = decidido por vos. **[P]** = propuesta a revisar. Nombres y números son todos [P].
@@ -9,7 +9,7 @@ Reglas en [mecanicas.md](mecanicas.md); robots y tropas en [personajes.md](perso
 
 - [D] Mazo de 20 cartas, hasta 2 copias de cada una. Se pagan con **energía**.
 - [D] Hangar elegido antes de la partida y siempre disponible. Se paga con **chatarra**.
-- [P] Hangar de **6 piezas**, no 8 como habíamos hablado: con 9 piezas en el juego, elegir 8 casi no es una decisión.
+- [P] Hangar de **6 piezas**, no 8 como habíamos hablado: se fijó cuando había 9 piezas. Con 63 se puede revisar.
   Vuelve a 8 cuando haya más contenido.
 - [P] Las cartas dan efectos inmediatos; las piezas cambian qué robot tenés. Por eso adaptarse no depende del robo.
 - [P] Todo ataque tiene una respuesta barata: armadura, escudo, moverse o cortar la línea de tiro.
@@ -32,10 +32,20 @@ Se juegan en la fase **Desplegar**. Estadísticas y conducta en [personajes.md](
 | Nodriza | 3 | Reparar | Eliminarla primero |
 | Faro | 3 | Aumentar el daño aliado | Área |
 | Torreta | 3 | Atacar por encima de los obstáculos | Cualquier disparo: tiene 3 de vida |
+| Avispa | 1 | Hostigar barato | Cualquier golpe: tiene 2 de vida |
+| Detonador | 2 | Explotar pegado al rival | Destruirlo antes de que llegue |
+| Generador | 2 | Dar energía | Eliminarlo pronto |
+| Mastín | 3 | Perseguir al principal | Alejarse: muerde a 1 casilla |
+| Escudero | 3 | Proteger a los que tiene al lado | Separarlo del grupo, penetración |
+| Domo | 3 | Dar escudo a una zona | Balístico, sacarte de la zona |
+| Tesla | 3 | Castigar a los que se agrupan cerca | Quedarse a más de 2 casillas |
+| Halcón | 4 | Disparar desde lejos | Obstáculos: tiene poca vida |
+| Saqueador | 4 | Ocupar depósitos y defenderlos | Concentrar el daño en él |
+| Coloso | 6 | Avanzar como un segundo robot | Energía, alejarse: es lento |
 
 ### Ataques
 
-Se resuelven en la fase **Atacar**, salvo Mina. Salen desde tu principal.
+Se resuelven en la fase **Atacar**, salvo las minas y el Cepo. Salen desde tu principal.
 
 | Carta | Energía | Puntería | Efecto | Intención | Se contrarresta con |
 |---|---|---|---|---|---|
@@ -46,6 +56,17 @@ Se resuelven en la fase **Atacar**, salvo Mina. Salen desde tu principal.
 | Misil Cazador | 3 | Guiada | 5 balístico, alcance 5 | Alcanzar a quien huye | Obstáculos, Señuelo |
 | Lanza Térmica | 3 | Fija, línea | 6 energía, alcance 4 | Anticipar al rival | Salir de la línea |
 | Sobrecarga | 5 | Fija, casilla | 9 energía, alcance 3 | Golpe decisivo si acertás | Moverse, escudo |
+| Aguijón | 1 | Guiada | 2 balístico, alcance 5 | Rematar o romper minas de lejos | Armadura |
+| Cepo | 1 | Casilla | Fase Desplegar. 2 balístico a quien lo pise y le corta el paso | Dejar quieto al rival para un ataque fijo | Es visible: rodearlo o destruirlo |
+| Arpón | 2 | Guiada | 3 balístico, alcance 4, acerca 2 | Traer a quien se escapa | Orugas, Estabilizadores |
+| Dardo Tungsteno | 2 | Guiada | 3 balístico, alcance 4, penetración 3 | Pasar por alto una armadura | No depender de defensas |
+| Cuchilla de Plasma | 2 | Guiada | 6 energía, alcance 1 | Premiar el riesgo de acercarse | Distancia, escudo |
+| Granada Iónica | 2 | Fija, cruz | 4 energía, alcance 3 | Pegarle a grupos con armadura | Moverse, escudo |
+| Mina Pesada | 2 | Casilla | Fase Desplegar. 7 balístico a la primera unidad rival que la pise | Cerrar un paso de verdad | Es visible: rodearla o destruirla |
+| Sifón | 3 | Guiada | 4 energía, alcance 3; repara 2 si acierta | Atacar sin dejar de resistir | Escudo, Señuelo |
+| Golpe de Gracia | 3 | Guiada | 4 balístico, alcance 3; +4 si al objetivo le queda media vida o menos | Terminar la partida | Repararse, armadura |
+| Rayo Perforador | 4 | Fija, línea | 6 energía, alcance 6, ignora obstáculos | Alcanzar a quien se cubre | Salir de la línea |
+| Bombardeo | 4 | Fija, cruz | 6 balístico, alcance 5, ignora obstáculos | Limpiar una zona desde lejos | Moverse, armadura |
 
 ### Defensas
 
@@ -58,6 +79,11 @@ Se resuelven en la fase **Soporte**, sobre tu principal.
 | Barrera | 2 | +3 escudo este turno | Aguantar daño de energía | Balístico, penetración |
 | Señuelo | 2 | Los ataques guiados contra tu principal fallan este turno | Anular misiles | Ataques fijos |
 | Reparación | 3 | Repara 6, sin superar la vida máxima | Alargar la partida | Daño sostenido |
+| Estabilizadores | 1 | Inmune a empujes, arrastres y frenos, y +1 armadura este turno | Sostener la posición | Energía |
+| Espinas | 2 | Este turno, cada ataque que te pegue le hace 2 al atacante | Castigar muchos golpes chicos | Pocos golpes fuertes |
+| Reparo Grupal | 2 | Repara 3 a tu principal y a cada tropa propia | Sostener un grupo | Eliminar tropas de a una |
+| Regeneración | 2 | Repara 1 por turno durante 4 turnos | Alargar la partida | Daño fuerte y rápido |
+| Fortificar | 3 | +3 armadura y +3 escudo este turno | Aguantar un turno decisivo | Esperar, penetración |
 
 ### Buffs
 
@@ -68,6 +94,9 @@ Se resuelven en la fase **Soporte**.
 | Munición Perforante | 2 | Tu principal tiene +2 penetración este turno | Responder antes de comprar un arma | No depender de defensas |
 | Sobremarcha | 2 | +2 al ataque básico, este turno y el siguiente | Premiar buenas posiciones | Alejarse |
 | Módulo de Combate | 2 | Una tropa aliada: +3 vida y +1 daño, permanente | Invertir en una tropa | Destruirla |
+| Reciclaje | 1 | +3 de chatarra | Adelantar una compra | Presionar ese turno |
+| Orden de Ataque | 2 | Tus tropas hacen +2 de daño este turno | Premiar tener varias tropas | Área antes de que se junten |
+| Suministros | 2 | Robás 2 cartas | Buscar una respuesta | Presionar ese turno |
 
 El Módulo de Combate solo suma daño a las tropas que atacan.
 
@@ -80,10 +109,21 @@ Se resuelven en la fase **Soporte**. El alcance se mide desde las posiciones de 
 | Corrosión | 2 | Una unidad a 3: -2 armadura y -2 escudo, este turno y el siguiente | Abrir a robots defensivos | Movilidad en vez de defensas |
 | Interferencia | 2 | Los ataques guiados rivales tienen -2 alcance este turno | Acercar o alejar la pelea | Ataques fijos |
 | Pulso EMP | 3 | Una unidad a 3: -2 movimiento este turno | Preparar un ataque fijo | Orugas |
+| Sabotaje | 2 | El ataque básico rival hace -3 este turno | Aguantar a un arma fuerte | Cartas de ataque y tropas |
 
 ## Piezas del hangar
 
 Se equipan en la fase **Equipar**. [D] Tres ranuras: arma, armadura y piernas.
+
+[D] El Hangar las ordena en tres categorías según su potencia. [P] El criterio:
+
+| Categoría | Qué reúne |
+|---|---|
+| Básica | Hasta 5 de chatarra y de efecto simple |
+| Avanzada | 6 o 7 de chatarra, las piezas ideales de cada robot y las Saltadoras |
+| Élite | 8 o más de chatarra |
+
+Las piezas puestas se pueden [mejorar con chatarra](mecanicas.md#hangar).
 
 ### Equipo inicial
 
@@ -104,8 +144,32 @@ Reemplazan el ataque básico, que es gratis todos los turnos.
 | Cañón Riel | 6 | Fija, línea | 5 balístico, alcance 5, penetración 2 | El rival tiene armadura o se queda quieto |
 | Enjambre de Plasma | 5 | Guiada | 4 energía, alcance 4 | El rival compró armadura o se mueve mucho |
 | Mortero Nova | 6 | Fija, cruz | 4 balístico, alcance 4, ignora obstáculos | El rival se cubre o agrupa tropas |
+| Cuchillas Gemelas | 3 | Guiada | 8 balístico, alcance 1 | Querés pegar fuerte de cerca y rápido |
+| Lanzagranadas | 3 | Fija, cruz | 3 balístico, alcance 3 | El rival junta tropas al principio |
+| Dispersor | 4 | Guiada | 5 balístico, alcance 2, empuja 1 | Peleás cerca y querés despegarte |
+| Gancho Magnético | 5 | Guiada | 5 balístico, alcance 4, acerca 1 | El rival se escapa |
+| Rociador Ácido | 6 | Guiada | 3 balístico, alcance 3; el turno siguiente el objetivo tiene -2 armadura y escudo | El rival compró defensas |
+| Rifle Vigía | 7 | Guiada | 4 balístico, alcance 6, penetración 1 | Querés pegar siempre desde lejos |
+| Haz Prisma | 7 | Fija, línea | 6 energía, alcance 5, ignora obstáculos | El rival se cubre |
+| Criocañón | 7 | Guiada | 4 energía, alcance 3; el turno siguiente el objetivo tiene -1 movimiento | Usás ataques fijos |
+| Sanguijuela | 8 | Guiada | 4 energía, alcance 3, te repara 2 | La partida se alarga |
+| Ejecutor | 9 | Guiada | 5 balístico, alcance 3, +3 si al objetivo le queda media vida o menos | Llegás al final con el rival herido |
+| Riel Pesado | 11 | Fija, línea | 8 balístico, alcance 6, penetración 3 | Ahorraste y el rival tiene armadura |
+| Cañón Solar | 12 | Fija, cruz | 8 energía, alcance 4, ignora obstáculos | Ahorraste y querés definir |
 
-La penetración del Cañón Riel vale solo para el ataque básico.
+La penetración de un arma vale solo para el ataque básico.
+
+[D] Cada robot tiene además un arma ideal, que ya viene en su hangar inicial. Cualquiera puede usarla, pero combina con
+la pasiva o la forma de jugar de ese robot.
+
+| Pieza | Chatarra | Ideal para | Puntería | Efecto |
+|---|---|---|---|---|
+| Filo Cometa | 6 | Vanta | Guiada | 4 energía, alcance 3, +4 si recorriste 3 casillas o más |
+| Cañón de Asedio | 6 | Bastión | Guiada | 5 balístico, alcance 4, +3 si no te moviste |
+| Lanza Estelar | 6 | Aguja | Guiada | 3 energía, alcance 5, ignora obstáculos |
+| Puño Demoledor | 5 | Ariete | Guiada | 7 balístico, alcance 3, acerca 2 |
+| Baliza Reina | 7 | Colmena | Guiada | 3 energía, alcance 4, +1 por cada tropa propia en la arena |
+| Martillo de Chatarra | 5 | Forja | Guiada | 4 balístico, alcance 4, +1 por cada 2 de chatarra sin gastar, hasta +4 |
 
 ### Armaduras
 
@@ -114,6 +178,24 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 | Blindaje Compuesto | 5 | +2 armadura | El rival hace daño balístico |
 | Escudo de Fase | 5 | +2 escudo | El rival hace daño de energía |
 | Placa Mixta | 6 | +1 armadura, +1 escudo, repara 1 por turno | El rival mezcla daños o la partida se alarga |
+| Chaleco Ligero | 3 | +1 armadura | Necesitás algo barato ya |
+| Malla Aislante | 3 | +1 escudo | Igual, contra energía |
+| Placas Reactivas | 5 | El golpe más fuerte de cada turno te hace 2 menos | El rival pega poco pero fuerte |
+| Coraza de Púas | 5 | +1 armadura; quien te ataca recibe 1 por golpe | El rival usa muchas tropas chicas |
+| Coraza Recolectora | 5 | +1 escudo, +1 chatarra por turno | Al principio, para comprar más después |
+| Coraza Titán | 7 | +4 armadura, -1 movimiento | Daño balístico fuerte y no pensás correr |
+| Manto Prisma | 7 | +4 escudo, -1 movimiento | Igual, contra energía |
+| Armadura Fénix | 7 | +1 armadura, +1 escudo; +2 a las dos con media vida o menos | Venís perdiendo |
+| Reactor Portátil | 6 | +1 escudo, +1 energía por turno | Tenés cartas caras en la mano |
+| Erizo | 8 | +2 armadura; quien te ataca recibe 2 por golpe | Te atacan muchas veces por turno |
+| Núcleo Vital | 9 | +2 escudo, repara 2 por turno | La partida se alarga |
+| Égida | 11 | +2 armadura, +2 escudo; el golpe más fuerte te hace 1 menos | Ahorraste y el rival mezcla daños |
+| Velo de Estela | 6 | Ideal para Vanta. +1 armadura, +1 escudo; +3 armadura y escudo si recorriste 3 casillas o más | Te movés todos los turnos |
+| Muro Andante | 6 | Ideal para Bastión. +3 armadura y escudo si no te moviste | Sostenés una posición |
+| Visor Táctico | 6 | Ideal para Aguja. +1 armadura, +1 al ataque básico | Atacás todos los turnos |
+| Carcasa de Choque | 6 | Ideal para Ariete. +1 armadura; quien te ataca recibe 2 por golpe | Peleás pegado al rival |
+| Manto de Colonia | 6 | Ideal para Colmena. +1 armadura y escudo por tropa propia, hasta +3 | Tenés varias tropas |
+| Chapa Soldada | 5 | Ideal para Forja. +1 armadura; +1 armadura y escudo por cada 3 de chatarra sin gastar, hasta +3 | Estás ahorrando |
 
 ### Piernas
 
@@ -122,6 +204,24 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 | Propulsores | 4 | +1 movimiento | Necesitás esquivar o disputar depósitos |
 | Orugas | 4 | +1 armadura, inmune a empujes y a perder movimiento | Querés sostener una posición |
 | Saltadoras | 5 | Atraviesa obstáculos y unidades; no puede terminar sobre ellos | El rival cierra zonas |
+| Piernas Blindadas | 3 | +1 armadura | Defensa barata sin ocupar la armadura |
+| Piernas Aisladas | 3 | +1 escudo | Igual, contra energía |
+| Barreminas | 4 | +1 armadura; las minas no te dañan ni te frenan | El rival siembra minas o cepos |
+| Amortiguadores | 4 | El golpe más fuerte de cada turno te hace 1 menos | Suma con otras defensas |
+| Botas Magnéticas | 5 | +1 movimiento, inmune a empujes y frenos | Te frenan o te arrastran |
+| Deslizador | 6 | +1 movimiento, +1 escudo | Esquivás contra energía |
+| Piernas Reparadoras | 6 | +1 armadura, repara 1 por turno | La partida se alarga |
+| Patas de Araña | 7 | +1 movimiento, atraviesa obstáculos y unidades | El rival se encierra |
+| Piernas de Carrera | 7 | +2 movimiento | Contra ataques fijos |
+| Turbinas | 9 | +2 movimiento, atraviesa obstáculos y unidades | Querés llegar a cualquier lado |
+| Cuadrúpedas | 9 | +2 armadura, +1 escudo, inmune a empujes y frenos | Aguantás en el lugar |
+| Levitadores | 11 | +2 movimiento, +1 armadura, +1 escudo | Ahorraste y querés todo |
+| Botas Cometa | 6 | Ideal para Vanta. +1 movimiento; +2 al ataque básico si recorriste 3 casillas o más | Pegás en carrera |
+| Pilotes | 6 | Ideal para Bastión. +1 armadura, inmune a empujes y frenos; +2 al ataque básico si no te moviste | Sostenés una posición |
+| Trípode | 6 | Ideal para Aguja. +1 escudo; +2 al ataque básico si no te moviste | Tenés un buen lugar de tiro |
+| Pistones de Embestida | 6 | Ideal para Ariete. +1 movimiento; el golpe más fuerte te hace 2 menos | Cruzás la arena bajo fuego |
+| Patas de Reina | 6 | Ideal para Colmena. +1 escudo; desplegás 1 casilla más lejos; +1 armadura y escudo con una tropa propia en la arena | Tenés varias tropas |
+| Piernas Recolectoras | 6 | Ideal para Forja. +1 movimiento, +1 chatarra por turno | Al principio, para comprar más después |
 
 ## Desbloqueos
 
@@ -129,10 +229,10 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 
 | Momento | Cartas | Piezas |
 |---|---|---|
-| Inicio (16 y 6) | Colibrí, Muralla, Torreta, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas |
-| Vencer a Óxido | Mina, Módulo de Combate, Corrosión | Placa Mixta |
-| Vencer a Voltaje | Lince, Señuelo, Interferencia | Saltadoras |
-| Vencer a Relevo | Faro, Sobrecarga, Pulso EMP | Mortero Nova |
+| Inicio (37 y 54) | Colibrí, Muralla, Torreta, Chatarrero, Nodriza, Ráfaga, Granada, Golpe de Pistón, Misil Cazador, Lanza Térmica, Impulso, Placas de Emergencia, Barrera, Reparación, Munición Perforante, Sobremarcha, y las cartas nuevas que no figuran abajo | Cañón Riel, Enjambre de Plasma, Blindaje Compuesto, Escudo de Fase, Propulsores, Orugas, y las piezas nuevas que no figuran abajo |
+| Vencer a Óxido | Mina, Módulo de Combate, Corrosión, Mastín, Mina Pesada, Espinas | Placa Mixta, Ejecutor, Cuadrúpedas |
+| Vencer a Voltaje | Lince, Señuelo, Interferencia, Tesla, Rayo Perforador, Sabotaje | Saltadoras, Sanguijuela, Núcleo Vital |
+| Vencer a Relevo | Faro, Sobrecarga, Pulso EMP, Coloso, Bombardeo, Golpe de Gracia | Mortero Nova, Cañón Solar, Levitadores |
 
 - [N] En el torneo, el Hangar muestra lo bloqueado atenuado y con el rival que lo guarda.
 - [D] El modo libre ofrece todas las cartas y piezas. Sus mazos se guardan aparte de los del torneo.

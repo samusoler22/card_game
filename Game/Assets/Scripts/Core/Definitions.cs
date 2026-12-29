@@ -12,7 +12,8 @@ namespace CardGame.Core
 
     public enum SupportEffect
     {
-        None, Move, Armor, Shield, Decoy, Repair, Penetration, Overdrive, TroopModule, Corrosion, Interference, Emp
+        None, Move, Armor, Shield, Decoy, Repair, Penetration, Overdrive, TroopModule, Corrosion, Interference, Emp,
+        Fortify, FieldRepair, Recycle, Supplies, Stabilize, Rally, Thorns, Sabotage, Regen
     }
 
     [Serializable]
@@ -25,6 +26,26 @@ namespace CardGame.Core
         public int Penetration;
         public bool IgnoresObstacles;
         public int Push;
+        /// <summary>Casillas que acerca al objetivo.</summary>
+        public int Pull;
+        /// <summary>Vida que recupera quien ataca por cada objetivo alcanzado.</summary>
+        public int Drain;
+        /// <summary>Daño extra si al objetivo le queda la mitad de la vida o menos.</summary>
+        public int Finisher;
+        /// <summary>Daño extra si quien ataca recorrió ChargeSteps casillas o más.</summary>
+        public int Charge;
+        /// <summary>Daño extra si quien ataca no se movió.</summary>
+        public int Braced;
+        /// <summary>Daño extra por cada tropa propia en la arena.</summary>
+        public int PerTroop;
+        /// <summary>Tope del daño extra por chatarra guardada: +1 cada HoardStep.</summary>
+        public int Hoard;
+        /// <summary>Armadura y escudo que pierde el objetivo durante el turno siguiente.</summary>
+        public int Corrode;
+        /// <summary>Movimiento que pierde el objetivo durante el turno siguiente.</summary>
+        public int Slow;
+        /// <summary>Solo en minas: quien la pisa no sigue caminando.</summary>
+        public bool Stops;
     }
 
     [Serializable]
@@ -46,6 +67,25 @@ namespace CardGame.Core
         public int Repair;
         /// <summary>Daño extra para aliados a AuraRange casillas o menos.</summary>
         public int AuraDamage, AuraRange;
+        /// <summary>Defensas extra para aliados a AuraRange casillas o menos.</summary>
+        public int AuraArmor, AuraShield;
+        /// <summary>Energía extra por turno para su dueño, sin pasar del máximo.</summary>
+        public int Energy;
+        /// <summary>Al atacar se destruye.</summary>
+        public bool Explodes;
+        /// <summary>Ataca a todos los rivales que alcance, no a uno.</summary>
+        public bool HitsAll;
+    }
+
+    /// <summary>Qué tan potente es una pieza: ordena el hangar.</summary>
+    public enum Tier { Basic, Advanced, Elite }
+
+    /// <summary>Lo que suma una pieza por cada nivel comprado con chatarra durante la partida.</summary>
+    [Serializable]
+    public sealed class PieceUpgrade
+    {
+        public int Damage, Armor, Shield, Move;
+        public int MaxLevel;
     }
 
     [Serializable]
@@ -60,6 +100,24 @@ namespace CardGame.Core
         public bool Steady;
         /// <summary>Atraviesa obstáculos y unidades al moverse.</summary>
         public bool Leaps;
+        /// <summary>Las minas que pisa se rompen sin dañarlo ni frenarlo.</summary>
+        public bool MineProof;
+        /// <summary>Daño que devuelve por cada ataque recibido.</summary>
+        public int Thorns;
+        /// <summary>Cuánto le saca al golpe más fuerte de cada turno.</summary>
+        public int Soak;
+        /// <summary>Armadura y escudo extra: sin moverse, tras recorrer ChargeSteps casillas, o con media vida o menos.</summary>
+        public int Firm, Dash, LastStand;
+        /// <summary>Tope de armadura y escudo extra: 1 por tropa propia, o 1 por cada GuardStep de chatarra sin gastar.</summary>
+        public int Escort, Hoard;
+        /// <summary>Daño extra del ataque básico: siempre, tras recorrer ChargeSteps casillas, o sin moverse.</summary>
+        public int Damage, DashDamage, StillDamage;
+        /// <summary>Chatarra y energía extra por turno, y casillas extra para desplegar.</summary>
+        public int Income, Energy, Deploy;
+        /// <summary>Robot con el que mejor combina. No impide que la usen los demás.</summary>
+        public string BestFor;
+        public Tier Tier;
+        public PieceUpgrade Upgrade = new PieceUpgrade();
     }
 
     [Serializable]
@@ -113,6 +171,9 @@ namespace CardGame.Core
         public int TrailSteps = 3, TrailReduction = 2, AnchorArmor = 1, AnchorShield = 1;
         public int SightRange = 4, SightDamage = 2, RamSteps = 2, RamDamage = 2;
         public int SwarmRange = 1, SwarmHp = 2, SalvageDiscount = 1;
+        public int ChargeSteps = 3, HoardStep = 2, GuardStep = 3;
+        /// <summary>Costo del primer nivel de una pieza, y cuánto sube cada uno.</summary>
+        public int UpgradeCost = 4, UpgradeStep = 2;
         public int OverloadTurn = 11, OverloadStep = 2;
     }
 

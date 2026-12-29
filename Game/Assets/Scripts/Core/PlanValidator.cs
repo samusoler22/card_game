@@ -8,13 +8,35 @@ namespace CardGame.Core
     /// </summary>
     public static class PlanValidator
     {
-        /// <summary>Lo que cuesta comprar una pieza, descontando la devolución de la que reemplaza.</summary>
+        public static bool IsEquipped(MatchState state, int player, PieceDef piece) => state.Players[player].Equipped[(int)piece.Slot] == piece.Id;
+
+        /// <summary>Si es una pieza puesta que todavía admite otro nivel.</summary>
+        public static bool CanUpgrade(MatchState state, int player, PieceDef piece) =>
+            IsEquipped(state, player, piece) && state.Players[player].LevelOf(piece.Id) < piece.Upgrade.MaxLevel;
+
+        /// <summary>Movimiento que dan las piezas, contando sus niveles y lo que se esté comprando.</summary>
+        public static int PiecesMove(MatchState state, int player, string buying)
+        {
+            int total = 0;
+            for (int slot = 0; slot < 3; slot++)
+            {
+                var piece = Stats.Planned(state, player, (Slot)slot, buying);
+                if (piece == null) continue;
+                int level = state.Players[player].LevelOf(piece.Id) + (buying == piece.Id && IsEquipped(state, player, piece) ? 1 : 0);
+                total += piece.Move + level * piece.Upgrade.Move;
+            }
+            return total;
+        }
+
+        /// <summary>Lo que cuesta comprar una pieza, descontando la devolución de la que reemplaza, o mejorarla si ya está puesta.</summary>
         public static int NetCost(MatchState state, int player, PieceDef piece)
         {
-            var old = state.Players[player].Equipped[(int)piece.Slot];
-            int refund = old == null ? 0 : state.Catalog.Pieces[old].Cost / 2;
             // Taller: paga menos por cada pieza, pero nunca gana chatarra al cambiar.
             int discount = state.MainOf(player).Main.Passive == Passive.Salvage ? state.Catalog.Rules.SalvageDiscount : 0;
+            var rules = state.Catalog.Rules;
+            if (IsEquipped(state, player, piece)) return System.Math.Max(0, rules.UpgradeCost + rules.UpgradeStep * state.Players[player].LevelOf(piece.Id) - discount);
+            var old = state.Players[player].Equipped[(int)piece.Slot];
+            int refund = old == null ? 0 : state.Catalog.Pieces[old].Cost / 2;
             return discount == 0 ? piece.Cost - refund : System.Math.Max(0, piece.Cost - refund - discount);
         }
 
@@ -28,8 +50,12 @@ namespace CardGame.Core
             PieceDef bought = null;
             if (plan.BuyPiece != null)
             {
-                if (!own.Hangar.Contains(plan.BuyPiece)) return "La pieza no está en el hangar: " + plan.BuyPiece;
-                bought = state.Catalog.Pieces[plan.BuyPiece];
+                if (!state.Catalog.Pieces.TryGetValue(plan.BuyPiece, out bought)) return "Pieza desconocida: " + plan.BuyPiece;
+                if (IsEquipped(state, player, bought))
+                {
+                    if (!CanUpgrade(state, player, bought)) return "La pieza ya está al máximo";
+                }
+                else if (!own.Hangar.Contains(plan.BuyPiece)) return "La pieza no está en el hangar: " + plan.BuyPiece;
                 if (NetCost(state, player, bought) > own.Scrap) return "No alcanza la chatarra";
             }
 
@@ -43,7 +69,7 @@ namespace CardGame.Core
                 var card = state.Catalog.Cards[own.Hand[play.HandIndex]];
                 energy += card.Energy;
                 if (energy > own.Energy) return "No alcanza la energía";
-                var error = CheckCard(state, player, main, card, play.Target, deployed);
+                var error = CheckCard(state, player, main, card, play.Target, deployed, plan.BuyPiece);
                 if (error != null) return error;
                 if (card.Kind == CardKind.Troop && ++troops > state.Catalog.Rules.MaxTroops) return "Demasiadas tropas";
                 if (card.Effect == SupportEffect.Move) extraMove += card.Amount;
@@ -58,7 +84,7 @@ namespace CardGame.Core
             return CheckPath(state, main, bought, plan.Path, extraMove);
         }
 
-        private static string CheckCard(MatchState state, int player, Unit main, CardDef card, Target target, HashSet<Cell> deployed)
+        private static string CheckCard(MatchState state, int player, Unit main, CardDef card, Target target, HashSet<Cell> deployed, string buying)
         {
             switch (card.Kind)
             {
@@ -68,7 +94,7 @@ namespace CardGame.Core
                 case CardKind.Mine:
                     if (!state.IsFree(target.Cell) || state.HasMine(target.Cell) || state.Board.IsDepot(target.Cell))
                         return "No se puede desplegar en " + target.Cell;
-                    if (main.Cell.DistanceTo(target.Cell) > Stats.DeployRange(state, main)) return "Despliegue demasiado lejos";
+                    if (main.Cell.DistanceTo(target.Cell) > Stats.DeployRange(state, main, buying)) return "Despliegue demasiado lejos";
                     return deployed.Add(target.Cell) ? null : "Dos despliegues en la misma casilla";
             }
             if (card.Effect == SupportEffect.TroopModule)
@@ -104,7 +130,7 @@ namespace CardGame.Core
         private static string CheckPath(MatchState state, Unit main, PieceDef bought, List<Cell> path, int extraMove)
         {
             var legs = bought != null && bought.Slot == Slot.Legs ? bought : Stats.Piece(state, main, Slot.Legs);
-            int move = main.Main.Move + (legs?.Move ?? 0) + extraMove;
+            int move = main.Main.Move + PiecesMove(state, main.Owner, bought?.Id) + extraMove;
             bool leaps = legs?.Leaps ?? false;
             if (path.Count > move) return "Recorrido demasiado largo";
             var previous = main.Cell;

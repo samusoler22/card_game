@@ -36,21 +36,21 @@ namespace CardGame.Core
         /// <summary>Movimiento disponible con este plan: incluye piernas recién compradas e Impulsos.</summary>
         public static int PlannedMove(MatchState state, int player, PlayerPlan plan)
         {
-            int move = state.MainOf(player).Main.Move + (PlannedPiece(state, player, plan, Slot.Legs)?.Move ?? 0);
+            var legs = PlannedPiece(state, player, plan, Slot.Legs);
+            int move = state.MainOf(player).Main.Move + PlanValidator.PiecesMove(state, player, plan.BuyPiece);
+            bool steady = legs?.Steady ?? false;
             foreach (var play in plan.Cards)
             {
                 var card = state.Catalog.Cards[state.Players[player].Hand[play.HandIndex]];
                 if (card.Effect == SupportEffect.Move) move += card.Amount;
+                if (card.Effect == SupportEffect.Stabilize) steady = true;
             }
-            return move;
+            // Un freno que quedó del turno anterior ya se conoce al planear.
+            return steady ? System.Math.Max(0, move) : System.Math.Max(0, move - state.MainOf(player).Sum(SupportEffect.Emp));
         }
 
         /// <summary>Pieza que habrá en la ranura al resolver este plan.</summary>
-        public static PieceDef PlannedPiece(MatchState state, int player, PlayerPlan plan, Slot slot)
-        {
-            var bought = plan.BuyPiece == null ? null : state.Catalog.Pieces[plan.BuyPiece];
-            return bought != null && bought.Slot == slot ? bought : Stats.Piece(state, state.MainOf(player), slot);
-        }
+        public static PieceDef PlannedPiece(MatchState state, int player, PlayerPlan plan, Slot slot) => Stats.Planned(state, player, slot, plan.BuyPiece);
 
         public static AttackDef PlannedWeapon(MatchState state, int player, PlayerPlan plan) =>
             PlannedPiece(state, player, plan, Slot.Weapon)?.Attack ?? state.Catalog.StockWeapon;

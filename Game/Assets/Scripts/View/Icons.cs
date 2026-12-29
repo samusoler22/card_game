@@ -63,6 +63,15 @@ namespace CardGame.View
                 case SupportEffect.TroopModule: return Icon.Chip;
                 case SupportEffect.Corrosion: return Icon.Drop;
                 case SupportEffect.Interference: return Icon.NoSignal;
+                case SupportEffect.Fortify:
+                case SupportEffect.Stabilize: return Icon.Armor;
+                case SupportEffect.FieldRepair:
+                case SupportEffect.Regen: return Icon.Repair;
+                case SupportEffect.Recycle: return Icon.Scrap;
+                case SupportEffect.Supplies: return Icon.Cards;
+                case SupportEffect.Rally: return Icon.Flag;
+                case SupportEffect.Thorns: return Icon.Blast;
+                case SupportEffect.Sabotage: return Icon.Down;
                 default: return Icon.Pulse;
             }
         }

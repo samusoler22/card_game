@@ -34,7 +34,7 @@ namespace CardGame.View
                     case EventType.AttackMissed: Sides[e.Player].Missed++; break;
                     case EventType.ScrapGained: Sides[e.Player].Scrap += e.Amount; break;
                     case EventType.Destroyed:
-                        if (!before.Catalog.Mains.ContainsKey(e.Ref)) Sides[1 - e.Player].Kills++;
+                        if (!before.Catalog.Mains.ContainsKey(e.Ref) && e.Amount == 0) Sides[1 - e.Player].Kills++;
                         break;
                     case EventType.Repaired:
                         if (hurt >= 0) life[hurt] += e.Amount;
@@ -82,12 +82,14 @@ namespace CardGame.View
                 return $"Fallaste {own.Missed} de {own.Fired} ataques. Los guiados siguen al rival si queda en alcance y a la vista; los fijos conviene apuntarlos adonde va a estar.";
             if (other.Damage == 0) return "La arena daña a los dos robots en los últimos turnos: conviene llegar a ese momento con más vida que el rival.";
 
-            int energy = other.DamageBy.Where(d => Texts.AttackOf(catalog, d.Key).Type == DamageType.Energy).Sum(d => d.Value);
-            bool isEnergy = energy * 2 > other.Damage;
-            int percent = (int)System.Math.Round(100.0 * (isEnergy ? energy : other.Damage - energy) / other.Damage);
+            int energy = other.DamageBy.Where(d => Texts.AttackOf(catalog, d.Key)?.Type == DamageType.Energy).Sum(d => d.Value);
+            int ballistic = other.DamageBy.Where(d => Texts.AttackOf(catalog, d.Key)?.Type == DamageType.Ballistic).Sum(d => d.Value);
+            bool isEnergy = energy > ballistic;
+            int percent = (int)System.Math.Round(100.0 * (isEnergy ? energy : ballistic) / other.Damage);
+            if (percent < 50) return "Buena parte del daño te volvió de tus propios ataques, por sus Espinas o púas: cuando el rival devuelve daño, conviene pegar pocas veces y fuerte.";
             string kind = isEnergy ? "de energía" : "balístico", start = $"El {percent}% del daño que recibiste fue {kind}. ";
             int Guard(PieceDef piece) => isEnergy ? piece.Shield : piece.Armor;
-            var guard = catalog.Pieces.Values.Where(p => p.Slot == Slot.Armor).OrderByDescending(Guard).First();
+            var guard = catalog.Pieces.Values.Where(p => p.Slot == Slot.Armor).OrderByDescending(p => System.Math.Min(2, Guard(p))).ThenBy(p => p.Cost).First();
             var player = end.Players[viewer];
             if (player.Equipped[(int)Slot.Armor] == guard.Id) return start + $"Ya tenías {guard.Name}: probá también cortar la línea de tiro con los obstáculos.";
             string bonus = $"{guard.Name} (+{Guard(guard)} de {(isEnergy ? "escudo" : "armadura")})";

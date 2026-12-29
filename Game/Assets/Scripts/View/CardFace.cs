@@ -35,7 +35,7 @@ namespace CardGame.View
         public static VisualElement Art(CardDef card, Portraits portraits, float inner, float height)
         {
             var color = ColorOf(card);
-            var id = card.Kind == CardKind.Troop ? card.Troop.Id : card.Kind == CardKind.Mine ? "mina" : null;
+            var id = card.Kind == CardKind.Troop ? card.Troop.Id : card.Kind == CardKind.Mine ? card.Id : null;
             VisualElement art;
             if (id != null) art = portraits.View(id, 0, inner, height);
             else

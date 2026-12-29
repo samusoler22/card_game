@@ -124,10 +124,13 @@ namespace CardGame.PlayTests
             // En el torneo recién empezado, lo que guarda cada rival no se puede elegir.
             Assert.IsFalse(root.Q("rival-voltaje").enabledSelf, "se puede saltear a Óxido");
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Click(mouse, Center(root, root.Q("ver-cartas")));
             CheckTexts(root);
             Assert.IsNull(FindButton(root.Q("carta-mina"), "+"), "una carta bloqueada se puede sumar");
-            yield return Click(mouse, Center(root, root.Q("pieza-orugas")));
-            yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
+            yield return Click(mouse, Center(root, root.Q("ver-piezas")));
+            CheckTexts(root);
+            yield return Click(mouse, Center(root, Shown(root, "pieza-orugas")));
+            yield return Click(mouse, Center(root, Shown(root, "pieza-mortero_nova")));
             Assert.IsNotNull(root.Query<Label>().Where(l => l.text == "Piezas 5/6").First(), "una pieza bloqueada se puede elegir");
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             CheckTexts(root);
@@ -140,6 +143,7 @@ namespace CardGame.PlayTests
             CheckTexts(root);
             // Hangar: cambia una carta y una pieza, y comprueba que lleguen a la partida.
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Click(mouse, Center(root, root.Q("ver-cartas")));
             yield return Hover(mouse, Center(root, root.Q("carta-colibri")));
             Assert.IsNotNull(root.Q("ayuda"), "la carta del hangar no se explica");
             yield return Hover(mouse, new Vector2(2, 2));
@@ -159,9 +163,12 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
             Assert.IsFalse(FindButton(root, "Jugar").enabledSelf, "se puede jugar con 19 cartas");
             yield return Click(mouse, Center(root, FindButton(root, "Hangar: elegir piezas y cartas")));
+            yield return Click(mouse, Center(root, root.Q("ver-cartas")));
             yield return Click(mouse, Center(root, FindButton(root.Q("carta-torreta"), "+")));
-            yield return Click(mouse, Center(root, root.Q("pieza-orugas")));
-            yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
+            yield return Click(mouse, Center(root, root.Q("ver-piezas")));
+            CheckTexts(root);
+            yield return Click(mouse, Center(root, Shown(root, "pieza-orugas")));
+            yield return Click(mouse, Center(root, Shown(root, "pieza-mortero_nova")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
 
             // Los seis robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
@@ -253,6 +260,14 @@ namespace CardGame.PlayTests
             yield return null;
             yield return new WaitForSecondsRealtime(0.4f);
             yield return null;
+        }
+
+        /// <summary>Desplaza la lista hasta que se vea ese elemento.</summary>
+        private static VisualElement Shown(VisualElement root, string name)
+        {
+            var element = root.Q(name);
+            element.GetFirstAncestorOfType<ScrollView>().ScrollTo(element);
+            return element;
         }
 
         private static IEnumerator Click(Mouse mouse, Vector2 at)

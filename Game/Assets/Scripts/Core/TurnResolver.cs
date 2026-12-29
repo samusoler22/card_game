@@ -19,6 +19,7 @@ namespace CardGame.Core
         private readonly PlayerPlan[] _plans;
         private readonly List<GameEvent> _events = new List<GameEvent>();
         private readonly CardDef[][] _cards = new CardDef[2][];
+        private readonly HashSet<int> _exploded = new HashSet<int>();
         private Phase _phase;
 
         private Rules Rules => _state.Catalog.Rules;
@@ -67,6 +68,13 @@ namespace CardGame.Core
                 var player = _state.Players[p];
                 var piece = _state.Catalog.Pieces[_plans[p].BuyPiece];
                 player.Scrap -= PlanValidator.NetCost(_state, p, piece);
+                if (PlanValidator.IsEquipped(_state, p, piece))
+                {
+                    int level = player.LevelOf(piece.Id) + 1;
+                    player.Levels[piece.Id] = level;
+                    Emit(EventType.PieceUpgraded, p, _state.MainOf(p).Id, amount: level, cause: piece.Id);
+                    continue;
+                }
                 var old = player.Equipped[(int)piece.Slot];
                 player.Hangar.Remove(piece.Id);
                 if (old != null) player.Hangar.Add(old);
@@ -99,15 +107,19 @@ namespace CardGame.Core
 
         private void Support()
         {
-            for (int p = 0; p < 2; p++)
-                for (int i = 0; i < _cards[p].Length; i++)
-                    if (_cards[p][i].Kind == CardKind.Support) ApplySupport(p, _cards[p][i], _plans[p].Cards[i].Target);
+            // Los Estabilizadores van antes que todo, para que resistir un freno no dependa de quién juega primero.
+            foreach (bool first in new[] { true, false })
+                for (int p = 0; p < 2; p++)
+                    for (int i = 0; i < _cards[p].Length; i++)
+                        if (_cards[p][i].Kind == CardKind.Support && _cards[p][i].Effect == SupportEffect.Stabilize == first)
+                            ApplySupport(p, _cards[p][i], _plans[p].Cards[i].Target);
 
             for (int p = 0; p < 2; p++)
             {
                 var main = _state.MainOf(p);
-                var armor = Stats.Piece(_state, main, Slot.Armor);
-                if (armor != null && armor.Repair > 0) Repair(main, main, armor.Repair, armor.Id);
+                for (int slot = 0; slot < 3; slot++)
+                    if (Stats.Piece(_state, main, (Slot)slot) is PieceDef piece && piece.Repair > 0) Repair(main, main, piece.Repair, piece.Id);
+                foreach (var effect in main.Effects) if (effect.Kind == SupportEffect.Regen) Repair(main, main, effect.Amount, "regeneracion");
             }
             foreach (var troop in _state.Units)
                 if (!troop.IsMain && troop.Troop.Repair > 0 && TroopBrain.RepairTarget(_state, troop) is Unit ally)
@@ -130,6 +142,19 @@ namespace CardGame.Core
                     unit.BonusDamage++;
                     Emit(EventType.EffectApplied, p, main.Id, unit.Id, card.Amount, card.Id);
                     return;
+                case SupportEffect.FieldRepair:
+                    foreach (var ally in _state.Units) if (ally.Owner == p) Repair(main, ally, card.Amount, card.Id);
+                    return;
+                case SupportEffect.Recycle:
+                    _state.Players[p].Scrap += card.Amount;
+                    Emit(EventType.EffectApplied, p, main.Id, main.Id, card.Amount, card.Id);
+                    Emit(EventType.ScrapGained, p, amount: card.Amount);
+                    return;
+                case SupportEffect.Supplies:
+                    Emit(EventType.EffectApplied, p, main.Id, main.Id, card.Amount, card.Id);
+                    for (int i = 0; i < card.Amount; i++) DrawCard(p);
+                    return;
+                case SupportEffect.Sabotage:
                 case SupportEffect.Interference:
                     unit = _state.MainOf(1 - p);
                     break;
@@ -145,6 +170,16 @@ namespace CardGame.Core
             }
             unit.Effects.Add(new ActiveEffect { Kind = card.Effect, Amount = card.Amount, LastTurn = _state.Turn + card.Turns - 1 });
             Emit(EventType.EffectApplied, p, main.Id, unit.Id, card.Amount, card.Id);
+        }
+
+        private void DrawCard(int p)
+        {
+            var player = _state.Players[p];
+            if (player.Hand.Count >= Rules.MaxHand || player.Deck.Count == 0) return;
+            var card = player.Deck[player.Deck.Count - 1];
+            player.Deck.RemoveAt(player.Deck.Count - 1);
+            player.Hand.Add(card);
+            Emit(EventType.CardDrawn, p, cause: card);
         }
 
         private void Repair(Unit source, Unit target, int amount, string cause)
@@ -239,7 +274,7 @@ namespace CardGame.Core
                     if (!t.Steps) continue;
                     bool passing = t.Passing;
                     StepTo(t.Unit, t.Want);
-                    if (!passing) TriggerMine(t.Unit);
+                    if (!passing && TriggerMine(t.Unit)) t.Budget = t.Unit.Steps;
                 }
                 foreach (var t in travelers)
                 {
@@ -345,24 +380,31 @@ namespace CardGame.Core
                     else if (!allyFirst)
                     {
                         StepTo(unit, cell);
-                        TriggerMine(unit);
+                        if (TriggerMine(unit)) stopped.Add(unit.Id);
                     }
                 }
             }
         }
 
-        private void TriggerMine(Unit unit)
+        /// <summary>Devuelve si la mina, además, le corta el paso.</summary>
+        private bool TriggerMine(Unit unit)
         {
             for (int i = 0; i < _state.Mines.Count; i++)
             {
                 var mine = _state.Mines[i];
                 if (mine.Cell != unit.Cell || mine.Owner == unit.Owner) continue;
                 _state.Mines.RemoveAt(i);
+                if (Stats.Total(_state, unit, piece => piece.MineProof ? 1 : 0) > 0)
+                {
+                    Emit(EventType.MineDestroyed, unit.Owner, unit.Id, cause: mine.CardId).To = mine.Cell;
+                    return false;
+                }
                 var attack = _state.Catalog.Cards[mine.CardId].Attack;
                 Emit(EventType.MineTriggered, mine.Owner, 0, unit.Id, cause: mine.CardId).To = mine.Cell;
                 Hurt(unit, Stats.FinalDamage(attack.Damage, Stats.Defense(_state, unit, attack.Type), attack.Penetration), 0, mine.CardId);
-                return;
+                return attack.Stops;
             }
+            return false;
         }
 
         private void Hurt(Unit unit, int amount, int sourceId, string cause)
@@ -376,7 +418,7 @@ namespace CardGame.Core
         private struct Hit
         {
             public Unit Source, Target;
-            public int Amount, Push;
+            public int Amount, Push, Pull, Drain, Corrode, Slow;
             public string Cause;
         }
 
@@ -387,23 +429,65 @@ namespace CardGame.Core
             {
                 var main = _state.MainOf(p);
                 if (_plans[p].BasicAttack.HasValue)
-                    Fire(hits, main, Stats.BasicAttack(_state, main), _plans[p].BasicAttack.Value, main.Sum(SupportEffect.Overdrive),
+                    Fire(hits, main, Stats.BasicAttack(_state, main), _plans[p].BasicAttack.Value, main.Sum(SupportEffect.Overdrive) - main.Sum(SupportEffect.Sabotage) + Stats.PieceDamage(_state, main),
                         _state.Players[p].Equipped[(int)Slot.Weapon] ?? "arma_serie");
                 for (int i = 0; i < _cards[p].Length; i++)
                     if (_cards[p][i].Kind == CardKind.Attack) Fire(hits, main, _cards[p][i].Attack, _plans[p].Cards[i].Target, 0, _cards[p][i].Id);
             }
             foreach (var troop in _state.Units)
-                if (!troop.IsMain && troop.DeployedTurn < _state.Turn && TroopBrain.AttackTarget(_state, troop) is Unit prey)
-                    Fire(hits, troop, troop.Troop.Attack, Target.Unit(prey.Id), troop.BonusDamage, troop.DefId);
+            {
+                if (troop.IsMain || troop.DeployedTurn >= _state.Turn || !(TroopBrain.AttackTarget(_state, troop) is Unit prey)) continue;
+                int bonus = troop.BonusDamage + _state.MainOf(troop.Owner).Sum(SupportEffect.Rally);
+                if (troop.Troop.Explodes)
+                {
+                    Fire(hits, troop, troop.Troop.Attack, Target.At(troop.Cell), bonus, troop.DefId);
+                    _exploded.Add(troop.Id);
+                }
+                else if (troop.Troop.HitsAll)
+                {
+                    foreach (var enemy in _state.Units)
+                        if (enemy.Owner != troop.Owner && Stats.CanHit(_state, troop, troop.Troop.Attack, enemy.Cell))
+                            Fire(hits, troop, troop.Troop.Attack, Target.Unit(enemy.Id), bonus, troop.DefId);
+                }
+                else Fire(hits, troop, troop.Troop.Attack, Target.Unit(prey.Id), bonus, troop.DefId);
+            }
 
             ApplyTrail(hits);
             foreach (var hit in hits) Hurt(hit.Target, hit.Amount, hit.Source.Id, hit.Cause);
+            // Lo que vuelve al atacante sale del mismo instante: no depende de quién sobrevivió.
+            foreach (var hit in hits)
+            {
+                foreach (var effect in hit.Target.Effects)
+                    if (effect.Kind == SupportEffect.Thorns) Hurt(hit.Source, effect.Amount, hit.Target.Id, "espinas");
+                for (int slot = 0; slot < 3; slot++)
+                    if (Stats.Piece(_state, hit.Target, (Slot)slot) is PieceDef piece && piece.Thorns > 0) Hurt(hit.Source, piece.Thorns, hit.Target.Id, piece.Id);
+            }
+            foreach (int id in _exploded) _state.UnitById(id).Hp = 0;
+            foreach (var hit in hits) if (hit.Drain > 0 && hit.Source.Alive) Repair(hit.Source, hit.Source, hit.Drain, hit.Cause);
+            foreach (var hit in hits)
+            {
+                Weaken(hit, SupportEffect.Corrosion, hit.Corrode);
+                Weaken(hit, SupportEffect.Emp, hit.Slow);
+            }
             ApplyPushes(hits);
+        }
+
+        /// <summary>Un arma que debilita: su efecto vale el turno siguiente.</summary>
+        private void Weaken(Hit hit, SupportEffect kind, int amount)
+        {
+            if (amount <= 0 || !hit.Target.Alive) return;
+            if (kind == SupportEffect.Emp && Stats.IsSteady(_state, hit.Target))
+            {
+                Emit(EventType.EffectResisted, hit.Source.Owner, hit.Source.Id, hit.Target.Id, 0, hit.Cause);
+                return;
+            }
+            hit.Target.Effects.Add(new ActiveEffect { Kind = kind, Amount = amount, LastTurn = _state.Turn + 1 });
+            Emit(EventType.EffectApplied, hit.Source.Owner, hit.Source.Id, hit.Target.Id, amount, hit.Cause);
         }
 
         private void Fire(List<Hit> hits, Unit source, AttackDef attack, Target target, int bonus, string cause)
         {
-            int damage = attack.Damage + bonus + Stats.AuraDamage(_state, source);
+            int damage = attack.Damage + bonus + Stats.AuraDamage(_state, source) + Stats.WeaponBonus(_state, source, attack);
             int penetration = attack.Penetration + source.Sum(SupportEffect.Penetration);
             var fired = Emit(EventType.AttackFired, source.Owner, source.Id, cause: cause);
             fired.From = source.Cell;
@@ -468,8 +552,8 @@ namespace CardGame.Core
 
             void Strike(Unit unit) => hits.Add(new Hit
             {
-                Source = source, Target = unit, Push = attack.Push, Cause = cause,
-                Amount = Stats.FinalDamage(damage + Stats.PassiveDamage(_state, source, unit.Cell), Stats.Defense(_state, unit, attack.Type), penetration)
+                Source = source, Target = unit, Push = attack.Push, Pull = attack.Pull, Drain = attack.Drain, Corrode = attack.Corrode, Slow = attack.Slow, Cause = cause,
+                Amount = Stats.FinalDamage(damage + Stats.PassiveDamage(_state, source, unit.Cell) + (unit.Hp * 2 <= unit.MaxHp ? attack.Finisher : 0), Stats.Defense(_state, unit, attack.Type), penetration)
             });
         }
 
@@ -485,19 +569,20 @@ namespace CardGame.Core
             return attack.Aim == Aim.Guided ? MissReason.MineGone : MissReason.Empty;
         }
 
-        /// <summary>Estela: reduce el golpe más fuerte.</summary>
+        /// <summary>Estela y las piezas que absorben reducen el golpe más fuerte.</summary>
         private void ApplyTrail(List<Hit> hits)
         {
             for (int p = 0; p < 2; p++)
             {
                 var main = _state.MainOf(p);
-                if (!Stats.IsTrailing(_state, main)) continue;
+                int reduction = (Stats.IsTrailing(_state, main) ? Rules.TrailReduction : 0) + Stats.Total(_state, main, piece => piece.Soak);
+                if (reduction == 0) continue;
                 int strongest = -1;
                 for (int i = 0; i < hits.Count; i++)
                     if (hits[i].Target == main && (strongest < 0 || hits[i].Amount > hits[strongest].Amount)) strongest = i;
                 if (strongest < 0) continue;
                 var hit = hits[strongest];
-                hit.Amount = Math.Max(1, hit.Amount - Rules.TrailReduction);
+                hit.Amount = Math.Max(1, hit.Amount - reduction);
                 hits[strongest] = hit;
             }
         }
@@ -508,8 +593,10 @@ namespace CardGame.Core
             var pushes = new List<(Unit unit, Direction direction)>[]
                 { new List<(Unit, Direction)>(), new List<(Unit, Direction)>() };
             foreach (var hit in hits)
-                for (int i = 0; i < hit.Push; i++)
-                    pushes[hit.Source.Owner].Add((hit.Target, Toward(hit.Source.Cell, hit.Target.Cell)));
+            {
+                for (int i = 0; i < hit.Push; i++) pushes[hit.Source.Owner].Add((hit.Target, Toward(hit.Source.Cell, hit.Target.Cell)));
+                for (int i = 0; i < hit.Pull; i++) pushes[hit.Source.Owner].Add((hit.Target, Toward(hit.Target.Cell, hit.Source.Cell)));
+            }
 
             for (int i = 0; i < Math.Max(pushes[0].Count, pushes[1].Count); i++)
             {
@@ -556,8 +643,8 @@ namespace CardGame.Core
             foreach (var unit in _state.Units)
             {
                 if (unit.Alive) continue;
-                Emit(EventType.Destroyed, unit.Owner, unit.Id, cause: unit.DefId).To = unit.Cell;
-                if (!unit.IsMain) income[1 - unit.Owner] += Rules.ScrapPerKill;
+                Emit(EventType.Destroyed, unit.Owner, unit.Id, cause: unit.DefId, amount: _exploded.Contains(unit.Id) ? 1 : 0).To = unit.Cell;
+                if (!unit.IsMain && !_exploded.Contains(unit.Id)) income[1 - unit.Owner] += Rules.ScrapPerKill;
             }
 
             if (!first.Alive || !second.Alive)
@@ -585,14 +672,14 @@ namespace CardGame.Core
             for (int p = 0; p < 2; p++)
             {
                 var player = _state.Players[p];
+                int extra = 0;
+                foreach (var unit in _state.Units) if (!unit.IsMain && unit.Owner == p) extra += unit.Troop.Energy;
+                extra += Stats.Total(_state, _state.MainOf(p), piece => piece.Energy);
+                income[p] += Stats.Total(_state, _state.MainOf(p), piece => piece.Income);
                 player.Scrap += income[p];
                 Emit(EventType.ScrapGained, p, amount: income[p]);
-                player.Energy = Math.Min(Rules.MaxEnergy, Rules.StartEnergy + _state.Turn - 1);
-                if (player.Hand.Count >= Rules.MaxHand || player.Deck.Count == 0) continue;
-                var card = player.Deck[player.Deck.Count - 1];
-                player.Deck.RemoveAt(player.Deck.Count - 1);
-                player.Hand.Add(card);
-                Emit(EventType.CardDrawn, p, cause: card);
+                player.Energy = Math.Min(Rules.MaxEnergy, Rules.StartEnergy + _state.Turn - 1 + extra);
+                DrawCard(p);
             }
         }
     }

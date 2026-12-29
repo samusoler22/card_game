@@ -172,7 +172,7 @@ namespace CardGame.View
                 for (int i = 0; i < attack.Range; i++)
                 {
                     cell = cell.Step(target.Direction);
-                    if (!State.Board.IsOpen(cell)) break;
+                    if (!State.Board.Contains(cell) || (State.Board.IsObstacle(cell) && !attack.IgnoresObstacles)) break;
                     cells.Add(cell);
                 }
                 return cells;

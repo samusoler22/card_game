@@ -15,9 +15,11 @@ namespace CardGame.AI
             var main = state.MainOf(p);
             bool Valid() => PlanValidator.Validate(state, p, plan) == null;
 
-            if (player.Hangar.Count > 0 && random.Next(100) < 75)
+            var shop = new List<string>(player.Hangar);
+            foreach (var id in player.Equipped) if (id != null && PlanValidator.CanUpgrade(state, p, state.Catalog.Pieces[id])) shop.Add(id);
+            if (shop.Count > 0 && random.Next(100) < 75)
             {
-                plan.BuyPiece = player.Hangar[random.Next(player.Hangar.Count)];
+                plan.BuyPiece = shop[random.Next(shop.Count)];
                 if (!Valid()) plan.BuyPiece = null;
             }
 
@@ -38,6 +40,9 @@ namespace CardGame.AI
                 var card = state.Catalog.Cards[player.Hand[i]];
                 if (card.Effect == SupportEffect.Move) continue;
                 if (card.Effect == SupportEffect.Repair && main.MaxHp - main.Hp < card.Amount) continue;
+                if (card.Effect == SupportEffect.Regen && main.MaxHp - main.Hp < card.Amount) continue;
+                if (card.Effect == SupportEffect.FieldRepair && !state.Units.Any(u => u.Owner == p && u.MaxHp - u.Hp >= card.Amount)) continue;
+                if (card.Effect == SupportEffect.Rally && !state.Units.Any(u => u.Owner == p && !u.IsMain && u.Troop.Attack != null)) continue;
                 if (PickTarget(state, p, card, plan, from, random) is Target target) TryPlay(i, target);
             }
 
@@ -62,7 +67,7 @@ namespace CardGame.AI
                 case CardKind.Troop:
                 case CardKind.Mine:
                     var cells = new List<Cell>();
-                    int range = Stats.DeployRange(state, main);
+                    int range = Stats.DeployRange(state, main, plan.BuyPiece);
                     for (int x = -range; x <= range; x++)
                         for (int y = -range; y <= range; y++)
                         {

@@ -64,8 +64,12 @@ namespace CardGame.Core
         public List<string> Hangar = new List<string>();
         /// <summary>Pieza puesta en cada Slot, o nulo.</summary>
         public string[] Equipped = new string[3];
+        /// <summary>Nivel de cada pieza mejorada. Queda en la pieza aunque vuelva al hangar.</summary>
+        public Dictionary<string, int> Levels = new Dictionary<string, int>();
         public bool Mulliganed;
         public Rng Rng;
+
+        public int LevelOf(string piece) => piece != null && Levels.TryGetValue(piece, out int level) ? level : 0;
 
         public PlayerState Clone()
         {
@@ -74,6 +78,7 @@ namespace CardGame.Core
             copy.Hand = new List<string>(Hand);
             copy.Hangar = new List<string>(Hangar);
             copy.Equipped = (string[])Equipped.Clone();
+            copy.Levels = new Dictionary<string, int>(Levels);
             return copy;
         }
     }
@@ -181,9 +186,15 @@ namespace CardGame.Core
             }
             foreach (var m in Mines) text.Append("|M").Append(m.Owner).Append(m.Cell);
             foreach (var p in Players)
+            {
                 text.Append("|P").Append(p.Energy).Append(',').Append(p.Scrap).Append(',').Append(string.Join(".", p.Deck))
                     .Append(',').Append(string.Join(".", p.Hand)).Append(',').Append(string.Join(".", p.Hangar))
                     .Append(',').Append(string.Join(".", p.Equipped)).Append(',').Append(p.Mulliganed);
+                var levels = new List<string>();
+                foreach (var level in p.Levels) levels.Add(level.Key + level.Value);
+                levels.Sort(string.CompareOrdinal);
+                text.Append(',').Append(string.Join(".", levels));
+            }
             return text.ToString();
         }
     }

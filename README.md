@@ -20,7 +20,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 
 - **Anticipate.** Los dos planean al mismo tiempo. Un ataque fijo pega en la casilla que elegiste, esté quien esté: hay que adivinar adónde va a ir el rival.
 - **El mazo pelea.** 20 cartas de ataques, defensas, trampas y tropas que actúan solas. Se pagan con energía.
-- **El hangar adapta.** Con la chatarra que juntás comprás armas, armaduras y piernas en plena partida. ¿Te atacan con energía? Poné escudo. ¿Se cubre detrás de los obstáculos? Comprá el mortero.
+- **El hangar adapta.** Con la chatarra que juntás comprás armas, armaduras y piernas en plena partida. ¿Te atacan con energía? Poné escudo. ¿Se cubre detrás de los obstáculos? Comprá el mortero. Y con lo que sobra, mejorá las piezas que ya tenés puestas.
 
 ![Menú principal: Vanta y Bastión pelean de fondo](docs/imagenes/portada.gif)
 
@@ -38,13 +38,13 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 | **Forja** | 32 | 2 | Cada pieza le cuesta 1 menos de chatarra | Equiparse antes y adaptarse todo el tiempo |
 
 Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
-En el **torneo** los enfrentás en orden y cada victoria desbloquea 3 cartas y 1 pieza; en el **modo libre** está todo disponible.
+En el **torneo** los enfrentás en orden y cada victoria desbloquea 6 cartas y 3 piezas; en el **modo libre** está todo disponible.
 
 ## Armá tu mazo
 
-![Hangar con las piezas y todas las cartas](docs/imagenes/hangar.png)
+![Hangar con las piezas ordenadas por categoría](docs/imagenes/hangar.png)
 
-Hay 25 cartas y 9 piezas. Las ilustraciones son renders de Blender hechos con los mismos modelos del juego:
+Hay 55 cartas, 17 de ellas tropas, y 63 piezas: 21 armas, 21 armaduras y 21 piernas, con una ideal de cada tipo para cada robot. Las ilustraciones son renders de Blender hechos con los mismos modelos del juego:
 
 ![Doce ilustraciones de cartas](docs/imagenes/cartas.png)
 

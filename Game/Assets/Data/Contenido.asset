@@ -37,6 +37,11 @@ MonoBehaviour:
       SwarmRange: 1
       SwarmHp: 2
       SalvageDiscount: 1
+      ChargeSteps: 3
+      HoardStep: 2
+      GuardStep: 3
+      UpgradeCost: 4
+      UpgradeStep: 2
       OverloadTurn: 11
       OverloadStep: 2
     StockWeapon:
@@ -47,6 +52,16 @@ MonoBehaviour:
       Penetration: 0
       IgnoresObstacles: 0
       Push: 0
+      Pull: 0
+      Drain: 0
+      Finisher: 0
+      Charge: 0
+      Braced: 0
+      PerTroop: 0
+      Hoard: 0
+      Corrode: 0
+      Slow: 0
+      Stops: 0
     Mains:
     - Id: vanta
       Name: Vanta
@@ -91,12 +106,44 @@ MonoBehaviour:
         Penetration: 2
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
     - Id: enjambre_plasma
       Name: Enjambre de Plasma
       Slot: 0
@@ -109,12 +156,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
     - Id: mortero_nova
       Name: Mortero Nova
       Slot: 0
@@ -127,12 +206,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 1
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
     - Id: blindaje_compuesto
       Name: Blindaje Compuesto
       Slot: 1
@@ -145,12 +256,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 2
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
     - Id: escudo_fase
       Name: Escudo de Fase
       Slot: 1
@@ -163,12 +306,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 2
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
     - Id: placa_mixta
       Name: Placa Mixta
       Slot: 1
@@ -181,12 +356,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 1
       Shield: 1
       Repair: 1
       Move: 0
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
     - Id: propulsores
       Name: Propulsores
       Slot: 2
@@ -199,12 +406,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 0
       Repair: 0
       Move: 1
       Steady: 0
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
     - Id: orugas
       Name: Orugas
       Slot: 2
@@ -217,12 +456,44 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 1
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 1
       Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
     - Id: saltadoras
       Name: Saltadoras
       Slot: 2
@@ -235,12 +506,2744 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Armor: 0
       Shield: 0
       Repair: 0
       Move: 0
       Steady: 0
       Leaps: 1
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: cuchillas_gemelas
+      Name: Cuchillas Gemelas
+      Slot: 0
+      Cost: 3
+      Attack:
+        Damage: 8
+        Type: 0
+        Aim: 0
+        Range: 1
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: dispersor
+      Name: Dispersor
+      Slot: 0
+      Cost: 4
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 2
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 1
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: gancho_magnetico
+      Name: "Gancho Magn\xE9tico"
+      Slot: 0
+      Cost: 5
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 1
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: rifle_vigia
+      Name: "Rifle Vig\xEDa"
+      Slot: 0
+      Cost: 7
+      Attack:
+        Damage: 4
+        Type: 0
+        Aim: 0
+        Range: 6
+        Penetration: 1
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: haz_prisma
+      Name: Haz Prisma
+      Slot: 0
+      Cost: 7
+      Attack:
+        Damage: 6
+        Type: 1
+        Aim: 2
+        Range: 5
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: sanguijuela
+      Name: Sanguijuela
+      Slot: 0
+      Cost: 8
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 2
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: ejecutor
+      Name: Ejecutor
+      Slot: 0
+      Cost: 9
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 3
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: canon_solar
+      Name: "Ca\xF1\xF3n Solar"
+      Slot: 0
+      Cost: 12
+      Attack:
+        Damage: 8
+        Type: 1
+        Aim: 3
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: lanzagranadas
+      Name: Lanzagranadas
+      Slot: 0
+      Cost: 3
+      Attack:
+        Damage: 3
+        Type: 0
+        Aim: 3
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: rociador_acido
+      Name: "Rociador \xC1cido"
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 3
+        Type: 0
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 2
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: criocanon
+      Name: "Crioca\xF1\xF3n"
+      Slot: 0
+      Cost: 7
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 1
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: riel_pesado
+      Name: Riel Pesado
+      Slot: 0
+      Cost: 11
+      Attack:
+        Damage: 8
+        Type: 0
+        Aim: 2
+        Range: 6
+        Penetration: 3
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: filo_cometa
+      Name: Filo Cometa
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 4
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: vanta
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: canon_asedio
+      Name: "Ca\xF1\xF3n de Asedio"
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 5
+        Type: 0
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 3
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: bastion
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: lanza_estelar
+      Name: Lanza Estelar
+      Slot: 0
+      Cost: 6
+      Attack:
+        Damage: 3
+        Type: 1
+        Aim: 0
+        Range: 5
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: aguja
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: puno_demoledor
+      Name: "Pu\xF1o Demoledor"
+      Slot: 0
+      Cost: 5
+      Attack:
+        Damage: 7
+        Type: 0
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 2
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: ariete
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: baliza_reina
+      Name: Baliza Reina
+      Slot: 0
+      Cost: 7
+      Attack:
+        Damage: 3
+        Type: 1
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 1
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: colmena
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: martillo_chatarra
+      Name: Martillo de Chatarra
+      Slot: 0
+      Cost: 5
+      Attack:
+        Damage: 4
+        Type: 0
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 4
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: forja
+      Tier: 1
+      Upgrade:
+        Damage: 1
+        Armor: 0
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: chaleco_ligero
+      Name: Chaleco Ligero
+      Slot: 1
+      Cost: 3
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: malla_aislante
+      Name: Malla Aislante
+      Slot: 1
+      Cost: 3
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: placas_reactivas
+      Name: Placas Reactivas
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 2
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: coraza_espinas
+      Name: "Coraza de P\xFAas"
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 1
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: coraza_recolectora
+      Name: Coraza Recolectora
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 1
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: coraza_titan
+      Name: "Coraza Tit\xE1n"
+      Slot: 1
+      Cost: 7
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 4
+      Shield: 0
+      Repair: 0
+      Move: -1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 1
+    - Id: manto_prisma
+      Name: Manto Prisma
+      Slot: 1
+      Cost: 7
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 4
+      Repair: 0
+      Move: -1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: armadura_fenix
+      Name: "Armadura F\xE9nix"
+      Slot: 1
+      Cost: 7
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 2
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: reactor_portatil
+      Name: "Reactor Port\xE1til"
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 1
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: erizo
+      Name: Erizo
+      Slot: 1
+      Cost: 8
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 2
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 2
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: nucleo_vital
+      Name: "N\xFAcleo Vital"
+      Slot: 1
+      Cost: 9
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 2
+      Repair: 2
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: egida
+      Name: "\xC9gida"
+      Slot: 1
+      Cost: 11
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 2
+      Shield: 2
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 1
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: piernas_blindadas
+      Name: Piernas Blindadas
+      Slot: 2
+      Cost: 3
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: piernas_aisladas
+      Name: Piernas Aisladas
+      Slot: 2
+      Cost: 3
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: barreminas
+      Name: Barreminas
+      Slot: 2
+      Cost: 4
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 1
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: amortiguadores
+      Name: Amortiguadores
+      Slot: 2
+      Cost: 4
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 1
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: botas_magneticas
+      Name: "Botas Magn\xE9ticas"
+      Slot: 2
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 1
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 0
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: deslizador
+      Name: Deslizador
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: piernas_reparadoras
+      Name: Piernas Reparadoras
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 1
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: patas_arana
+      Name: "Patas de Ara\xF1a"
+      Slot: 2
+      Cost: 7
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 1
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: piernas_carrera
+      Name: Piernas de Carrera
+      Slot: 2
+      Cost: 7
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 2
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: turbinas
+      Name: Turbinas
+      Slot: 2
+      Cost: 9
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 2
+      Steady: 0
+      Leaps: 1
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: cuadrupedas
+      Name: "Cuadr\xFApedas"
+      Slot: 2
+      Cost: 9
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 2
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 1
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: levitadores
+      Name: Levitadores
+      Slot: 2
+      Cost: 11
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 1
+      Repair: 0
+      Move: 2
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: 
+      Tier: 2
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: velo_estela
+      Name: Velo de Estela
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 3
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: vanta
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: muro_andante
+      Name: Muro Andante
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 3
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: bastion
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: visor_tactico
+      Name: "Visor T\xE1ctico"
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 1
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: aguja
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: carcasa_choque
+      Name: Carcasa de Choque
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 2
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: ariete
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: manto_colonia
+      Name: Manto de Colonia
+      Slot: 1
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 3
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: colmena
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 1
+        Move: 0
+        MaxLevel: 1
+    - Id: chapa_soldada
+      Name: Chapa Soldada
+      Slot: 1
+      Cost: 5
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 3
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: forja
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: botas_cometa
+      Name: Botas Cometa
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 2
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: vanta
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: pilotes
+      Name: Pilotes
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 1
+      Shield: 0
+      Repair: 0
+      Move: 0
+      Steady: 1
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 2
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: bastion
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 1
+        Shield: 0
+        Move: 0
+        MaxLevel: 2
+    - Id: tripode
+      Name: "Tr\xEDpode"
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 2
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: aguja
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: pistones_embestida
+      Name: Pistones de Embestida
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 2
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 0
+      BestFor: ariete
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
+    - Id: patas_reina
+      Name: Patas de Reina
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 1
+      Repair: 0
+      Move: 0
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 1
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 0
+      Energy: 0
+      Deploy: 1
+      BestFor: colmena
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 1
+        Move: 0
+        MaxLevel: 2
+    - Id: piernas_recolectoras
+      Name: Piernas Recolectoras
+      Slot: 2
+      Cost: 6
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Armor: 0
+      Shield: 0
+      Repair: 0
+      Move: 1
+      Steady: 0
+      Leaps: 0
+      MineProof: 0
+      Thorns: 0
+      Soak: 0
+      Firm: 0
+      Dash: 0
+      LastStand: 0
+      Escort: 0
+      Hoard: 0
+      Damage: 0
+      DashDamage: 0
+      StillDamage: 0
+      Income: 1
+      Energy: 0
+      Deploy: 0
+      BestFor: forja
+      Tier: 1
+      Upgrade:
+        Damage: 0
+        Armor: 0
+        Shield: 0
+        Move: 1
+        MaxLevel: 1
     Cards:
     - Id: colibri
       Name: "Colibr\xED"
@@ -260,10 +3263,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 1
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -272,6 +3290,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -294,10 +3322,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 2
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -306,6 +3349,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -328,10 +3381,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -340,6 +3408,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -362,10 +3440,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 3
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -374,6 +3467,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -396,10 +3499,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 4
         Repair: 2
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -408,6 +3526,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -430,10 +3558,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 1
         AuraRange: 2
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -442,6 +3585,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -464,10 +3617,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 1
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 2
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -476,6 +3644,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -498,10 +3676,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 3
         Type: 0
@@ -510,6 +3703,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -532,10 +3735,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 4
         Type: 1
@@ -544,6 +3762,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -566,10 +3794,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 4
         Type: 0
@@ -578,6 +3821,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -600,10 +3853,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 5
         Type: 0
@@ -612,6 +3880,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 1
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -634,10 +3912,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 5
         Type: 0
@@ -646,6 +3939,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -668,10 +3971,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 6
         Type: 1
@@ -680,6 +3998,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -702,10 +4030,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 9
         Type: 1
@@ -714,6 +4057,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 0
       Amount: 0
       Range: 0
@@ -736,10 +4089,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -748,6 +4116,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 1
       Amount: 2
       Range: 0
@@ -770,10 +4148,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -782,6 +4175,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 2
       Amount: 3
       Range: 0
@@ -804,10 +4207,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -816,6 +4234,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 3
       Amount: 3
       Range: 0
@@ -838,10 +4266,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -850,6 +4293,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 4
       Amount: 1
       Range: 0
@@ -872,10 +4325,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -884,6 +4352,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 5
       Amount: 6
       Range: 0
@@ -906,10 +4384,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -918,6 +4411,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 6
       Amount: 2
       Range: 0
@@ -940,10 +4443,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -952,6 +4470,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 7
       Amount: 2
       Range: 0
@@ -974,10 +4502,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -986,6 +4529,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 8
       Amount: 3
       Range: 0
@@ -1008,10 +4561,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -1020,6 +4588,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 9
       Amount: 2
       Range: 3
@@ -1042,10 +4620,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -1054,6 +4647,16 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 10
       Amount: 2
       Range: 0
@@ -1076,10 +4679,25 @@ MonoBehaviour:
           Penetration: 0
           IgnoresObstacles: 0
           Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
         Behaviour: 0
         Repair: 0
         AuraDamage: 0
         AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
       Attack:
         Damage: 0
         Type: 0
@@ -1088,9 +4706,1789 @@ MonoBehaviour:
         Penetration: 0
         IgnoresObstacles: 0
         Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
       Effect: 11
       Amount: 2
       Range: 3
+      Turns: 1
+    - Id: avispa
+      Name: Avispa
+      Kind: 0
+      Energy: 1
+      Troop:
+        Id: avispa
+        Name: Avispa
+        Hp: 2
+        Move: 3
+        Armor: 0
+        Attack:
+          Damage: 1
+          Type: 1
+          Aim: 0
+          Range: 2
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 1
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: mastin
+      Name: "Mast\xEDn"
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: mastin
+        Name: "Mast\xEDn"
+        Hp: 7
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 4
+          Type: 0
+          Aim: 0
+          Range: 1
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 2
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: halcon
+      Name: "Halc\xF3n"
+      Kind: 0
+      Energy: 4
+      Troop:
+        Id: halcon
+        Name: "Halc\xF3n"
+        Hp: 4
+        Move: 1
+        Armor: 0
+        Attack:
+          Damage: 3
+          Type: 0
+          Aim: 0
+          Range: 5
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 2
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: coloso
+      Name: Coloso
+      Kind: 0
+      Energy: 6
+      Troop:
+        Id: coloso
+        Name: Coloso
+        Hp: 14
+        Move: 1
+        Armor: 1
+        Attack:
+          Damage: 5
+          Type: 0
+          Aim: 0
+          Range: 2
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 1
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: escudero
+      Name: Escudero
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: escudero
+        Name: Escudero
+        Hp: 8
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 4
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 1
+        AuraArmor: 1
+        AuraShield: 1
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: domo
+      Name: Domo
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: domo
+        Name: Domo
+        Hp: 6
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 2
+        AuraArmor: 0
+        AuraShield: 2
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: detonador
+      Name: Detonador
+      Kind: 0
+      Energy: 2
+      Troop:
+        Id: detonador
+        Name: Detonador
+        Hp: 3
+        Move: 3
+        Armor: 0
+        Attack:
+          Damage: 5
+          Type: 1
+          Aim: 3
+          Range: 1
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 1
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 1
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: tesla
+      Name: Tesla
+      Kind: 0
+      Energy: 3
+      Troop:
+        Id: tesla
+        Name: Tesla
+        Hp: 5
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 2
+          Type: 1
+          Aim: 0
+          Range: 2
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 1
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: saqueador
+      Name: Saqueador
+      Kind: 0
+      Energy: 4
+      Troop:
+        Id: saqueador
+        Name: Saqueador
+        Hp: 6
+        Move: 2
+        Armor: 0
+        Attack:
+          Damage: 2
+          Type: 0
+          Aim: 0
+          Range: 2
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 3
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: generador
+      Name: Generador
+      Kind: 0
+      Energy: 2
+      Troop:
+        Id: generador
+        Name: Generador
+        Hp: 7
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 1
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: aguijon
+      Name: "Aguij\xF3n"
+      Kind: 2
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 2
+        Type: 0
+        Aim: 0
+        Range: 5
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: arpon
+      Name: "Arp\xF3n"
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 3
+        Type: 0
+        Aim: 0
+        Range: 4
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 2
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: dardo_tungsteno
+      Name: Dardo Tungsteno
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 3
+        Type: 0
+        Aim: 0
+        Range: 4
+        Penetration: 3
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: cuchilla_plasma
+      Name: Cuchilla de Plasma
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 6
+        Type: 1
+        Aim: 0
+        Range: 1
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: granada_ionica
+      Name: "Granada I\xF3nica"
+      Kind: 2
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 3
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: sifon
+      Name: "Sif\xF3n"
+      Kind: 2
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 4
+        Type: 1
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 2
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: golpe_gracia
+      Name: Golpe de Gracia
+      Kind: 2
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 4
+        Type: 0
+        Aim: 0
+        Range: 3
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 4
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: rayo_perforador
+      Name: Rayo Perforador
+      Kind: 2
+      Energy: 4
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 6
+        Type: 1
+        Aim: 2
+        Range: 6
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: bombardeo
+      Name: Bombardeo
+      Kind: 2
+      Energy: 4
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 6
+        Type: 0
+        Aim: 3
+        Range: 5
+        Penetration: 0
+        IgnoresObstacles: 1
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: mina_pesada
+      Name: Mina Pesada
+      Kind: 1
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 7
+        Type: 0
+        Aim: 1
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: cepo
+      Name: Cepo
+      Kind: 1
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 2
+        Type: 0
+        Aim: 1
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 1
+      Effect: 0
+      Amount: 0
+      Range: 0
+      Turns: 1
+    - Id: fortificar
+      Name: Fortificar
+      Kind: 3
+      Energy: 3
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 12
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: estabilizadores
+      Name: Estabilizadores
+      Kind: 3
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 16
+      Amount: 1
+      Range: 0
+      Turns: 1
+    - Id: espinas
+      Name: Espinas
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 18
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: reparacion_campo
+      Name: Reparo Grupal
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 13
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: regeneracion
+      Name: "Regeneraci\xF3n"
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 20
+      Amount: 1
+      Range: 0
+      Turns: 4
+    - Id: reciclaje
+      Name: Reciclaje
+      Kind: 3
+      Energy: 1
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 14
+      Amount: 3
+      Range: 0
+      Turns: 1
+    - Id: suministros
+      Name: Suministros
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 15
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: orden_ataque
+      Name: Orden de Ataque
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 17
+      Amount: 2
+      Range: 0
+      Turns: 1
+    - Id: sabotaje
+      Name: Sabotaje
+      Kind: 3
+      Energy: 2
+      Troop:
+        Id: 
+        Name: 
+        Hp: 0
+        Move: 0
+        Armor: 0
+        Attack:
+          Damage: 0
+          Type: 0
+          Aim: 0
+          Range: 0
+          Penetration: 0
+          IgnoresObstacles: 0
+          Push: 0
+          Pull: 0
+          Drain: 0
+          Finisher: 0
+          Charge: 0
+          Braced: 0
+          PerTroop: 0
+          Hoard: 0
+          Corrode: 0
+          Slow: 0
+          Stops: 0
+        Behaviour: 0
+        Repair: 0
+        AuraDamage: 0
+        AuraRange: 0
+        AuraArmor: 0
+        AuraShield: 0
+        Energy: 0
+        Explodes: 0
+        HitsAll: 0
+      Attack:
+        Damage: 0
+        Type: 0
+        Aim: 0
+        Range: 0
+        Penetration: 0
+        IgnoresObstacles: 0
+        Push: 0
+        Pull: 0
+        Drain: 0
+        Finisher: 0
+        Charge: 0
+        Braced: 0
+        PerTroop: 0
+        Hoard: 0
+        Corrode: 0
+        Slow: 0
+        Stops: 0
+      Effect: 19
+      Amount: 3
+      Range: 0
       Turns: 1
     StarterLoadouts:
     - Name: Asalto veloz
@@ -1117,7 +6515,7 @@ MonoBehaviour:
       - sobremarcha
       - sobremarcha
       Hangar:
-      - canon_riel
+      - filo_cometa
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1147,7 +6545,7 @@ MonoBehaviour:
       - reparacion
       - reparacion
       Hangar:
-      - canon_riel
+      - canon_asedio
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1177,7 +6575,7 @@ MonoBehaviour:
       - sobremarcha
       - sobremarcha
       Hangar:
-      - canon_riel
+      - lanza_estelar
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1207,7 +6605,7 @@ MonoBehaviour:
       - sobremarcha
       - sobremarcha
       Hangar:
-      - canon_riel
+      - puno_demoledor
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1237,7 +6635,7 @@ MonoBehaviour:
       - reparacion
       - reparacion
       Hangar:
-      - canon_riel
+      - baliza_reina
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1267,7 +6665,7 @@ MonoBehaviour:
       - municion_perforante
       - sobremarcha
       Hangar:
-      - canon_riel
+      - martillo_chatarra
       - enjambre_plasma
       - blindaje_compuesto
       - escudo_fase
@@ -1312,8 +6710,13 @@ MonoBehaviour:
       - mina
       - modulo_combate
       - corrosion
+      - mastin
+      - mina_pesada
+      - espinas
       PrizePieces:
       - placa_mixta
+      - ejecutor
+      - cuadrupedas
       Aggression: 1.3
       Adaptation: 0.6
     - Id: voltaje
@@ -1354,8 +6757,13 @@ MonoBehaviour:
       - lince
       - senuelo
       - interferencia
+      - tesla
+      - rayo_perforador
+      - sabotaje
       PrizePieces:
       - saltadoras
+      - sanguijuela
+      - nucleo_vital
       Aggression: 0.9
       Adaptation: 0.8
     - Id: relevo
@@ -1396,7 +6804,12 @@ MonoBehaviour:
       - faro
       - sobrecarga
       - pulso_emp
+      - coloso
+      - bombardeo
+      - golpe_gracia
       PrizePieces:
       - mortero_nova
+      - canon_solar
+      - levitadores
       Aggression: 1
       Adaptation: 1.6

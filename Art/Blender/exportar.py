@@ -1,17 +1,21 @@
 """Rehace todos los modelos, los exporta a Unity y guarda muestra.blend.
-Uso: Blender -b --factory-startup --python Art/Blender/exportar.py"""
+Uso: Blender -b --factory-startup --python Art/Blender/exportar.py -- [modelo ...]
+Con nombres solo exporta esos, para no tocar los archivos de los demás."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import bpy
 from mathutils import Matrix
-import arena, bastion, colibri, piezas, robots, tropas, vanta
+import arena, armas, bastion, colibri, equipo, piezas, refuerzos, robots, tropas, vanta
 
 OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
 BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thruster, colibri.build,
             bastion.build, robots.build_needle, robots.build_ram, robots.build_hive, robots.build_forge, piezas.build_rail, piezas.build_mortar, piezas.build_phase, piezas.build_mixed, piezas.build_tracks, piezas.build_jumpers,
             tropas.build_lynx, tropas.build_wall, tropas.build_scrapper, tropas.build_nurse, tropas.build_beacon, tropas.build_turret, piezas.build_mine,
+            *refuerzos.BUILDERS,
+            *armas.BUILDERS,
+            *equipo.BUILDERS,
             arena.build_table, arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot]
 
 def turn(root):
@@ -23,6 +27,7 @@ def turn(root):
             obj.data.transform(half)
 
 
+ONLY = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 os.makedirs(OUT, exist_ok=True)
 for obj in list(bpy.data.objects):
     bpy.data.objects.remove(obj)
@@ -34,9 +39,10 @@ for build in BUILDERS:
     bpy.ops.object.select_all(action="DESELECT")
     for obj in [root, *root.children_recursive]:
         obj.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, root.name + ".fbx"), use_selection=True, object_types={"EMPTY", "MESH"},
-                             axis_forward="Y", axis_up="Z", apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", bake_anim=False)
-    print("EXPORTADO", root.name)
+    if not ONLY or root.name in ONLY:
+        bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, root.name + ".fbx"), use_selection=True, object_types={"EMPTY", "MESH"},
+                                 axis_forward="Y", axis_up="Z", apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", bake_anim=False)
+        print("EXPORTADO", root.name)
     # Blender no repite nombres: se liberan para que el próximo modelo no exporte "Torso.001".
     for obj in root.children_recursive:
         obj.name = root.name + "/" + obj.name

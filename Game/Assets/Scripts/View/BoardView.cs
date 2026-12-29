@@ -118,7 +118,7 @@ namespace CardGame.View
                 view.Animator.Face(World(state.MainOf(1 - unit.Owner).Cell) - view.Root.position);
             }
             foreach (var cell in new List<Cell>(_mines.Keys)) RemoveMine(cell);
-            foreach (var mine in state.Mines) AddMine(mine.Cell, mine.Owner);
+            foreach (var mine in state.Mines) AddMine(mine.Cell, mine.Owner, mine.CardId);
         }
 
         public UnitView Add(Unit unit)
@@ -137,7 +137,7 @@ namespace CardGame.View
             foreach (var renderer in body.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, renderer.bounds.max.y);
             view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
-            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza");
+            view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza" || unit.DefId == "avispa");
             view.Animator.Gait(UnitAnimator.IsHeavy(unit.DefId), unit.DefId == "vanta" ? Effects : null, Effects, Palette.Of(unit.Owner));
             Units[unit.Id] = view;
             return view;
@@ -175,10 +175,10 @@ namespace CardGame.View
             Units.Remove(id);
         }
 
-        public void AddMine(Cell cell, int owner)
+        public void AddMine(Cell cell, int owner, string cardId)
         {
             RemoveMine(cell);
-            _mines[cell] = Model("mina", transform, owner);
+            _mines[cell] = Model(cardId, transform, owner);
             _mines[cell].transform.localPosition = World(cell);
         }
 

@@ -60,31 +60,234 @@ namespace CardGame.Core
             c.AddSupport("corrosion", "Corrosión", 2, SupportEffect.Corrosion, 2, range: 3, turns: 2);
             c.AddSupport("interferencia", "Interferencia", 2, SupportEffect.Interference, 2);
             c.AddSupport("pulso_emp", "Pulso EMP", 3, SupportEffect.Emp, 2, range: 3);
+            c.AddReinforcements();
+            c.AddArsenal();
+            c.AddOutfits();
+            c.GradePieces();
             c.AddLoadouts();
             return c;
         }
 
+        /// <summary>Segunda tanda: 20 cartas y 10 tropas.</summary>
+        private void AddReinforcements()
+        {
+            AddTroop(1, new TroopDef { Id = "avispa", Name = "Avispa", Hp = 2, Move = 3, Behaviour = TroopBehaviour.HuntNearest, Attack = Attack(1, DamageType.Energy, Aim.Guided, 2) });
+            AddTroop(3, new TroopDef { Id = "mastin", Name = "Mastín", Hp = 7, Move = 2, Behaviour = TroopBehaviour.HuntMain, Attack = Attack(4, DamageType.Ballistic, Aim.Guided, 1) });
+            AddTroop(4, new TroopDef { Id = "halcon", Name = "Halcón", Hp = 4, Move = 1, Behaviour = TroopBehaviour.HuntMain, Attack = Attack(3, DamageType.Ballistic, Aim.Guided, 5) });
+            AddTroop(6, new TroopDef { Id = "coloso", Name = "Coloso", Hp = 14, Move = 1, Armor = 1, Behaviour = TroopBehaviour.HuntNearest, Attack = Attack(5, DamageType.Ballistic, Aim.Guided, 2) });
+            AddTroop(3, new TroopDef { Id = "escudero", Name = "Escudero", Hp = 8, Move = 2, Behaviour = TroopBehaviour.FollowMain, AuraArmor = 1, AuraShield = 1, AuraRange = 1 });
+            AddTroop(3, new TroopDef { Id = "domo", Name = "Domo", Hp = 6, Behaviour = TroopBehaviour.Hold, AuraShield = 2, AuraRange = 2 });
+            AddTroop(2, new TroopDef { Id = "detonador", Name = "Detonador", Hp = 3, Move = 3, Behaviour = TroopBehaviour.HuntNearest, Attack = Attack(5, DamageType.Energy, Aim.Cross, 1), Explodes = true });
+            AddTroop(3, new TroopDef { Id = "tesla", Name = "Tesla", Hp = 5, Behaviour = TroopBehaviour.Hold, Attack = Attack(2, DamageType.Energy, Aim.Guided, 2), HitsAll = true });
+            AddTroop(4, new TroopDef { Id = "saqueador", Name = "Saqueador", Hp = 6, Move = 2, Behaviour = TroopBehaviour.SeekDepot, Attack = Attack(2, DamageType.Ballistic, Aim.Guided, 2) });
+            AddTroop(2, new TroopDef { Id = "generador", Name = "Generador", Hp = 7, Behaviour = TroopBehaviour.Hold, Energy = 1 });
+
+            AddAttack("aguijon", "Aguijón", 1, Attack(2, DamageType.Ballistic, Aim.Guided, 5));
+            var harpoon = Attack(3, DamageType.Ballistic, Aim.Guided, 4);
+            harpoon.Pull = 2;
+            AddAttack("arpon", "Arpón", 2, harpoon);
+            var dart = Attack(3, DamageType.Ballistic, Aim.Guided, 4);
+            dart.Penetration = 3;
+            AddAttack("dardo_tungsteno", "Dardo Tungsteno", 2, dart);
+            AddAttack("cuchilla_plasma", "Cuchilla de Plasma", 2, Attack(6, DamageType.Energy, Aim.Guided, 1));
+            AddAttack("granada_ionica", "Granada Iónica", 2, Attack(4, DamageType.Energy, Aim.Cross, 3));
+            var siphon = Attack(4, DamageType.Energy, Aim.Guided, 3);
+            siphon.Drain = 2;
+            AddAttack("sifon", "Sifón", 3, siphon);
+            var finisher = Attack(4, DamageType.Ballistic, Aim.Guided, 3);
+            finisher.Finisher = 4;
+            AddAttack("golpe_gracia", "Golpe de Gracia", 3, finisher);
+            var drill = Attack(6, DamageType.Energy, Aim.Line, 6);
+            drill.IgnoresObstacles = true;
+            AddAttack("rayo_perforador", "Rayo Perforador", 4, drill);
+            var barrage = Attack(6, DamageType.Ballistic, Aim.Cross, 5);
+            barrage.IgnoresObstacles = true;
+            AddAttack("bombardeo", "Bombardeo", 4, barrage);
+            Add(new CardDef { Id = "mina_pesada", Name = "Mina Pesada", Kind = CardKind.Mine, Energy = 2, Attack = Attack(7, DamageType.Ballistic, Aim.Cell, 0) });
+            var snare = Attack(2, DamageType.Ballistic, Aim.Cell, 0);
+            snare.Stops = true;
+            Add(new CardDef { Id = "cepo", Name = "Cepo", Kind = CardKind.Mine, Energy = 1, Attack = snare });
+
+            AddSupport("fortificar", "Fortificar", 3, SupportEffect.Fortify, 3);
+            AddSupport("estabilizadores", "Estabilizadores", 1, SupportEffect.Stabilize, 1);
+            AddSupport("espinas", "Espinas", 2, SupportEffect.Thorns, 2);
+            AddSupport("reparacion_campo", "Reparo Grupal", 2, SupportEffect.FieldRepair, 3);
+            AddSupport("regeneracion", "Regeneración", 2, SupportEffect.Regen, 1, turns: 4);
+            AddSupport("reciclaje", "Reciclaje", 1, SupportEffect.Recycle, 3);
+            AddSupport("suministros", "Suministros", 2, SupportEffect.Supplies, 2);
+            AddSupport("orden_ataque", "Orden de Ataque", 2, SupportEffect.Rally, 2);
+            AddSupport("sabotaje", "Sabotaje", 2, SupportEffect.Sabotage, 3);
+        }
+
+        /// <summary>Categoría y mejora de cada pieza.</summary>
+        private void GradePieces()
+        {
+            foreach (var piece in Pieces.Values)
+            {
+                piece.Tier = piece.Cost >= 8 ? Tier.Elite : piece.Cost >= 6 || piece.Leaps || !string.IsNullOrEmpty(piece.BestFor) ? Tier.Advanced : Tier.Basic;
+                // Un nivel suma 1 a lo que la pieza ya hace bien; si no suma nada fijo, da movimiento (piernas) o las dos defensas.
+                bool weapon = piece.Attack != null, legs = piece.Slot == Slot.Legs, plain = piece.Armor == 0 && piece.Shield == 0;
+                bool armor = !weapon && (piece.Armor > 0 || plain && !legs), shield = !weapon && (piece.Shield > 0 || plain && !legs), moves = legs && plain;
+                piece.Upgrade = new PieceUpgrade
+                {
+                    Damage = weapon ? 1 : 0, Armor = armor ? 1 : 0, Shield = shield ? 1 : 0, Move = moves ? 1 : 0,
+                    MaxLevel = moves || armor && shield || piece.Armor > 2 || piece.Shield > 2 ? 1 : 2
+                };
+            }
+        }
+
+        /// <summary>Segunda tanda de armas: baratas para arrancar y caras para que valga la pena ahorrar.</summary>
+        private void AddArsenal()
+        {
+            Weapon("cuchillas_gemelas", "Cuchillas Gemelas", 3, Attack(8, DamageType.Ballistic, Aim.Guided, 1));
+            Weapon("dispersor", "Dispersor", 4, Attack(5, DamageType.Ballistic, Aim.Guided, 2)).Push = 1;
+            Weapon("gancho_magnetico", "Gancho Magnético", 5, Attack(5, DamageType.Ballistic, Aim.Guided, 4)).Pull = 1;
+            Weapon("rifle_vigia", "Rifle Vigía", 7, Attack(4, DamageType.Ballistic, Aim.Guided, 6)).Penetration = 1;
+            Weapon("haz_prisma", "Haz Prisma", 7, Attack(6, DamageType.Energy, Aim.Line, 5)).IgnoresObstacles = true;
+            Weapon("sanguijuela", "Sanguijuela", 8, Attack(4, DamageType.Energy, Aim.Guided, 3)).Drain = 2;
+            Weapon("ejecutor", "Ejecutor", 9, Attack(5, DamageType.Ballistic, Aim.Guided, 3)).Finisher = 3;
+            Weapon("canon_solar", "Cañón Solar", 12, Attack(8, DamageType.Energy, Aim.Cross, 4)).IgnoresObstacles = true;
+            Weapon("lanzagranadas", "Lanzagranadas", 3, Attack(3, DamageType.Ballistic, Aim.Cross, 3));
+            Weapon("rociador_acido", "Rociador Ácido", 6, Attack(3, DamageType.Ballistic, Aim.Guided, 3)).Corrode = 2;
+            Weapon("criocanon", "Criocañón", 7, Attack(4, DamageType.Energy, Aim.Guided, 3)).Slow = 1;
+            Weapon("riel_pesado", "Riel Pesado", 11, Attack(8, DamageType.Ballistic, Aim.Line, 6)).Penetration = 3;
+
+            // Una por robot: combinan con su pasiva o con su forma de jugar.
+            Weapon("filo_cometa", "Filo Cometa", 6, Attack(4, DamageType.Energy, Aim.Guided, 3), "vanta").Charge = 4;
+            Weapon("canon_asedio", "Cañón de Asedio", 6, Attack(5, DamageType.Ballistic, Aim.Guided, 4), "bastion").Braced = 3;
+            Weapon("lanza_estelar", "Lanza Estelar", 6, Attack(3, DamageType.Energy, Aim.Guided, 5), "aguja").IgnoresObstacles = true;
+            Weapon("puno_demoledor", "Puño Demoledor", 5, Attack(7, DamageType.Ballistic, Aim.Guided, 3), "ariete").Pull = 2;
+            Weapon("baliza_reina", "Baliza Reina", 7, Attack(3, DamageType.Energy, Aim.Guided, 4), "colmena").PerTroop = 1;
+            Weapon("martillo_chatarra", "Martillo de Chatarra", 5, Attack(4, DamageType.Ballistic, Aim.Guided, 4), "forja").Hoard = 4;
+
+            AttackDef Weapon(string id, string name, int cost, AttackDef attack, string bestFor = null)
+            {
+                Add(new PieceDef { Id = id, Name = name, Slot = Slot.Weapon, Cost = cost, Attack = attack, BestFor = bestFor });
+                return attack;
+            }
+        }
+
+        /// <summary>Segunda tanda de armaduras y piernas, a la par de las armas.</summary>
+        private void AddOutfits()
+        {
+            Outfit(Slot.Armor, "chaleco_ligero", "Chaleco Ligero", 3).Armor = 1;
+            Outfit(Slot.Armor, "malla_aislante", "Malla Aislante", 3).Shield = 1;
+            Outfit(Slot.Armor, "placas_reactivas", "Placas Reactivas", 5).Soak = 2;
+            var spikes = Outfit(Slot.Armor, "coraza_espinas", "Coraza de Púas", 5);
+            spikes.Armor = spikes.Thorns = 1;
+            var collector = Outfit(Slot.Armor, "coraza_recolectora", "Coraza Recolectora", 5);
+            collector.Shield = collector.Income = 1;
+            var titan = Outfit(Slot.Armor, "coraza_titan", "Coraza Titán", 7);
+            titan.Armor = 4;
+            titan.Move = -1;
+            var prism = Outfit(Slot.Armor, "manto_prisma", "Manto Prisma", 7);
+            prism.Shield = 4;
+            prism.Move = -1;
+            var phoenix = Outfit(Slot.Armor, "armadura_fenix", "Armadura Fénix", 7);
+            phoenix.Armor = phoenix.Shield = 1;
+            phoenix.LastStand = 2;
+            var reactor = Outfit(Slot.Armor, "reactor_portatil", "Reactor Portátil", 6);
+            reactor.Shield = reactor.Energy = 1;
+            var hedgehog = Outfit(Slot.Armor, "erizo", "Erizo", 8);
+            hedgehog.Armor = hedgehog.Thorns = 2;
+            var core = Outfit(Slot.Armor, "nucleo_vital", "Núcleo Vital", 9);
+            core.Shield = core.Repair = 2;
+            var aegis = Outfit(Slot.Armor, "egida", "Égida", 11);
+            aegis.Armor = aegis.Shield = 2;
+            aegis.Soak = 1;
+
+            Outfit(Slot.Legs, "piernas_blindadas", "Piernas Blindadas", 3).Armor = 1;
+            Outfit(Slot.Legs, "piernas_aisladas", "Piernas Aisladas", 3).Shield = 1;
+            var sweeper = Outfit(Slot.Legs, "barreminas", "Barreminas", 4);
+            sweeper.Armor = 1;
+            sweeper.MineProof = true;
+            Outfit(Slot.Legs, "amortiguadores", "Amortiguadores", 4).Soak = 1;
+            var magnets = Outfit(Slot.Legs, "botas_magneticas", "Botas Magnéticas", 5);
+            magnets.Move = 1;
+            magnets.Steady = true;
+            var glider = Outfit(Slot.Legs, "deslizador", "Deslizador", 6);
+            glider.Move = glider.Shield = 1;
+            var medic = Outfit(Slot.Legs, "piernas_reparadoras", "Piernas Reparadoras", 6);
+            medic.Armor = medic.Repair = 1;
+            var spider = Outfit(Slot.Legs, "patas_arana", "Patas de Araña", 7);
+            spider.Move = 1;
+            spider.Leaps = true;
+            Outfit(Slot.Legs, "piernas_carrera", "Piernas de Carrera", 7).Move = 2;
+            var turbines = Outfit(Slot.Legs, "turbinas", "Turbinas", 9);
+            turbines.Move = 2;
+            turbines.Leaps = true;
+            var quad = Outfit(Slot.Legs, "cuadrupedas", "Cuadrúpedas", 9);
+            quad.Armor = 2;
+            quad.Shield = 1;
+            quad.Steady = true;
+            var hover = Outfit(Slot.Legs, "levitadores", "Levitadores", 11);
+            hover.Move = 2;
+            hover.Armor = hover.Shield = 1;
+
+            // Una armadura y unas piernas por robot.
+            var veil = Outfit(Slot.Armor, "velo_estela", "Velo de Estela", 6, "vanta");
+            veil.Armor = veil.Shield = 1;
+            veil.Dash = 3;
+            Outfit(Slot.Armor, "muro_andante", "Muro Andante", 6, "bastion").Firm = 3;
+            var visor = Outfit(Slot.Armor, "visor_tactico", "Visor Táctico", 6, "aguja");
+            visor.Armor = visor.Damage = 1;
+            var shell = Outfit(Slot.Armor, "carcasa_choque", "Carcasa de Choque", 6, "ariete");
+            shell.Armor = 1;
+            shell.Thorns = 2;
+            Outfit(Slot.Armor, "manto_colonia", "Manto de Colonia", 6, "colmena").Escort = 3;
+            var welded = Outfit(Slot.Armor, "chapa_soldada", "Chapa Soldada", 5, "forja");
+            welded.Armor = 1;
+            welded.Hoard = 3;
+
+            var comet = Outfit(Slot.Legs, "botas_cometa", "Botas Cometa", 6, "vanta");
+            comet.Move = 1;
+            comet.DashDamage = 2;
+            var piles = Outfit(Slot.Legs, "pilotes", "Pilotes", 6, "bastion");
+            piles.Armor = 1;
+            piles.StillDamage = 2;
+            piles.Steady = true;
+            var tripod = Outfit(Slot.Legs, "tripode", "Trípode", 6, "aguja");
+            tripod.Shield = 1;
+            tripod.StillDamage = 2;
+            var pistons = Outfit(Slot.Legs, "pistones_embestida", "Pistones de Embestida", 6, "ariete");
+            pistons.Move = 1;
+            pistons.Soak = 2;
+            var queen = Outfit(Slot.Legs, "patas_reina", "Patas de Reina", 6, "colmena");
+            queen.Deploy = 1;
+            queen.Shield = queen.Escort = 1;
+            var gather = Outfit(Slot.Legs, "piernas_recolectoras", "Piernas Recolectoras", 6, "forja");
+            gather.Move = gather.Income = 1;
+
+            PieceDef Outfit(Slot slot, string id, string name, int cost, string bestFor = null)
+            {
+                var piece = new PieceDef { Id = id, Name = name, Slot = slot, Cost = cost, BestFor = bestFor };
+                Add(piece);
+                return piece;
+            }
+        }
+
         private void AddLoadouts()
         {
-            var starterPieces = new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas" };
-            StarterLoadouts.Add(Build("Asalto veloz", "vanta", starterPieces,
+            // Cada robot arranca con el arma pensada para él.
+            string[] Starter(string weapon) => new[] { weapon, "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "orugas" };
+            StarterLoadouts.Add(Build("Asalto veloz", "vanta", Starter("filo_cometa"),
                 "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Línea firme", "bastion", starterPieces,
+            StarterLoadouts.Add(Build("Línea firme", "bastion", Starter("canon_asedio"),
                 "colibri:1 muralla:2 torreta:2 chatarrero:1 nodriza:1 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2"));
-            StarterLoadouts.Add(Build("Tiro largo", "aguja", starterPieces,
+            StarterLoadouts.Add(Build("Tiro largo", "aguja", Starter("lanza_estelar"),
                 "torreta:2 muralla:2 chatarrero:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:2 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Choque frontal", "ariete", starterPieces,
+            StarterLoadouts.Add(Build("Choque frontal", "ariete", Starter("puno_demoledor"),
                 "colibri:2 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:2"));
-            StarterLoadouts.Add(Build("Colonia", "colmena", starterPieces,
+            StarterLoadouts.Add(Build("Colonia", "colmena", Starter("baliza_reina"),
                 "colibri:2 muralla:2 torreta:2 chatarrero:2 nodriza:2 rafaga:2 granada:1 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
-            StarterLoadouts.Add(Build("Taller móvil", "forja", starterPieces,
+            StarterLoadouts.Add(Build("Taller móvil", "forja", Starter("martillo_chatarra"),
                 "colibri:1 muralla:1 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 municion_perforante:1 sobremarcha:1"));
 
             Rivals.Add(new RivalDef
             {
                 Id = "oxido", Name = "Óxido", Description = "Agresivo y casi todo balístico. Comprá armadura a tiempo.",
                 Aggression = 1.3f, Adaptation = 0.6f,
-                PrizeCards = { "mina", "modulo_combate", "corrosion" }, PrizePieces = { "placa_mixta" },
+                PrizeCards = { "mina", "modulo_combate", "corrosion", "mastin", "mina_pesada", "espinas" }, PrizePieces = { "placa_mixta", "ejecutor", "cuadrupedas" },
                 Loadout = Build("Desguace", "vanta", new[] { "canon_riel", "mortero_nova", "blindaje_compuesto", "placa_mixta", "propulsores", "saltadoras" },
                     "colibri:2 rafaga:2 granada:2 golpe_piston:2 misil_cazador:2 mina:2 impulso:2 municion_perforante:2 sobremarcha:2 corrosion:1 placas_emergencia:1")
             });
@@ -92,7 +295,7 @@ namespace CardGame.Core
             {
                 Id = "voltaje", Name = "Voltaje", Description = "Energía guiada y tropas. Usá escudo y cortale la línea de tiro.",
                 Aggression = 0.9f, Adaptation = 0.8f,
-                PrizeCards = { "lince", "senuelo", "interferencia" }, PrizePieces = { "saltadoras" },
+                PrizeCards = { "lince", "senuelo", "interferencia", "tesla", "rayo_perforador", "sabotaje" }, PrizePieces = { "saltadoras", "sanguijuela", "nucleo_vital" },
                 Loadout = Build("Enjambre", "bastion", new[] { "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "placa_mixta", "propulsores", "orugas" },
                     "lince:2 nodriza:1 faro:1 muralla:1 colibri:2 lanza_termica:2 granada:2 misil_cazador:2 barrera:2 placas_emergencia:2 reparacion:1 interferencia:1 chatarrero:1")
             });
@@ -100,7 +303,7 @@ namespace CardGame.Core
             {
                 Id = "relevo", Name = "Relevo", Description = "Cambia de piezas según las tuyas. Adaptate más de una vez.",
                 Aggression = 1f, Adaptation = 1.6f,
-                PrizeCards = { "faro", "sobrecarga", "pulso_emp" }, PrizePieces = { "mortero_nova" },
+                PrizeCards = { "faro", "sobrecarga", "pulso_emp", "coloso", "bombardeo", "golpe_gracia" }, PrizePieces = { "mortero_nova", "canon_solar", "levitadores" },
                 Loadout = Build("Recambio", "vanta", new[] { "canon_riel", "enjambre_plasma", "blindaje_compuesto", "escudo_fase", "propulsores", "saltadoras" },
                     "lince:2 nodriza:2 faro:1 chatarrero:1 modulo_combate:1 lanza_termica:2 misil_cazador:2 sobrecarga:1 barrera:1 placas_emergencia:1 reparacion:2 corrosion:1 pulso_emp:1 interferencia:1 impulso:1")
             });

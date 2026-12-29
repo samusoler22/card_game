@@ -15,6 +15,9 @@ namespace CardGame.View
         private readonly LoadoutEditor _editor;
         private readonly VisualElement _top = Ui.Box(Palette.Panel, 14, true), _pieces = Ui.Box(padding: 16).Size(430).Skin(Palette.Panel, cut: 16, accent: Palette.Scrap);
         private readonly ScrollView _cards = Ui.Scroll();
+        private readonly VisualElement _tabs = Ui.Box(row: true);
+        private bool _showCards;
+        private int _filter;
         private readonly Action _close;
         private readonly Portraits _portraits;
 
@@ -31,12 +34,20 @@ namespace CardGame.View
             Root.style.backgroundColor = Palette.Background;
             _top.style.alignItems = Align.Center;
             _top.style.paddingLeft = _top.style.paddingRight = 28;
-            _cards.style.marginLeft = 12;
+            var catalogue = Ui.Box();
+            catalogue.style.flexGrow = catalogue.style.flexShrink = 1;
+            catalogue.style.flexBasis = 0;
+            catalogue.style.minHeight = 0;
+            catalogue.style.marginLeft = 12;
+            _tabs.style.alignItems = Align.Center;
+            _tabs.style.marginBottom = 6;
+            _cards.style.flexBasis = 0;
+            catalogue.With(_tabs, _cards);
             var body = Ui.Box(padding: 12, row: true);
             body.style.flexGrow = 1;
             body.style.flexShrink = 1;
             body.style.minHeight = 0;
-            Root.With(_top, body.With(_pieces, _cards));
+            Root.With(_top, body.With(_pieces, catalogue));
             Refresh();
         }
 
@@ -51,8 +62,9 @@ namespace CardGame.View
         private void Refresh()
         {
             Top();
-            Pieces();
-            Cards();
+            Chosen();
+            Tabs();
+            Catalogue();
         }
 
         private void Top()
@@ -91,44 +103,139 @@ namespace CardGame.View
         private static VisualElement Counter(string name, int count, int goal) =>
             Ui.Row(new IconView(count == goal ? Icon.Check : Icon.Threat, 20, count == goal ? Palette.Good : Palette.Scrap), Ui.Text($"{name} {count}/{goal}", Ui.Title, count == goal ? Palette.Good : Palette.Scrap, true).Gap(0, 8)).Gap(0, 28);
 
-        private void Pieces()
+        private static Color ColorOf(Tier tier) => tier == Tier.Elite ? Palette.Energy : tier == Tier.Advanced ? Palette.Mine : Palette.Muted;
+
+        /// <summary>Uno, dos o tres rombos: la categoría se reconoce sin depender del color.</summary>
+        private static VisualElement Pips(Tier tier)
+        {
+            var row = Ui.Row();
+            for (int i = 0; i <= (int)tier; i++)
+            {
+                var pip = new VisualElement { pickingMode = PickingMode.Ignore }.Size(9, 9);
+                pip.style.backgroundColor = ColorOf(tier);
+                pip.style.rotate = new Rotate(45);
+                pip.style.marginLeft = 6;
+                row.Add(pip);
+            }
+            return row;
+        }
+
+        /// <summary>Lo elegido, siempre a la vista mientras se recorre el catálogo.</summary>
+        private void Chosen()
         {
             _pieces.Clear();
-            _pieces.Add(Ui.Text($"Piezas: elegí {_catalog.Rules.HangarSize}", Ui.Title, bold: true));
+            int goal = _catalog.Rules.HangarSize, count = _editor.Current.Hangar.Count;
+            _pieces.Add(Ui.Text($"Tu equipo: {count} de {goal}", Ui.Title, bold: true));
+            _pieces.Add(Ui.Text(count < goal ? "Elegí las que faltan en la pestaña Piezas." : "En la partida las comprás con chatarra. Tocá una para sacarla.", Ui.Small, Palette.Muted).Gap(4));
             foreach (Slot slot in Enum.GetValues(typeof(Slot)))
             {
-                _pieces.Add(Ui.Text(Texts.Slot(slot), 17, Palette.Muted, true).Gap(12));
-                foreach (var piece in _catalog.Pieces.Values.Where(p => p.Slot == slot))
+                _pieces.Add(Ui.Text(Texts.Slot(slot), 17, Palette.Muted, true).Gap(14));
+                var chosen = _editor.Current.Hangar.Select(id => _catalog.Pieces[id]).Where(p => p.Slot == slot).OrderBy(p => p.Cost).ToList();
+                if (chosen.Count == 0) _pieces.Add(Ui.Text("Ninguna", Ui.Body, Palette.Muted).Gap(6));
+                foreach (var piece in chosen)
                 {
                     var id = piece.Id;
-                    bool chosen = _editor.HasPiece(id);
-                    var holder = _editor.LockedBy(id);
-                    var text = Ui.Box().Gap(0, 12).With(Ui.Line(piece.Name, Ui.Strong, bold: true), holder == null ? Ui.Text(Texts.Piece(piece), Ui.Small, Palette.Muted) : Locked(holder));
+                    var text = Ui.Box().Gap(0, 12).With(Ui.Line(piece.Name, Ui.Strong, bold: true), Ui.Line(Texts.Piece(piece), Ui.Small, Palette.Muted));
                     text.pickingMode = PickingMode.Ignore;
                     text.style.flexGrow = text.style.flexShrink = 1;
                     text.style.flexBasis = 0;
-                    var row = Ui.Row(_portraits.View(id, 0, 74, 58), text, Ui.Stat(Icon.Scrap, piece.Cost.ToString(), Palette.Scrap, 20),
-                        chosen ? new IconView(Icon.Check, 20, Palette.Good).Gap(0, 10) : Ui.Box().Size(30)).Pad(6).Gap(6);
-                    row.style.paddingLeft = row.style.paddingRight = 10;
+                    text.style.minWidth = 0;
+                    var row = Ui.Row(_portraits.View(id, 0, 74, 54), text, Ui.Stat(Icon.Scrap, piece.Cost.ToString(), Palette.Scrap, 20)).Pad(6).Gap(6);
+                    row.style.paddingRight = 12;
                     row.pickingMode = PickingMode.Position;
-                    row.Skin(chosen ? Palette.PanelLight : Palette.Background, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: true);
-                    row.name = "pieza-" + id;
-                    row.Help(piece.Name, Details.Piece(piece));
-                    // Lo bloqueado se atenúa solo en la foto: el texto dice cómo conseguirlo y tiene que leerse.
-                    if (holder != null) row[0].style.opacity = 0.35f;
-                    else row.style.opacity = _editor.CanToggle(id) ? 1 : 0.5f;
+                    row.Skin(Palette.PanelLight, Palette.Good, 2, 8, interactive: true);
+                    row.name = "elegida-" + id;
+                    row.Help(piece.Name, Details.Piece(piece, _catalog.Rules));
                     row.OnPress(() => Change(() => _editor.TogglePiece(id)));
                     _pieces.Add(row);
                 }
             }
         }
 
-        private void Cards()
+        /// <summary>Pestañas del catálogo y, al lado, los filtros de la que esté abierta.</summary>
+        private void Tabs()
+        {
+            _tabs.Clear();
+            Button Tab(string text, string name, bool on, Color color, Action pick, int size)
+            {
+                var button = Ui.Button(text, () => { pick(); _cards.scrollOffset = Vector2.zero; Refresh(); Root.schedule.Execute(() => Root.Q(name)?.Focus()); }, on ? color : (Color?)null, size);
+                button.name = name;
+                return button;
+            }
+            _tabs.With(Tab("Piezas", "ver-piezas", !_showCards, Palette.Scrap, () => { _showCards = false; _filter = 0; }, Ui.Title), Tab("Cartas", "ver-cartas", _showCards, Palette.Scrap, () => { _showCards = true; _filter = 0; }, Ui.Title), Ui.Box().Size(28));
+            var names = _showCards ? new[] { "Todas", "Tropas", "Ataques", "Soporte" } : new[] { "Todas", "Armas", "Armaduras", "Piernas" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                int index = i;
+                _tabs.Add(Tab(names[i], "filtro-" + i, _filter == i, Palette.Mine, () => _filter = index, Ui.Body));
+            }
+        }
+
+        private void Catalogue()
         {
             _cards.Clear();
-            Section("Tropas", card => card.Kind == CardKind.Troop);
-            Section("Ataques", card => card.Kind == CardKind.Attack || card.Kind == CardKind.Mine);
-            Section("Defensas, buffs y debuffs", card => card.Kind == CardKind.Support);
+            if (_showCards)
+            {
+                if (_filter == 0 || _filter == 1) Section("Tropas", card => card.Kind == CardKind.Troop);
+                if (_filter == 0 || _filter == 2) Section("Ataques", card => card.Kind == CardKind.Attack || card.Kind == CardKind.Mine);
+                if (_filter == 0 || _filter == 3) Section("Defensas, buffs y debuffs", card => card.Kind == CardKind.Support);
+                return;
+            }
+            Shelf(Tier.Basic, "Básicas", "Baratas y simples, para arrancar rápido.");
+            Shelf(Tier.Advanced, "Avanzadas", "Más fuertes, y rinden según cómo juegues.");
+            Shelf(Tier.Elite, "Élite", "Las más potentes: hay que ahorrar para tenerlas.");
+        }
+
+        /// <summary>Piezas de una categoría. Primero la ideal para este robot y después por precio.</summary>
+        private void Shelf(Tier tier, string title, string about)
+        {
+            string main = _editor.Current.MainId;
+            var pieces = _catalog.Pieces.Values.Where(p => p.Tier == tier && (_filter == 0 || (int)p.Slot == _filter - 1)).OrderBy(p => p.BestFor == main ? 0 : 1).ThenBy(p => p.Slot).ThenBy(p => p.Cost).ToList();
+            if (pieces.Count == 0) return;
+            var pips = Pips(tier);
+            pips.style.marginRight = 14;
+            _cards.Add(Ui.Row(pips, Ui.Text(title, Ui.Title, ColorOf(tier), true), Ui.Text(about, Ui.Body, Palette.Muted).Gap(0, 14)).Gap(10, 4));
+            var grid = Ui.Box(row: true);
+            grid.style.flexWrap = Wrap.Wrap;
+            foreach (var piece in pieces) grid.Add(Item(piece, piece.BestFor == main));
+            _cards.Add(grid);
+        }
+
+        private VisualElement Item(PieceDef piece, bool ideal)
+        {
+            var id = piece.Id;
+            bool chosen = _editor.HasPiece(id);
+            var holder = _editor.LockedBy(id);
+            const float width = 194;
+            var color = ColorOf(piece.Tier);
+            var face = Ui.Box().Size(width, 212).Skin(chosen ? Palette.PanelLight : Palette.Panel, chosen ? Palette.Good : ideal ? Palette.Scrap : Palette.Line, chosen ? 3 : ideal ? 2 : 1, 0, interactive: true).Pad(3);
+            face.name = "pieza-" + id;
+            face.style.marginLeft = face.style.marginRight = face.style.marginTop = face.style.marginBottom = 4;
+            string name = _catalog.Mains[_editor.Current.MainId].Name;
+            face.Help(piece.Name, (ideal ? $"Ideal para {name}: combina con su pasiva y su forma de jugar.\n\n" : "") + Details.Piece(piece, _catalog.Rules));
+
+            var art = _portraits.View(id, 0, width - 6, 88);
+            art.style.borderBottomColor = color;
+            art.style.borderBottomWidth = 2;
+            art.With(Ui.Stat(Icon.Scrap, piece.Cost.ToString(), Palette.Scrap, 20).At(6, 6), Pips(piece.Tier).At(top: 12, right: 8));
+            var text = Ui.Box().With(Ui.Line(piece.Name, Ui.Body, bold: true), Ui.Text(Texts.Piece(piece), Ui.Small, Palette.Muted).Gap(2));
+            text.pickingMode = PickingMode.Ignore;
+            text.style.paddingLeft = text.style.paddingRight = 7;
+            text.style.paddingTop = 5;
+            face.With(art, text);
+
+            var state = holder != null ? Locked(holder)
+                : chosen ? Ui.Row(new IconView(Icon.Check, Ui.Body, Palette.Good), Ui.Text(ideal ? "Elegida · Ideal" : "Elegida", Ui.Body, Palette.Good, true).Gap(0, 8))
+                : ideal ? Ui.Text("Ideal para " + name, Ui.Body, Palette.Scrap, true) : Ui.Text(Texts.Slot(piece.Slot), Ui.Small, Palette.Muted);
+            state.style.marginTop = StyleKeyword.Auto;
+            state.style.marginLeft = 7;
+            state.style.marginBottom = 6;
+            face.Add(state);
+            // Lo bloqueado se atenúa solo en la foto: el texto dice cómo conseguirlo y tiene que leerse.
+            if (holder != null) art.style.opacity = 0.35f;
+            else face.style.opacity = _editor.CanToggle(id) ? 1 : 0.6f;
+            face.OnPress(() => Change(() => _editor.TogglePiece(id)));
+            return face;
         }
 
         private void Section(string title, Func<CardDef, bool> filter)
