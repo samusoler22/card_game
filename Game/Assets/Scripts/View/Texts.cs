@@ -40,6 +40,10 @@ namespace CardGame.View
             {
                 case Core.Passive.Trail: return $"Estela: si recorre {r.TrailSteps}+ casillas, el golpe más fuerte le hace {r.TrailReduction} menos.";
                 case Core.Passive.Anchor: return $"Anclaje: si no se mueve, +{r.AnchorArmor} armadura y +{r.AnchorShield} escudo.";
+                case Core.Passive.Sight: return $"Mira: sus ataques a {r.SightRange}+ casillas hacen +{r.SightDamage} de daño.";
+                case Core.Passive.Ram: return $"Embestida: si recorre {r.RamSteps}+ casillas, sus ataques a rivales pegados hacen +{r.RamDamage} de daño.";
+                case Core.Passive.Swarm: return $"Colonia: despliega {r.SwarmRange} casilla más lejos y sus tropas tienen +{r.SwarmHp} de vida.";
+                case Core.Passive.Salvage: return $"Taller: cada pieza le cuesta {r.SalvageDiscount} menos de chatarra.";
                 default: return "";
             }
         }

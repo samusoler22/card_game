@@ -14,16 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: CardGame.View::CardGame.View.ArtSet
   Shader: {fileID: 4800000, guid: 647b86744bc904240b4362322f453f8c, type: 3}
   Models:
+  - {fileID: 919132149155446097, guid: c8bb1f92e280a41f188bcdbf2b2f3cbe, type: 3}
+  - {fileID: 919132149155446097, guid: db340fce490b8425f9b851b3017ff775, type: 3}
   - {fileID: 919132149155446097, guid: 0759221a10f3e440a8b60de0bb762ead, type: 3}
   - {fileID: 919132149155446097, guid: 62502dd22759f4badbab016eb52de83d, type: 3}
   - {fileID: 919132149155446097, guid: 1d893eef90ead46a8b7220eacdc62a5a, type: 3}
   - {fileID: 919132149155446097, guid: 13972a569c54f42438aeffdb36bf8c91, type: 3}
   - {fileID: 919132149155446097, guid: 8b2b24f085b9d416b918214b54383d55, type: 3}
   - {fileID: 919132149155446097, guid: a67fdd49a2ae94014abca59a9fc4d38b, type: 3}
+  - {fileID: 919132149155446097, guid: f8bedd30820654759a4ddaf2edc83b51, type: 3}
   - {fileID: 919132149155446097, guid: a91acbef8da364a018e0c5ce637ed266, type: 3}
   - {fileID: 919132149155446097, guid: 69c9817d540a54378aa102d2accecaa0, type: 3}
   - {fileID: 919132149155446097, guid: 8153bea74cd154a17aaaa2d9466c654f, type: 3}
   - {fileID: 919132149155446097, guid: 827f6015441074b34a44a98ef2d987f7, type: 3}
+  - {fileID: 919132149155446097, guid: 417d67237bfbc4f4c9e5bec17a46c151, type: 3}
   - {fileID: 919132149155446097, guid: 369f6eced05f14d5880f83c86720737a, type: 3}
   - {fileID: 919132149155446097, guid: 0345571ce583c4be388b288b07aaf3f3, type: 3}
   - {fileID: 919132149155446097, guid: 1cd96095845c44ded92667e7d252e8b7, type: 3}

@@ -21,7 +21,10 @@ namespace CardGame.AI
             score += Material(state, p) - Material(state, 1 - p);
 
             int distance = me.Cell.DistanceTo(foe.Cell);
-            score -= Math.Max(0, distance - 3) * 0.6f * style.Aggression;
+            // Cada robot busca la distancia a la que pega más fuerte.
+            var rules = state.Catalog.Rules;
+            if (me.Main.Passive == Passive.Sight) score -= (Math.Max(0, distance - rules.SightRange - 1) * 0.6f + Math.Max(0, rules.SightRange - distance) * 0.5f) * style.Aggression;
+            else score -= Math.Max(0, distance - (me.Main.Passive == Passive.Ram ? 2 : 3)) * 0.6f * style.Aggression;
             return score;
         }
 

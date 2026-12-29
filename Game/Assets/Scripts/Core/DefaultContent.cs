@@ -9,6 +9,10 @@ namespace CardGame.Core
 
             c.Add(new MainDef { Id = "vanta", Name = "Vanta", Hp = 30, Move = 3, Passive = Passive.Trail });
             c.Add(new MainDef { Id = "bastion", Name = "Bastión", Hp = 36, Move = 2, Passive = Passive.Anchor });
+            c.Add(new MainDef { Id = "aguja", Name = "Aguja", Hp = 32, Move = 2, Passive = Passive.Sight });
+            c.Add(new MainDef { Id = "ariete", Name = "Ariete", Hp = 33, Move = 2, Passive = Passive.Ram });
+            c.Add(new MainDef { Id = "colmena", Name = "Colmena", Hp = 34, Move = 2, Passive = Passive.Swarm });
+            c.Add(new MainDef { Id = "forja", Name = "Forja", Hp = 32, Move = 2, Passive = Passive.Salvage });
 
             var rail = Attack(5, DamageType.Ballistic, Aim.Line, 5);
             rail.Penetration = 2;
@@ -67,6 +71,14 @@ namespace CardGame.Core
                 "colibri:2 chatarrero:2 rafaga:2 granada:1 golpe_piston:2 misil_cazador:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:1 sobremarcha:2"));
             StarterLoadouts.Add(Build("Línea firme", "bastion", starterPieces,
                 "colibri:1 muralla:2 torreta:2 chatarrero:1 nodriza:1 rafaga:2 granada:2 misil_cazador:1 lanza_termica:2 placas_emergencia:2 barrera:2 reparacion:2"));
+            StarterLoadouts.Add(Build("Tiro largo", "aguja", starterPieces,
+                "torreta:2 muralla:2 chatarrero:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:1 municion_perforante:2 sobremarcha:2"));
+            StarterLoadouts.Add(Build("Choque frontal", "ariete", starterPieces,
+                "colibri:2 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 golpe_piston:2 lanza_termica:1 impulso:2 placas_emergencia:1 barrera:1 reparacion:2 sobremarcha:2"));
+            StarterLoadouts.Add(Build("Colonia", "colmena", starterPieces,
+                "colibri:2 muralla:2 torreta:2 chatarrero:2 nodriza:2 rafaga:2 granada:1 misil_cazador:1 lanza_termica:1 impulso:1 placas_emergencia:1 barrera:1 reparacion:2"));
+            StarterLoadouts.Add(Build("Taller móvil", "forja", starterPieces,
+                "colibri:1 muralla:1 torreta:1 chatarrero:2 nodriza:1 rafaga:2 granada:1 misil_cazador:2 lanza_termica:2 impulso:1 placas_emergencia:1 barrera:1 reparacion:2 municion_perforante:1 sobremarcha:1"));
 
             Rivals.Add(new RivalDef
             {

@@ -36,6 +36,25 @@ namespace CardGame.Core
         public static bool IsTrailing(MatchState state, Unit unit) =>
             unit.IsMain && unit.Main.Passive == Passive.Trail && unit.Steps >= state.Catalog.Rules.TrailSteps;
 
+        /// <summary>Daño extra de un principal según desde dónde pega: Mira premia la distancia y Embestida, llegar corriendo.</summary>
+        public static int PassiveDamage(MatchState state, Unit source, Cell target)
+        {
+            if (!source.IsMain) return 0;
+            var rules = state.Catalog.Rules;
+            int distance = source.Cell.DistanceTo(target);
+            if (source.Main.Passive == Passive.Sight && distance >= rules.SightRange) return rules.SightDamage;
+            if (source.Main.Passive == Passive.Ram && distance <= 1 && source.Steps >= rules.RamSteps) return rules.RamDamage;
+            return 0;
+        }
+
+        /// <summary>Vida con la que entra una tropa; Colonia la aumenta.</summary>
+        public static int TroopHp(MatchState state, int owner, TroopDef troop) =>
+            troop.Hp + (state.MainOf(owner).Main.Passive == Passive.Swarm ? state.Catalog.Rules.SwarmHp : 0);
+
+        /// <summary>Colonia: despliega más lejos.</summary>
+        public static int DeployRange(MatchState state, Unit main) =>
+            state.Catalog.Rules.DeployRange + (main.Main.Passive == Passive.Swarm ? state.Catalog.Rules.SwarmRange : 0);
+
         public static int Move(MatchState state, Unit unit)
         {
             int total = unit.IsMain ? unit.Main.Move : unit.Troop.Move;

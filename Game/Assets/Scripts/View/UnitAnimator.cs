@@ -6,6 +6,9 @@ namespace CardGame.View
     /// <summary>Vida de un modelo hecho por código: respira, se inclina al moverse, gira, retrocede y se materializa.</summary>
     public sealed class UnitAnimator : MonoBehaviour
     {
+        /// <summary>Los que marchan con pasos pesados en vez de deslizarse.</summary>
+        public static bool IsHeavy(string id) => id == "bastion" || id == "ariete" || id == "forja";
+
         private static readonly int Reveal = Shader.PropertyToID("_Reveal"), Flash = Shader.PropertyToID("_Flash"), RevealHeight = Shader.PropertyToID("_RevealHeight"), RevealBase = Shader.PropertyToID("_RevealBase");
 
         private readonly Dictionary<string, (Transform part, Vector3 position, Quaternion rotation)> _parts = new Dictionary<string, (Transform, Vector3, Quaternion)>();

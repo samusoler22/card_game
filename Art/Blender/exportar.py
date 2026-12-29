@@ -6,11 +6,11 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import bpy
 from mathutils import Matrix
-import arena, bastion, colibri, piezas, tropas, vanta
+import arena, bastion, colibri, piezas, robots, tropas, vanta
 
 OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
 BUILDERS = [vanta.build, vanta.build_plasma, vanta.build_armor, vanta.build_thruster, colibri.build,
-            bastion.build, piezas.build_rail, piezas.build_mortar, piezas.build_phase, piezas.build_mixed, piezas.build_tracks, piezas.build_jumpers,
+            bastion.build, robots.build_needle, robots.build_ram, robots.build_hive, robots.build_forge, piezas.build_rail, piezas.build_mortar, piezas.build_phase, piezas.build_mixed, piezas.build_tracks, piezas.build_jumpers,
             tropas.build_lynx, tropas.build_wall, tropas.build_scrapper, tropas.build_nurse, tropas.build_beacon, tropas.build_turret, piezas.build_mine,
             arena.build_table, arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot]
 

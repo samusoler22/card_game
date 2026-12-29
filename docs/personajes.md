@@ -8,10 +8,11 @@ Reglas en [mecanicas.md](mecanicas.md); costos, piezas y mazos en [cartas.md](ca
 ## Cómo se diseñaron
 
 - [D] Cada jugador tiene un robot principal, siempre en el tablero, al estilo de un planeswalker.
-- [D] Los principales se diferencian por estadísticas y una pasiva. Ambos usan todas las cartas y piezas.
+- [D] Los principales se diferencian por estadísticas y una pasiva. Todos usan todas las cartas y piezas.
 - [P] La pasiva premia una **forma de moverse**, no un tipo de daño. Así el robot define cómo jugás y las piezas
   quedan libres para responder al rival.
 - [P] Los dos primeros son opuestos: uno gana moviéndose y el otro quedándose quieto.
+- [P] Los otros cuatro premian la distancia, la carga, las tropas y el hangar, para que cada parte del juego tenga su robot.
 - [D] Las tropas son automáticas. [P] Cada una cumple una sola función, para poder anticiparla de un vistazo.
 - [D] Inspiración en Custom Robo. [P] Nombres, siluetas y diseños originales.
 
@@ -21,8 +22,12 @@ Reglas en [mecanicas.md](mecanicas.md); costos, piezas y mazos en [cartas.md](ca
 |---|---|---|---|---|
 | Vanta | Duelista móvil | 30 | 3 | **Estela:** si recorrió 3 casillas o más este turno, el golpe más fuerte que recibe al atacar le hace 2 menos |
 | Bastión | Fortaleza | 36 | 2 | **Anclaje:** si no se movió este turno, tiene +1 armadura y +1 escudo |
+| Aguja | Francotirador | 32 | 2 | **Mira:** los ataques propios a 4 casillas o más hacen +2 de daño |
+| Ariete | Peleador | 33 | 2 | **Embestida:** si recorrió 2 casillas o más este turno, sus ataques a rivales pegados hacen +2 de daño |
+| Colmena | Comandante | 34 | 2 | **Colonia:** despliega 1 casilla más lejos y sus tropas entran con +2 de vida |
+| Forja | Mecánico | 32 | 2 | **Taller:** cada pieza le cuesta 1 menos de chatarra |
 
-Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
+Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
 ### Vanta
 
@@ -52,7 +57,48 @@ Ambos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Silueta:** bloque ancho. Hombros enormes, cabeza hundida, piernas cortas, puños grandes.
 - **Animación:** pasos pesados; al anclarse baja el cuerpo y clava soportes en el piso.
 
-**Enfrentamiento:** Vanta decide cuándo y dónde se pelea; Bastión decide cuánto cuesta acercarse. La meta es que cada
+### Aguja
+
+- **Concepto:** torre de vigilancia que aprendió a caminar. Todo el robot es una mira.
+- **Cómo juega:** se queda lejos detrás de Murallas y Torretas, y castiga a quien cruza a la vista.
+- **Por qué esta pasiva:** la distancia ya importaba para fallar o acertar; ahora también para cuánto duele. El arma de
+  serie llega a 3, así que hay que comprar alcance o jugar cartas para aprovecharla.
+- **Debilidades:** quien se le pega, los obstáculos y la Interferencia.
+- **Piezas y cartas afines:** Cañón Riel, Enjambre de Plasma, Misil Cazador, Lanza Térmica, Torreta.
+- **Silueta:** alta y angosta, un solo ojo grande, antena al costado y pies de trípode.
+
+### Ariete
+
+- **Concepto:** máquina de abrir puertas. No sabe frenar.
+- **Cómo juega:** corre hasta quedar pegado y descarga todo junto.
+- **Por qué esta pasiva:** pide llegar corriendo, no solo estar cerca. El rival puede verlo venir y correrse, frenarlo o bloquearlo.
+- **Debilidades:** Murallas, Pulso EMP, empujes y rivales que se alejan.
+- **Piezas y cartas afines:** Propulsores, Saltadoras, Impulso, Golpe de Pistón, Ráfaga.
+- **Silueta:** encorvado, con cuernos, pecho en cuña y puños de martillo.
+
+### Colmena
+
+- **Concepto:** nodo de mando de un enjambre. Pelea poco; dirige mucho.
+- **Cómo juega:** llena el tablero de tropas resistentes y ocupa los depósitos.
+- **Por qué esta pasiva:** más vida, y no más daño, para no repetir lo que hace el Faro.
+- **Debilidades:** ataques de área y quedarse sin tropas.
+- **Piezas y cartas afines:** Nodriza, Muralla, Torreta, Faro, Módulo de Combate.
+- **Silueta:** siete celdas hexagonales en la espalda, antenas y piernas de insecto.
+
+### Forja
+
+- **Concepto:** taller con piernas. Se repara y se rearma en plena pelea.
+- **Cómo juega:** equipa antes que nadie y cambia de pieza cada vez que el rival se adapta.
+- **Por qué esta pasiva:** el hangar es la idea central del juego y ningún robot la premiaba.
+- **Debilidades:** no pega ni aguanta más por sí mismo; sin chatarra es un robot común.
+- **Piezas y cartas afines:** todas las piezas, Chatarrero.
+- **Silueta:** grúa sobre un hombro, chimenea en el otro y horno encendido en el pecho.
+
+**Balance de los seis:** en unas 2.300 partidas simuladas de la IA con el mismo mazo, cada robot gana entre el 46 y el
+54 %. Con el mazo inicial de cada uno la diferencia es mayor: Vanta 37 %, Aguja 44, Ariete 46, Forja 56, Colmena 57 y
+Bastión 60. La IA aprovecha mejor las tropas que la movilidad, así que falta confirmarlo jugando.
+
+**Enfrentamiento entre Vanta y Bastión:** Vanta decide cuándo y dónde se pelea; Bastión decide cuánto cuesta acercarse. La meta es que cada
 uno gane entre el 45 y el 55 % de las partidas. La vida inicial (34 y 44) se bajó a 30 y 36 porque, simulando partidas
 de la IA con el mismo mazo en ambos robots, Vanta ganaba solo el 39 %; con estos valores gana cerca del 50 %.
 
@@ -100,15 +146,15 @@ El costo está en [cartas.md](cartas.md#tropas). Atacan con puntería guiada.
   texturas casi planas y efectos brillantes.
 - [P] Cada robot se reconoce solo por la silueta, desde la cámara diagonal.
 - [P] Tu bando es cian y el rival naranja, en luces y detalles; el cuerpo conserva su color.
-- [P] Tres anclajes por principal: arma, armadura y piernas. Toda pieza sirve en ambos y se ve al equiparla.
+- [P] Tres anclajes por principal: arma, armadura y piernas. Toda pieza sirve en todos y se ve al equiparla.
 - [P] Las tropas miden cerca de la mitad de un principal, para no competir con él.
 - [D] Los robots se materializan como hologramas al desplegarse.
 
 ### Modelos y colores
 
-- [N] Tienen modelo los dos principales, las 7 tropas, las 9 piezas, la mina y la arena. Una prueba avisa si se agrega
+- [N] Tienen modelo los seis principales, las 7 tropas, las 9 piezas, la mina y la arena. Una prueba avisa si se agrega
   contenido sin modelo, sin color o sin anclajes.
-- [N] En Bastión los anclajes agrandan la pieza, para que la misma sirva en los dos robots.
+- [N] Los anclajes de cada robot agrandan o achican la pieza, para que la misma sirva en todos.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
   `muestra.blend`. Un cambio hecho a mano en ese archivo se pierde al volver a exportar.
 - [N] Los colores y el brillo se editan en `Game/Assets/Data/Arte.asset`; el brillo general, en `Imagen.asset`.

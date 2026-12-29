@@ -294,5 +294,52 @@ namespace CardGame.Core.Tests
             s.Resolve();
             Assert.AreEqual(before, state.Fingerprint());
         }
+
+        // ---------- Pasivas de los otros principales ----------
+
+        [TestCase("D5", 4, 5)]
+        [TestCase("D4", 3, 3)]
+        public void Mira_PegaMasDesdeLejos(string at, int distance, int expected)
+        {
+            // Misil hace 5 y la Ráfaga 3: se compara cada uno con y sin la distancia.
+            var s = new Scenario("aguja", "D1", "vanta", at).Play(0, distance == 4 ? "misil_cazador" : "rafaga", Target.Unit(2)).Resolve();
+            Assert.AreEqual(34 - expected - (distance == 4 ? 2 : 0), s.Rival.Hp);
+        }
+
+        [Test]
+        public void Embestida_PideCorrerYTerminarPegado()
+        {
+            int Damage(string from, params string[] path)
+            {
+                var s = new Scenario("ariete", from, "vanta", "D6").Play(0, "rafaga", Target.Unit(2)).Walk(0, path).Resolve();
+                return 34 - s.Rival.Hp;
+            }
+            Assert.AreEqual(5, Damage("D3", "D4", "D5"));
+            Assert.AreEqual(3, Damage("D4", "D5"), "corrió una sola casilla");
+            Assert.AreEqual(3, Damage("D2", "D3", "D4"), "no llegó a estar pegado");
+        }
+
+        [Test]
+        public void Colonia_DespliegaMasLejosYConMasVida()
+        {
+            var s = new Scenario("colmena", "D1").Play(0, "muralla", "D3").Resolve();
+            Assert.AreEqual(14, s.State.Units.Single(u => !u.IsMain).Hp);
+            Assert.AreEqual(14, s.State.Units.Single(u => !u.IsMain).MaxHp);
+            var far = new Scenario("colmena", "D1").Play(0, "muralla", "C3");
+            Assert.IsNull(PlanValidator.Validate(far.State, 0, far.Plans[0]));
+            var other = new Scenario("vanta", "D1").Play(0, "muralla", "C3");
+            Assert.IsNotNull(PlanValidator.Validate(other.State, 0, other.Plans[0]));
+        }
+
+        [Test]
+        public void Taller_CadaPiezaCuestaUnoMenosYNuncaDevuelveDeMas()
+        {
+            var s = new Scenario("forja", "D1");
+            var pieces = s.State.Catalog.Pieces;
+            Assert.AreEqual(5, PlanValidator.NetCost(s.State, 0, pieces["canon_riel"]));
+            s.Equip(0, "canon_riel");
+            Assert.AreEqual(1, PlanValidator.NetCost(s.State, 0, pieces["enjambre_plasma"]));
+            foreach (var piece in pieces.Values) Assert.GreaterOrEqual(PlanValidator.NetCost(s.State, 0, piece), 0, piece.Id);
+        }
     }
 }

@@ -82,7 +82,7 @@ namespace CardGame.PlayTests
             app.ShowSelection();
             yield return null;
             Assert.AreEqual(home, app.BoardCamera.transform.position, "la cámara no volvió a su lugar");
-            Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
+            Assert.AreEqual(9, Object.FindObjectsByType<StageActor>().Length, "quedaron robots de la pantalla de resultado");
             Assert.AreEqual(won, root.Q("rival-voltaje").enabledSelf, "el segundo rival");
         }
 
@@ -164,8 +164,8 @@ namespace CardGame.PlayTests
             yield return Click(mouse, Center(root, root.Q("pieza-mortero_nova")));
             yield return Click(mouse, Center(root, FindButton(root, "Listo")));
 
-            // Los dos robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
-            Assert.AreEqual(5, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
+            // Los seis robots propios y los tres rivales están vivos en el menú, y se apagan al jugar.
+            Assert.AreEqual(9, Object.FindObjectsByType<StageActor>().Length, "robots del menú");
             yield return Click(mouse, Center(root, FindButton(root, "Jugar")));
             Assert.IsNotNull(app.Match, "el botón Jugar no respondió");
             Assert.IsNull(Object.FindAnyObjectByType<TitleScene>(), "la pelea de la portada sigue durante la partida");

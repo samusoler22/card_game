@@ -62,7 +62,7 @@ namespace CardGame.AI
                 case CardKind.Troop:
                 case CardKind.Mine:
                     var cells = new List<Cell>();
-                    int range = state.Catalog.Rules.DeployRange;
+                    int range = Stats.DeployRange(state, main);
                     for (int x = -range; x <= range; x++)
                         for (int y = -range; y <= range; y++)
                         {

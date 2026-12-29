@@ -141,28 +141,32 @@ La penetración del Cañón Riel vale solo para el ataque básico.
 
 Usan solo cartas disponibles desde el inicio.
 
-| Carta | Vanta: Asalto veloz | Bastión: Línea firme |
-|---|---|---|
-| Colibrí | 2 | 1 |
-| Muralla | 0 | 2 |
-| Torreta | 0 | 2 |
-| Chatarrero | 2 | 1 |
-| Nodriza | 0 | 1 |
-| Ráfaga | 2 | 2 |
-| Granada | 1 | 2 |
-| Golpe de Pistón | 2 | 0 |
-| Misil Cazador | 2 | 1 |
-| Lanza Térmica | 1 | 2 |
-| Impulso | 2 | 0 |
-| Placas de Emergencia | 1 | 2 |
-| Barrera | 1 | 2 |
-| Reparación | 1 | 2 |
-| Munición Perforante | 1 | 0 |
-| Sobremarcha | 2 | 0 |
-| **Total** | **20** | **20** |
+| Carta | Vanta: Asalto veloz | Bastión: Línea firme | Aguja: Tiro largo | Ariete: Choque frontal | Colmena: Colonia | Forja: Taller móvil |
+|---|---|---|---|---|---|---|
+| Colibrí | 2 | 1 | 0 | 2 | 2 | 1 |
+| Muralla | 0 | 2 | 2 | 0 | 2 | 1 |
+| Torreta | 0 | 2 | 2 | 1 | 2 | 1 |
+| Chatarrero | 2 | 1 | 1 | 2 | 2 | 2 |
+| Nodriza | 0 | 1 | 0 | 1 | 2 | 1 |
+| Ráfaga | 2 | 2 | 2 | 2 | 2 | 2 |
+| Granada | 1 | 2 | 1 | 1 | 1 | 1 |
+| Golpe de Pistón | 2 | 0 | 0 | 2 | 0 | 0 |
+| Misil Cazador | 2 | 1 | 2 | 0 | 1 | 2 |
+| Lanza Térmica | 1 | 2 | 2 | 1 | 1 | 2 |
+| Impulso | 2 | 0 | 1 | 2 | 1 | 1 |
+| Placas de Emergencia | 1 | 2 | 1 | 1 | 1 | 1 |
+| Barrera | 1 | 2 | 1 | 1 | 1 | 1 |
+| Reparación | 1 | 2 | 1 | 2 | 2 | 2 |
+| Munición Perforante | 1 | 0 | 2 | 0 | 0 | 1 |
+| Sobremarcha | 2 | 0 | 2 | 2 | 0 | 1 |
+| **Total** | **20** | **20** | **20** | **20** | **20** | **20** |
 
 - **Asalto veloz:** Chatarreros a los flancos, presión con Colibríes y Sobremarcha cuando encontrás una buena posición.
 - **Línea firme:** Murallas en los accesos, Torretas y una Nodriza detrás y ataques fijos sobre quien intente entrar.
+- **Tiro largo:** Murallas y Torretas adelante, y Misil, Lanza o Cañón Riel desde el fondo.
+- **Choque frontal:** Impulso para llegar, y Pistón con Ráfaga en el turno en que quedás pegado.
+- **Colonia:** todas las tropas posibles, con Nodrizas que las sostienen.
+- **Taller móvil:** Chatarreros primero, dos piezas en los primeros turnos y un poco de todo para adaptarse.
 
 ## Aspecto de las cartas
 

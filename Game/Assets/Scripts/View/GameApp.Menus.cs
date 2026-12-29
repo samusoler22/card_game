@@ -160,21 +160,9 @@ namespace CardGame.View
                 route.Add(option.With(view, text));
             }
 
-            var robots = Ui.Box(row: true).Gap(10);
-            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
-            {
-                int index = i;
-                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
-                var text = Ui.Box(padding: 14).With(Head(main.Name, _loadout == i, Palette.Mine), Stats(main).Gap(8), DeckName(i));
-                text.pickingMode = PickingMode.Ignore;
-                text.style.flexGrow = 1;
-                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(440, 190).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
-                option.style.flexDirection = FlexDirection.Row;
-                option.style.marginRight = 16;
-                robots.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 150, 178), text));
-            }
-            var bottom = Ui.Box(row: true).With(Ui.Box().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots),
-                Ui.Box().Gap(0, 16).With(HangarButton(true), Levels().Gap(12)), Ui.Space(), PlayButton());
+            var right = Ui.Box().Gap(0, 20).With(HangarButton(true), Levels().Gap(12), PlayButton().Gap(12));
+            var bottom = Ui.Box(row: true).With(Ui.Box().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine),
+                Ui.Box(row: true).Gap(10).With(Robots(6, 138, 146), RobotInfo().Size(390, 190))), Ui.Space(), right);
             bottom.style.alignItems = Align.FlexEnd;
             page.With(route, Ui.Space(), bottom);
         }
@@ -182,18 +170,6 @@ namespace CardGame.View
         private void FreeMode(VisualElement page)
         {
             page.Add(Header("MODO LIBRE", "Elegí cualquier rival. Tenés todas las cartas y piezas."));
-            var robots = Ui.Box(row: true).Gap(12);
-            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
-            {
-                int index = i;
-                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
-                var text = Ui.Box(padding: 14).With(Head(main.Name, _loadout == i, Palette.Mine), Stats(main).Gap(8),
-                    Ui.Text(Texts.Passive(main, _catalog.Rules), Ui.Body).Gap(8), DeckName(i));
-                text.pickingMode = PickingMode.Ignore;
-                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(420);
-                option.style.marginRight = 16;
-                robots.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, 410, 390), text));
-            }
             var rivals = Ui.Box().Gap(4);
             for (int i = 0; i < _catalog.Rivals.Count; i++)
             {
@@ -207,9 +183,39 @@ namespace CardGame.View
                 rivals.Add(option.With(_portraits.Live("rival-" + rival.Id, rival.Loadout.MainId, 1, _rival == i, 210, 188), text));
             }
             page.With(Ui.Box(row: true).Gap(28).With(
-                    Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), robots, HangarButton().Gap(12)),
+                    Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), Robots(3, 276, 210).Gap(12), RobotInfo(), HangarButton().Gap(12)),
                     Column().Gap(0, 48).With(Ui.Heading("Rival", Icon.Enemy, Palette.Rival), rivals, Levels().Gap(12))),
                 Ui.Space(), Ui.Row(Ui.Space(), PlayButton()));
+        }
+
+        /// <summary>Todos los robots en filas; los datos del elegido van aparte, en RobotInfo.</summary>
+        private VisualElement Robots(int columns, float width, float height)
+        {
+            var grid = Ui.Box();
+            VisualElement row = null;
+            for (int i = 0; i < _catalog.StarterLoadouts.Count; i++)
+            {
+                int index = i;
+                if (i % columns == 0) grid.Add(row = Ui.Box(row: true));
+                var main = _catalog.Mains[_catalog.StarterLoadouts[i].MainId];
+                var title = Ui.Row(Ui.Text(main.Name, 20, Palette.Mine, true), Ui.Space(), _loadout == i ? new IconView(Icon.Check, Ui.Strong, Palette.Mine) : null);
+                title.pickingMode = PickingMode.Ignore;
+                title.style.paddingLeft = title.style.paddingRight = 8;
+                title.style.flexGrow = 1;
+                var option = Option("robot-" + main.Id, _loadout == i, Palette.Mine, () => _loadout = index).Size(width, height + 44).Help(main.Name, Texts.Passive(main, _catalog.Rules), true);
+                option.style.marginRight = option.style.marginBottom = 10;
+                row.Add(option.With(_portraits.Live("robot-" + main.Id, main.Id, 0, _loadout == i, width - 6, height), title));
+            }
+            return grid;
+        }
+
+        private VisualElement RobotInfo()
+        {
+            var main = _catalog.Mains[_catalog.StarterLoadouts[_loadout].MainId];
+            var info = Ui.Box(padding: 14).With(Ui.Row(Ui.Text(main.Name, 26, Palette.Mine, true), Ui.Space(), Stats(main)),
+                Ui.Text(Texts.Passive(main, _catalog.Rules), Ui.Strong).Gap(8), DeckName(_loadout));
+            info.name = "robot-elegido";
+            return info.Skin(Palette.Panel, Palette.Line, 1, 10);
         }
 
         /// <summary>Página vacía a pantalla completa. Los robots solo se conservan al redibujar la misma pantalla.</summary>

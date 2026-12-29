@@ -177,7 +177,12 @@ namespace CardGame.Core
                     }
                     int id = 0;
                     if (card.Kind == CardKind.Mine) _state.Mines.Add(new Mine { Owner = p, Cell = cell, CardId = card.Id });
-                    else id = _state.AddUnit(p, null, card.Troop, cell, _state.Turn).Id;
+                    else
+                    {
+                        var troop = _state.AddUnit(p, null, card.Troop, cell, _state.Turn);
+                        troop.Hp = troop.MaxHp = Stats.TroopHp(_state, p, card.Troop);
+                        id = troop.Id;
+                    }
                     Emit(EventType.Deployed, p, id, cause: card.Id).To = cell;
                 }
         }
@@ -464,7 +469,7 @@ namespace CardGame.Core
             void Strike(Unit unit) => hits.Add(new Hit
             {
                 Source = source, Target = unit, Push = attack.Push, Cause = cause,
-                Amount = Stats.FinalDamage(damage, Stats.Defense(_state, unit, attack.Type), penetration)
+                Amount = Stats.FinalDamage(damage + Stats.PassiveDamage(_state, source, unit.Cell), Stats.Defense(_state, unit, attack.Type), penetration)
             });
         }
 

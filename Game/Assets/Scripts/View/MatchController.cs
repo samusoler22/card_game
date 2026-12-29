@@ -330,8 +330,9 @@ namespace CardGame.View
                         else
                         {
                             var troop = State.Catalog.Cards[e.Ref].Troop;
+                            int hp = Stats.TroopHp(State, e.Player, troop);
                             if (Step > 0) _board.Effects.Projection(_board.World(e.To), Palette.Of(e.Player));
-                            _board.Add(new Unit { Id = e.UnitId, Owner = e.Player, Troop = troop, Cell = e.To, Hp = troop.Hp, MaxHp = troop.Hp });
+                            _board.Add(new Unit { Id = e.UnitId, Owner = e.Player, Troop = troop, Cell = e.To, Hp = hp, MaxHp = hp });
                         }
                         yield return Wait(1.2f);
                         break;
@@ -435,7 +436,7 @@ namespace CardGame.View
             Say(force > 1 ? Cue.Destroyed : Cue.Explosion);
         }
 
-        private Cue StepOf(int unit) => !_board.Units[unit].IsMain ? Cue.Troop : State.MainOf(_board.Units[unit].Owner).Main.Id == "bastion" ? Cue.Step : Cue.Glide;
+        private Cue StepOf(int unit) => !_board.Units[unit].IsMain ? Cue.Troop : UnitAnimator.IsHeavy(_board.Units[unit].DefId) ? Cue.Step : Cue.Glide;
 
         /// <summary>Un sonido por cada proyectil que se ve salir.</summary>
         private void Fire(AttackDef attack)

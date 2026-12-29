@@ -12,7 +12,10 @@ namespace CardGame.Core
         public static int NetCost(MatchState state, int player, PieceDef piece)
         {
             var old = state.Players[player].Equipped[(int)piece.Slot];
-            return piece.Cost - (old == null ? 0 : state.Catalog.Pieces[old].Cost / 2);
+            int refund = old == null ? 0 : state.Catalog.Pieces[old].Cost / 2;
+            // Taller: paga menos por cada pieza, pero nunca gana chatarra al cambiar.
+            int discount = state.MainOf(player).Main.Passive == Passive.Salvage ? state.Catalog.Rules.SalvageDiscount : 0;
+            return discount == 0 ? piece.Cost - refund : System.Math.Max(0, piece.Cost - refund - discount);
         }
 
         /// <summary>Devuelve el primer problema del plan, o nulo si es válido.</summary>
@@ -65,7 +68,7 @@ namespace CardGame.Core
                 case CardKind.Mine:
                     if (!state.IsFree(target.Cell) || state.HasMine(target.Cell) || state.Board.IsDepot(target.Cell))
                         return "No se puede desplegar en " + target.Cell;
-                    if (main.Cell.DistanceTo(target.Cell) > state.Catalog.Rules.DeployRange) return "Despliegue demasiado lejos";
+                    if (main.Cell.DistanceTo(target.Cell) > Stats.DeployRange(state, main)) return "Despliegue demasiado lejos";
                     return deployed.Add(target.Cell) ? null : "Dos despliegues en la misma casilla";
             }
             if (card.Effect == SupportEffect.TroopModule)

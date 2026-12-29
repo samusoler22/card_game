@@ -37,7 +37,7 @@ namespace CardGame.View
         private void Setup(ModelPainter painter, Transform model, string id, int owner, int width, int height)
         {
             _color = Palette.Of(owner);
-            _heavy = id == "bastion";
+            _heavy = UnitAnimator.IsHeavy(id);
             // La cámara y los efectos van sueltos: el robot gira y ellos no.
             _camera = Portraits.Shoot(Portraits.BoundsOf(model.gameObject), width, height, 0.98f);
             Photo = _camera.targetTexture;

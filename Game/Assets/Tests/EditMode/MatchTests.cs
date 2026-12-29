@@ -19,7 +19,7 @@ namespace CardGame.Core.Tests
         {
             var catalog = Catalog.Default();
             var loadout = new Loadout { MainId = main };
-            foreach (var row in Rows("cartas.md").Where(r => r.Length == 3 && int.TryParse(r[1], out _) && int.TryParse(r[2], out _)))
+            foreach (var row in Rows("cartas.md").Where(r => r.Length == 7 && r.Skip(1).All(x => int.TryParse(x, out _))))
             {
                 var card = catalog.Cards.Values.FirstOrDefault(c => c.Name == row[0]);
                 if (card != null) loadout.Deck.AddRange(Enumerable.Repeat(card.Id, int.Parse(row[column])));
@@ -42,6 +42,8 @@ namespace CardGame.Core.Tests
                 Assert.IsTrue(cards.Any(r => r[0] == card.Name && r[1] == card.Energy.ToString()), "costo de " + card.Name);
             foreach (var piece in catalog.Pieces.Values)
                 Assert.IsTrue(cards.Any(r => r[0] == piece.Name && r[1] == piece.Cost.ToString()), "costo de " + piece.Name);
+            for (int i = 0; i < catalog.StarterLoadouts.Count; i++)
+                CollectionAssert.AreEquivalent(catalog.StarterLoadouts[i].Deck, DocDeck(i + 1, "vanta").Deck, "mazo " + catalog.StarterLoadouts[i].Name);
             var units = Rows("personajes.md");
             foreach (var main in catalog.Mains.Values)
                 Assert.IsTrue(units.Any(r => r[0] == main.Name && r[2] == main.Hp.ToString() && r[3] == main.Move.ToString()), main.Name);

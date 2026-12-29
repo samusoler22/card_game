@@ -138,7 +138,7 @@ namespace CardGame.View
             view.Height = top + 0.1f;
             view.Animator = root.gameObject.AddComponent<UnitAnimator>();
             view.Animator.Setup(body, unit.Owner == 0 ? 0 : 180, view.Height, unit.DefId == "colibri" || unit.DefId == "nodriza");
-            view.Animator.Gait(unit.DefId == "bastion", unit.DefId == "vanta" ? Effects : null, Effects, Palette.Of(unit.Owner));
+            view.Animator.Gait(UnitAnimator.IsHeavy(unit.DefId), unit.DefId == "vanta" ? Effects : null, Effects, Palette.Of(unit.Owner));
             Units[unit.Id] = view;
             return view;
         }

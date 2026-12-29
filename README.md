@@ -26,12 +26,16 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 
 ## Elegí tu robot
 
-![Modo libre: los robots Vanta y Bastión y los tres rivales](docs/imagenes/menu.png)
+![Modo libre: los seis robots y los tres rivales](docs/imagenes/menu.png)
 
 | Robot | Vida | Movimiento | Pasiva | Cómo se juega |
 |---|---|---|---|---|
 | **Vanta** | 30 | 3 | Si recorre 3 o más casillas, el golpe más fuerte le hace 2 menos | Flanquear, esquivar y no quedarse quieto |
 | **Bastión** | 36 | 2 | Si no se mueve, suma 1 de armadura y 1 de escudo | Plantarse en una zona y sostenerla |
+| **Aguja** | 32 | 2 | Sus ataques a 4 casillas o más hacen 2 más de daño | Disparar de lejos, detrás de sus tropas |
+| **Ariete** | 33 | 2 | Si recorre 2 o más casillas, pega 2 más fuerte a rivales pegados | Correr hasta el rival y descargar todo |
+| **Colmena** | 34 | 2 | Despliega 1 casilla más lejos y sus tropas tienen 2 más de vida | Llenar la arena de tropas |
+| **Forja** | 32 | 2 | Cada pieza le cuesta 1 menos de chatarra | Equiparse antes y adaptarse todo el tiempo |
 
 Del otro lado esperan **Óxido**, **Voltaje** y **Relevo**, cada uno con su estilo y tres niveles de dificultad.
 En el **torneo** los enfrentás en orden y cada victoria desbloquea 3 cartas y 1 pieza; en el **modo libre** está todo disponible.

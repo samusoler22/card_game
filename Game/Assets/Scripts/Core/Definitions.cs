@@ -6,7 +6,7 @@ namespace CardGame.Core
     public enum DamageType { Ballistic, Energy }
     public enum Aim { Guided, Cell, Line, Cross }
     public enum Slot { Weapon, Armor, Legs }
-    public enum Passive { None, Trail, Anchor }
+    public enum Passive { None, Trail, Anchor, Sight, Ram, Swarm, Salvage }
     public enum TroopBehaviour { Hold, HuntNearest, HuntMain, SeekDepot, FollowMain }
     public enum CardKind { Troop, Mine, Attack, Support }
 
@@ -111,6 +111,8 @@ namespace CardGame.Core
         public int ScrapPerTurn = 2, ScrapPerDepot = 1, ScrapPerKill = 1;
         public int MaxTroops = 4, DeployRange = 2;
         public int TrailSteps = 3, TrailReduction = 2, AnchorArmor = 1, AnchorShield = 1;
+        public int SightRange = 4, SightDamage = 2, RamSteps = 2, RamDamage = 2;
+        public int SwarmRange = 1, SwarmHp = 2, SalvageDiscount = 1;
         public int OverloadTurn = 11, OverloadStep = 2;
     }
 

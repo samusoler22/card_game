@@ -30,6 +30,13 @@ MonoBehaviour:
       TrailReduction: 2
       AnchorArmor: 1
       AnchorShield: 1
+      SightRange: 4
+      SightDamage: 2
+      RamSteps: 2
+      RamDamage: 2
+      SwarmRange: 1
+      SwarmHp: 2
+      SalvageDiscount: 1
       OverloadTurn: 11
       OverloadStep: 2
     StockWeapon:
@@ -51,6 +58,26 @@ MonoBehaviour:
       Hp: 36
       Move: 2
       Passive: 2
+    - Id: aguja
+      Name: Aguja
+      Hp: 32
+      Move: 2
+      Passive: 3
+    - Id: ariete
+      Name: Ariete
+      Hp: 33
+      Move: 2
+      Passive: 4
+    - Id: colmena
+      Name: Colmena
+      Hp: 34
+      Move: 2
+      Passive: 5
+    - Id: forja
+      Name: Forja
+      Hp: 32
+      Move: 2
+      Passive: 6
     Pieces:
     - Id: canon_riel
       Name: "Ca\xF1\xF3n Riel"
@@ -1119,6 +1146,126 @@ MonoBehaviour:
       - barrera
       - reparacion
       - reparacion
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    - Name: Tiro largo
+      MainId: aguja
+      Deck:
+      - torreta
+      - torreta
+      - muralla
+      - muralla
+      - chatarrero
+      - rafaga
+      - rafaga
+      - granada
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - municion_perforante
+      - municion_perforante
+      - sobremarcha
+      - sobremarcha
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    - Name: Choque frontal
+      MainId: ariete
+      Deck:
+      - colibri
+      - colibri
+      - torreta
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - golpe_piston
+      - golpe_piston
+      - lanza_termica
+      - impulso
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - sobremarcha
+      - sobremarcha
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    - Name: Colonia
+      MainId: colmena
+      Deck:
+      - colibri
+      - colibri
+      - muralla
+      - muralla
+      - torreta
+      - torreta
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - misil_cazador
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      Hangar:
+      - canon_riel
+      - enjambre_plasma
+      - blindaje_compuesto
+      - escudo_fase
+      - propulsores
+      - orugas
+    - Name: "Taller m\xF3vil"
+      MainId: forja
+      Deck:
+      - colibri
+      - muralla
+      - torreta
+      - chatarrero
+      - chatarrero
+      - nodriza
+      - rafaga
+      - rafaga
+      - granada
+      - misil_cazador
+      - misil_cazador
+      - lanza_termica
+      - lanza_termica
+      - impulso
+      - placas_emergencia
+      - barrera
+      - reparacion
+      - reparacion
+      - municion_perforante
+      - sobremarcha
       Hangar:
       - canon_riel
       - enjambre_plasma
