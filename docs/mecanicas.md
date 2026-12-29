@@ -58,6 +58,10 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 - [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 8 piezas y las 20 cartas de cada robot. [N] El
   armado se guarda solo y siempre se puede volver al original.
 - [D] Tres ranuras: arma, armadura y piernas. [P] Una compra o mejora por turno.
+- [D] La pestaña **Colores** pinta cada robot con un color primario (carrocería), uno secundario (metal y articulaciones) y
+  uno terciario (detalles y luces). [N] Hay 21 colores listos y ajuste fino de tono, saturación y brillo. [D] El robot
+  gira con la rueda del mouse, [N] arrastrándolo o con las flechas. [N] Los colores valen para el
+  torneo y el modo libre, las piezas puestas toman los mismos, y no cambian al rival, a las tropas ni a las reglas.
 - [D] La pieza reemplazada vuelve al hangar y devuelve la mitad de su costo, [P] redondeada hacia abajo.
 - [D] Mejoras: una pieza puesta se puede subir de nivel con chatarra. [P] Ocupa la compra del turno, el primer nivel
   cuesta 4 y el segundo 6. Cada nivel suma 1 a lo que la pieza ya da: daño del ataque básico, armadura, escudo o movimiento.

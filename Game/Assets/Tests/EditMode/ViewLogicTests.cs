@@ -68,6 +68,35 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
+        public void Colores_SeGuardanPorRobotYVuelvenAlOriginal()
+        {
+            string prefix = LoadoutEditor.SavePrefix;
+            LoadoutEditor.SavePrefix = "pruebas.edit.";
+            try
+            {
+                var livery = new Livery("vanta");
+                Assert.IsTrue(livery.IsOriginal);
+                Assert.AreEqual(Color.gray, livery.Of("Cuerpo", Color.gray));
+                livery.Set(Livery.Tertiary, Color.red);
+                livery.Save();
+                var again = new Livery("vanta");
+                Assert.IsNull(again[Livery.Primary], "lo que no se eligió sigue original");
+                Assert.AreEqual(Color.red, again.Of("Luz", Color.gray));
+                Assert.AreEqual(Color.gray, again.Of("Metal", Color.gray));
+                Assert.AreEqual(Color.gray, again.Of("Plasma", Color.gray), "los colores de energía no cambian");
+                Assert.IsTrue(new Livery("bastion").IsOriginal, "cada robot tiene los suyos");
+                again.Set(Livery.Tertiary, null);
+                again.Save();
+                Assert.IsFalse(PlayerPrefs.HasKey(Livery.KeyOf("vanta")));
+            }
+            finally
+            {
+                PlayerPrefs.DeleteKey(Livery.KeyOf("vanta"));
+                LoadoutEditor.SavePrefix = prefix;
+            }
+        }
+
+        [Test]
         public void Textos_TodasLasCartasYPiezasTienenDescripcion()
         {
             var catalog = Catalog.Default();

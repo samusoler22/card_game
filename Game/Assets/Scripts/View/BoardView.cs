@@ -30,10 +30,10 @@ namespace CardGame.View
         public Effects Effects { get; private set; }
         private Board _board;
 
-        public void Build(Board board, ArtSet art)
+        public void Build(Board board, ArtSet art, Liveries colors = null)
         {
             _board = board;
-            _painter = new ModelPainter(art);
+            _painter = new ModelPainter(art, colors);
             Effects = new GameObject("Efectos").AddComponent<Effects>();
             Effects.transform.SetParent(transform, false);
             Effects.Setup(_painter);
@@ -55,7 +55,7 @@ namespace CardGame.View
             return model;
         }
 
-        private GameObject Model(string id, Transform parent, int owner) => _painter.Create(id, parent, owner);
+        private GameObject Model(string id, Transform parent, int owner, Livery livery = null) => _painter.Create(id, parent, owner, livery);
 
         public Vector3 World(Cell cell) => new Vector3(cell.X - (_board.Width - 1) / 2f, 0, cell.Y - (_board.Height - 1) / 2f);
 
@@ -163,7 +163,7 @@ namespace CardGame.View
             var anchors = slot == Slot.Legs ? view.Animator.PartsNamed(prefix) : new List<string> { prefix };
             if (pieceId != null)
                 foreach (var name in anchors)
-                    if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner) is GameObject piece)
+                    if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner, _painter.LiveryOf(view.DefId, view.Owner)) is GameObject piece)
                     {
                         view.WornModels[index].Add(piece);
                         if (slot == Slot.Armor) Fit(view, piece.transform);

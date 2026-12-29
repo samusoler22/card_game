@@ -16,7 +16,7 @@ namespace CardGame.View
         public void ShowMenu()
         {
             var page = Page("menu", Color.clear);
-            if (_title == null) _title = TitleScene.Create(_catalog, Art, BoardCamera);
+            if (_title == null) _title = TitleScene.Create(_catalog, Art, BoardCamera, _colors);
             var shade = Ui.Layer();
             shade.style.backgroundImage = Shade();
             shade.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));

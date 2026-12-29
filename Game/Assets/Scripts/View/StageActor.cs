@@ -20,6 +20,8 @@ namespace CardGame.View
         private bool _heavy, _selected, _defeated;
         private float _spark;
         private float _still, _next, _age;
+        /// <summary>Giro que le dio el jugador, y cuánto falta para que el robot vuelva a moverse solo.</summary>
+        private float _turn, _turnTo, _held;
         private Coroutine _gesture;
 
         /// <summary>Devuelve nulo si el modelo no existe.</summary>
@@ -79,9 +81,31 @@ namespace CardGame.View
             if (_gesture == null && !_defeated && !Preferences.LessMotion) _gesture = StartCoroutine(Gesture());
         }
 
+        /// <summary>Lo gira el jugador. Mientras tanto se queda quieto, para poder mirarlo bien.</summary>
+        public void Turn(float degrees)
+        {
+            _turnTo += degrees;
+            _held = 5;
+            if (_gesture == null) return;
+            StopCoroutine(_gesture);
+            _gesture = null;
+            _animator.March = Vector3.zero;
+        }
+
         private void Update()
         {
             _age += Time.deltaTime;
+            if (_held > 0)
+            {
+                _held -= Time.deltaTime;
+                _still = 0;
+                _next = _age + 3;
+                _camera.enabled = true;
+                // De a poco: de un salto, el modelo iría por el camino más corto y a veces al revés.
+                _turn = Mathf.MoveTowards(_turn, _turnTo, 720 * Time.deltaTime);
+                Look(0);
+                return;
+            }
             if (Preferences.LessMotion)
             {
                 if (_gesture != null) StopCoroutine(_gesture);
@@ -134,7 +158,7 @@ namespace CardGame.View
             _gesture = null;
         }
 
-        private void Look(float degrees) => _animator.Face(Quaternion.Euler(0, FrontYaw + degrees, 0) * Vector3.forward);
+        private void Look(float degrees) => _animator.Face(Quaternion.Euler(0, FrontYaw + _turn + degrees, 0) * Vector3.forward);
 
         private void OnDestroy()
         {

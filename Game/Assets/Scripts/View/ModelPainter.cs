@@ -8,13 +8,20 @@ namespace CardGame.View
     public sealed class ModelPainter : IDisposable
     {
         private readonly Dictionary<(Color, float), Material> _materials = new Dictionary<(Color, float), Material>();
+        private readonly Dictionary<(Livery, string), Material> _liveries = new Dictionary<(Livery, string), Material>();
         private readonly ArtSet _art;
+        private readonly Liveries _colors;
 
-        public ModelPainter(ArtSet art) { _art = art; }
+        /// <summary>Con los colores del jugador, sus robots salen pintados; sin ellos, todo queda original.</summary>
+        public ModelPainter(ArtSet art, Liveries colors = null) { _art = art; _colors = colors; }
 
-        /// <summary>Devuelve nulo si el modelo no existe.</summary>
-        public GameObject Create(string id, Transform parent, int owner)
+        /// <summary>Nulo si es del rival o no es un robot principal.</summary>
+        public Livery LiveryOf(string id, int owner) => owner == 0 ? _colors?.Of(id) : null;
+
+        /// <summary>Devuelve nulo si el modelo no existe. Una pieza recibe los colores del robot que la lleva.</summary>
+        public GameObject Create(string id, Transform parent, int owner, Livery livery = null)
         {
+            livery = livery ?? LiveryOf(id, owner);
             var source = _art.Find(id);
             if (source == null) return null;
             var model = UnityEngine.Object.Instantiate(source, parent, false);
@@ -25,9 +32,7 @@ namespace CardGame.View
                 for (int i = 0; i < materials.Length; i++)
                 {
                     string name = materials[i].name;
-                    var paint = _art.PaintOf(name);
-                    var color = name == "Equipo" || name == "Luz" ? Palette.Of(owner) : name == "LuzRival" ? Palette.Rival : paint?.Color ?? Color.magenta;
-                    materials[i] = Paint(color, paint?.Glow ?? 0);
+                    materials[i] = livery == null ? Paint(Original(name, owner), _art.PaintOf(name)?.Glow ?? 0) : Paint(livery, name);
                 }
                 renderer.sharedMaterials = materials;
             }
@@ -35,6 +40,31 @@ namespace CardGame.View
             foreach (var part in model.GetComponentsInChildren<Transform>())
                 if (part.name.StartsWith(UnitAnimator.SecondPart)) part.gameObject.SetActive(false);
             return model;
+        }
+
+        /// <summary>Color de un material sin pintar.</summary>
+        public Color Original(string name, int owner) =>
+            name == "Equipo" || name == "Luz" ? Palette.Of(owner) : name == "LuzRival" ? Palette.Rival : _art.PaintOf(name)?.Color ?? Color.magenta;
+
+        private Material Paint(Livery livery, string name)
+        {
+            if (_liveries.TryGetValue((livery, name), out var material)) return material;
+            _liveries[(livery, name)] = material = new Material(_art.Shader);
+            Tint(material, livery, name);
+            return material;
+        }
+
+        /// <summary>Cambia los colores de lo que ya está en pantalla, sin rehacer los modelos.</summary>
+        public void Repaint(Livery livery)
+        {
+            foreach (var entry in _liveries) if (entry.Key.Item1 == livery) Tint(entry.Value, livery, entry.Key.Item2);
+        }
+
+        private void Tint(Material material, Livery livery, string name)
+        {
+            var color = livery.Of(name, Original(name, 0));
+            material.color = color;
+            material.SetColor("_Emission", color.linear * (_art.PaintOf(name)?.Glow ?? 0));
         }
 
         public Material Paint(Color color, float glow = 0)
@@ -49,7 +79,9 @@ namespace CardGame.View
         public void Dispose()
         {
             foreach (var material in _materials.Values) UnityEngine.Object.Destroy(material);
+            foreach (var material in _liveries.Values) UnityEngine.Object.Destroy(material);
             _materials.Clear();
+            _liveries.Clear();
         }
     }
 }

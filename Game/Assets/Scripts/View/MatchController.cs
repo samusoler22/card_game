@@ -45,7 +45,7 @@ namespace CardGame.View
 
         private float Step => StepSeconds / _speed;
 
-        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Shortcuts keys, ArtSet art, Camera camera, Action<Outcome> finished)
+        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Shortcuts keys, ArtSet art, Camera camera, Action<Outcome> finished, Liveries colors = null)
         {
             State = state;
             _rival = rival;
@@ -58,7 +58,7 @@ namespace CardGame.View
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();
             _board.transform.SetParent(transform);
-            _board.Build(state.Board, art);
+            _board.Build(state.Board, art, colors);
             _board.Sync(state);
 
             hud.CardClicked += OnCard;

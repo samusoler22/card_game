@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace CardGame.View
 {
-    /// <summary>Pantalla previa a la partida para elegir piezas y cartas.</summary>
+    /// <summary>Pantalla previa a la partida para elegir piezas, cartas y colores.</summary>
     public sealed class HangarScreen
     {
         public readonly VisualElement Root = Ui.Layer();
@@ -16,18 +16,21 @@ namespace CardGame.View
         private readonly VisualElement _top = Ui.Box(Palette.Panel, 14, true), _pieces = Ui.Box(padding: 16).Size(430).Skin(Palette.Panel, cut: 16, accent: Palette.Scrap);
         private readonly ScrollView _cards = Ui.Scroll();
         private readonly VisualElement _tabs = Ui.Box(row: true);
-        private bool _showCards;
+        private bool _showCards, _showPaint;
+        private readonly Livery _livery;
+        private PaintPanel _paint;
         private int _filter;
         private readonly Action _close;
         private readonly Portraits _portraits;
 
         private readonly string _mode;
 
-        public HangarScreen(Catalog catalog, LoadoutEditor editor, Portraits portraits, string mode, Action close)
+        public HangarScreen(Catalog catalog, LoadoutEditor editor, Livery livery, Portraits portraits, string mode, Action close)
         {
             _mode = mode;
             _catalog = catalog;
             _editor = editor;
+            _livery = livery;
             _close = close;
             _portraits = portraits;
             Root.pickingMode = PickingMode.Position;
@@ -162,7 +165,10 @@ namespace CardGame.View
                 button.name = name;
                 return button;
             }
-            _tabs.With(Tab("Piezas", "ver-piezas", !_showCards, Palette.Scrap, () => { _showCards = false; _filter = 0; }, Ui.Title), Tab("Cartas", "ver-cartas", _showCards, Palette.Scrap, () => { _showCards = true; _filter = 0; }, Ui.Title), Ui.Box().Size(28));
+            void Open(bool cards, bool paint) { _showCards = cards; _showPaint = paint; _filter = 0; }
+            _tabs.With(Tab("Piezas", "ver-piezas", !_showCards && !_showPaint, Palette.Scrap, () => Open(false, false), Ui.Title), Tab("Cartas", "ver-cartas", _showCards, Palette.Scrap, () => Open(true, false), Ui.Title),
+                Tab("Colores", "ver-colores", _showPaint, Palette.Scrap, () => Open(false, true), Ui.Title), Ui.Box().Size(28));
+            if (_showPaint) return;
             var names = _showCards ? new[] { "Todas", "Tropas", "Ataques", "Soporte" } : new[] { "Todas", "Armas", "Armaduras", "Piernas" };
             for (int i = 0; i < names.Length; i++)
             {
@@ -174,6 +180,14 @@ namespace CardGame.View
         private void Catalogue()
         {
             _cards.Clear();
+            if (_showPaint)
+            {
+                _cards.Add((_paint = _paint ?? new PaintPanel(_editor.Current.MainId, _livery, _portraits)).Root);
+                return;
+            }
+            // El robot en vivo solo gasta mientras se lo está pintando.
+            if (_paint != null) _portraits.CloseStage();
+            _paint = null;
             if (_showCards)
             {
                 if (_filter == 0 || _filter == 1) Section("Tropas", card => card.Kind == CardKind.Troop);

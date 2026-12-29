@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using CardGame.AI;
 using CardGame.Core;
 using CardGame.View;
@@ -45,7 +46,7 @@ namespace CardGame.PlayTests
 
         private static void DeleteSaves()
         {
-            foreach (var key in new[] { "vanta", "bastion", "torneo.vanta", "torneo.bastion", "torneo.victorias" }) PlayerPrefs.DeleteKey("pruebas." + key);
+            foreach (var key in new[] { "vanta", "bastion", "torneo.vanta", "torneo.bastion", "torneo.victorias", "color.vanta" }) PlayerPrefs.DeleteKey("pruebas." + key);
         }
 
         /// <summary>Juega partidas enteras en la escena real, con la IA eligiendo también por el jugador.</summary>
@@ -110,18 +111,108 @@ namespace CardGame.PlayTests
             }
         }
 
+        /// <summary>Los colores elegidos en el hangar llegan a la partida, a las piezas puestas, y no tocan al rival.</summary>
+        [UnityTest]
+        public IEnumerator Colores_LleganALaPartidaYNoAlRival()
+        {
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameApp>();
+            app.OpenMode(true);
+            app.ChooseRobot("vanta");
+            app.ShowHangar();
+            yield return null;
+            var root = app.GetComponent<UIDocument>().rootVisualElement;
+            void Press(string name)
+            {
+                var target = root.Q(name);
+                Assert.IsNotNull(target, "falta " + name);
+                using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = target; target.SendEvent(submit); }
+            }
+            Press("ver-colores");
+            yield return null;
+            foreach (var (channel, color) in new[] { ("canal-0", "color-D93A3A"), ("canal-1", "color-3A424F"), ("canal-2", "color-F5C832") })
+            {
+                Press(channel);
+                yield return null;
+                Press(color);
+                yield return null;
+            }
+            CheckTexts(root);
+            var saved = new Livery("vanta");
+            Assert.AreEqual("D93A3A", ColorUtility.ToHtmlStringRGB(saved[Livery.Primary].Value));
+
+            app.StartMatch(3);
+            yield return null;
+            var board = app.Match.GetComponentInChildren<BoardView>();
+            UnitView mine = board.Units[app.Match.State.MainOf(0).Id], rival = board.Units[app.Match.State.MainOf(1).Id];
+            board.Wear(mine, Slot.Armor, "blindaje_compuesto");
+            board.Wear(rival, Slot.Armor, "blindaje_compuesto");
+            System.Func<UnitView, string[]> colors = view => view.Root.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Select(m => ColorUtility.ToHtmlStringRGB(m.color)).Distinct().ToArray();
+            CollectionAssert.IsSubsetOf(new[] { "D93A3A", "3A424F", "F5C832" }, colors(mine));
+            CollectionAssert.DoesNotContain(colors(mine), ColorUtility.ToHtmlStringRGB(Palette.Mine));
+            CollectionAssert.DoesNotContain(colors(rival), "D93A3A");
+        }
+
+        /// <summary>Al pintarlo, el robot gira con la rueda y arrastrándolo, y la lista de atrás no se desplaza.</summary>
+        [UnityTest]
+        public IEnumerator Mouse_GiraElRobotAlPintarlo()
+        {
+            var mouse = TestMouse();
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameApp>();
+            app.OpenMode(true);
+            app.ShowHangar();
+            yield return new WaitForSecondsRealtime(0.4f);
+            var root = app.GetComponent<UIDocument>().rootVisualElement;
+            yield return Click(mouse, Center(root, root.Q("ver-colores")));
+            var view = root.Q("pintura-robot");
+            var at = Center(root, view);
+            var robot = Object.FindObjectsByType<StageActor>().Single().transform;
+            yield return Hover(mouse, at);
+
+            // La primera vuelta lo detiene; la segunda se mide con el robot quieto.
+            float[] turned = new float[2];
+            for (int round = 0; round < 2; round++)
+            {
+                float before = robot.eulerAngles.y;
+                for (int notch = 0; notch < 4; notch++)
+                {
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = at, scroll = new Vector2(0, -1) });
+                    yield return null;
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = at });
+                    yield return null;
+                }
+                yield return new WaitForSecondsRealtime(0.8f);
+                turned[round] = Mathf.Abs(Mathf.DeltaAngle(before, robot.eulerAngles.y));
+            }
+            Debug.Log("Giro con cuatro pasos de rueda: " + turned[1]);
+            Assert.Greater(turned[1], 30, "la rueda no giró el robot");
+            Assert.AreEqual(0, view.GetFirstAncestorOfType<ScrollView>().scrollOffset.y, "la rueda desplazó la lista");
+
+            float still = robot.eulerAngles.y;
+            var held = new MouseState { position = at }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left);
+            InputSystem.QueueStateEvent(mouse, held);
+            yield return null;
+            yield return null;
+            for (int step = 1; step <= 5; step++)
+            {
+                held.position = at + Vector2.right * (Screen.width * 0.02f * step);
+                InputSystem.QueueStateEvent(mouse, held);
+                yield return null;
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = held.position });
+            yield return new WaitForSecondsRealtime(0.8f);
+            Assert.AreEqual(-96, Mathf.DeltaAngle(still, robot.eulerAngles.y), 12, "el robot no siguió al mouse");
+        }
+
         /// <summary>Maneja el juego con un mouse simulado: menú, casilla, carta y resolver.</summary>
         [UnityTest]
         public IEnumerator Mouse_JuegaUnTurno()
         {
-            // Las pruebas corren sin foco en la ventana de juego.
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            // El mouse de verdad también le llega al juego: si alguien lo mueve, la prueba falla sin motivo.
-            foreach (var real in InputSystem.devices)
-                if (real is Pointer && real.enabled) { InputSystem.DisableDevice(real); _paused.Add(real); }
-            var mouse = InputSystem.AddDevice<Mouse>();
-            mouse.MakeCurrent();
+            var mouse = TestMouse();
             yield return SceneManager.LoadSceneAsync("Partida");
             yield return null;
             yield return null;
@@ -269,6 +360,20 @@ namespace CardGame.PlayTests
         }
 
         private static Button FindButton(VisualElement root, string text) => root.Query<Button>().Where(b => b.text == text).First();
+
+        /// <summary>Mouse simulado que reemplaza al de verdad hasta que termina la prueba.</summary>
+        private Mouse TestMouse()
+        {
+            // Las pruebas corren sin foco en la ventana de juego.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // El mouse de verdad también le llega al juego: si alguien lo mueve, la prueba falla sin motivo.
+            foreach (var real in InputSystem.devices)
+                if (real is Pointer && real.enabled) { InputSystem.DisableDevice(real); _paused.Add(real); }
+            var mouse = InputSystem.AddDevice<Mouse>();
+            mouse.MakeCurrent();
+            return mouse;
+        }
 
         private static Vector2 Center(VisualElement root, VisualElement element)
         {

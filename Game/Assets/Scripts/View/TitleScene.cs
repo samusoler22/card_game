@@ -32,7 +32,7 @@ namespace CardGame.View
         private Catalog _catalog;
         private int _nextId = 10;
 
-        public static TitleScene Create(Catalog catalog, ArtSet art, Camera camera)
+        public static TitleScene Create(Catalog catalog, ArtSet art, Camera camera, Liveries colors)
         {
             var scene = new GameObject("Portada").AddComponent<TitleScene>();
             scene._catalog = catalog;
@@ -41,7 +41,7 @@ namespace CardGame.View
             scene._from = scene._to = scene._now = Wide;
             scene._board = new GameObject("Tablero").AddComponent<BoardView>();
             scene._board.transform.SetParent(scene.transform);
-            scene._board.Build(Board.Default(), art);
+            scene._board.Build(Board.Default(), art, colors);
             scene.Backdrop();
             scene._vanta = scene.Fighter(1, 0, "vanta", VantaHome, "enjambre_plasma", "propulsores");
             scene._bastion = scene.Fighter(2, 1, "bastion", BastionHome, "canon_riel", "orugas");

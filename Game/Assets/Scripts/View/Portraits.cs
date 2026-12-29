@@ -16,7 +16,23 @@ namespace CardGame.View
         private readonly ModelPainter _painter;
         private readonly ArtSet _art;
 
-        public Portraits(ArtSet art) { _art = art; _painter = new ModelPainter(art); }
+        public Portraits(ArtSet art, Liveries colors = null) { _art = art; _painter = new ModelPainter(art, colors); }
+
+        /// <summary>Color que trae el modelo para el primario, el secundario o el terciario.</summary>
+        public Color Original(int channel) => _painter.Original(channel == Livery.Primary ? "Cuerpo" : channel == Livery.Secondary ? "Metal" : "Equipo", 0);
+
+        /// <summary>Aplica un cambio de colores a los robots en vivo y descarta sus fotos viejas.</summary>
+        public void Repaint(Livery livery)
+        {
+            _painter.Repaint(livery);
+            foreach (var key in new List<(string id, int owner, int, int)>(_photos.Keys))
+            {
+                if (_painter.LiveryOf(key.id, key.owner) != livery) continue;
+                _photos[key].Release();
+                UnityEngine.Object.Destroy(_photos[key]);
+                _photos.Remove(key);
+            }
+        }
 
         /// <summary>Ilustración fija de una carta; nulo si no tiene.</summary>
         public Texture2D CardOf(string id) => _art.CardOf(id);
@@ -52,6 +68,12 @@ namespace CardGame.View
         public void Perform(string place)
         {
             if (_actors.TryGetValue(place, out var actor)) actor.Perform();
+        }
+
+        /// <summary>Gira el robot de ese lugar; no hace nada si no hay.</summary>
+        public void Turn(string place, float degrees)
+        {
+            if (_actors.TryGetValue(place, out var actor)) actor.Turn(degrees);
         }
 
         /// <summary>Al salir del menú se apagan los robots en vivo, para no gastar en lo que no se ve.</summary>

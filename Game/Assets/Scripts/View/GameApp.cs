@@ -25,6 +25,7 @@ namespace CardGame.View
         private VisualElement _root;
         private readonly List<FontAsset> _fonts = new List<FontAsset>();
         private Portraits _portraits;
+        private Liveries _colors;
         private VisualElement _help;
         private string _hovered, _screen;
         private float _hoverStart;
@@ -46,7 +47,7 @@ namespace CardGame.View
             _root.pickingMode = PickingMode.Ignore;
             LoadFonts();
             Ui.TrackInput(_root);
-            _portraits = new Portraits(Art);
+            _portraits = new Portraits(Art, _colors = new Liveries(_catalog.Mains.Keys));
             _help = Ui.Box(padding: 16).Size(400).Skin(Palette.Panel, Palette.Mine, 2);
             _help.name = "ayuda";
             _help.pickingMode = PickingMode.Ignore;
@@ -139,7 +140,7 @@ namespace CardGame.View
         {
             Clear();
             _portraits.CloseStage();
-            var hangar = new HangarScreen(_catalog, _editors[_loadout], _portraits, _free ? "Modo libre" : "Torneo", ShowSelection);
+            var hangar = new HangarScreen(_catalog, _editors[_loadout], _colors.Of(_editors[_loadout].Current.MainId), _portraits, _free ? "Modo libre" : "Torneo", ShowSelection);
             _root.Add(hangar.Root.Appear());
             _screen = "hangar";
             Sound.Music(Track.Menu);
@@ -159,7 +160,7 @@ namespace CardGame.View
             hud.MenuClicked += ShowSelection;
             _root.Add(hud.Root);
             Match = new GameObject("Partida").AddComponent<MatchController>();
-            Match.Begin(state, rival, _difficulty, seed, hud, keys, Art, BoardCamera, ShowResult);
+            Match.Begin(state, rival, _difficulty, seed, hud, keys, Art, BoardCamera, ShowResult, _colors);
         }
 
         private void ShowResult(Outcome outcome)
