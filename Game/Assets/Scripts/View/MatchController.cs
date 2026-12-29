@@ -37,6 +37,8 @@ namespace CardGame.View
         private Planner _planner;
         private Shortcuts _keys;
         private Task<PlayerPlan> _rivalPlan;
+        private Tutorial _tutorial;
+        private TutorialView _guide;
         private int? _selectedCard;
         private bool _aimingBasic, _threats;
         private int _speed = 1;
@@ -45,8 +47,9 @@ namespace CardGame.View
 
         private float Step => StepSeconds / _speed;
 
-        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Shortcuts keys, ArtSet art, Camera camera, Action<Outcome> finished, Liveries colors = null)
+        public void Begin(MatchState state, RivalDef rival, Difficulty difficulty, int seed, MatchHud hud, Shortcuts keys, ArtSet art, Camera camera, Action<Outcome> finished, Liveries colors = null, Tutorial tutorial = null, Action skipped = null)
         {
+            _tutorial = tutorial;
             State = state;
             _rival = rival;
             _difficulty = difficulty;
@@ -62,17 +65,23 @@ namespace CardGame.View
             _board.Sync(state);
 
             hud.CardClicked += OnCard;
-            hud.PieceClicked += id => Act(_planner.ToggleBuy(id), Cue.Buy);
+            hud.PieceClicked += id => { if (Allowed(Tutorial.Act.Piece, id)) Act(_planner.ToggleBuy(id), Cue.Buy); };
             hud.AttackClicked += ToggleAim;
             hud.ClearClicked += ClearPlan;
             hud.DiveClicked += ToggleDive;
-            hud.ConfirmClicked += () => Confirm(_planner.Plan);
+            hud.ConfirmClicked += Ready;
             hud.ThreatsClicked += ToggleThreats;
             hud.SpeedClicked += () => { _speed = _speed == 1 ? 2 : _speed == 2 ? 4 : 1; hud.SetSpeed(_speed); };
             hud.MulliganClicked += () => { MatchFactory.Mulligan(State, Viewer); StartPlanning(); };
             hud.SetSpeed(_speed);
 
-            if (AiPlayer.WantsMulligan(state, 1 - Viewer)) MatchFactory.Mulligan(state, 1 - Viewer);
+            if (tutorial != null)
+            {
+                _guide = new TutorialView(hud.Root, tutorial, Shortcuts.Label(keys.Resolve));
+                _guide.NextClicked += Ready;
+                _guide.SkipClicked += () => skipped?.Invoke();
+            }
+            else if (AiPlayer.WantsMulligan(state, 1 - Viewer)) MatchFactory.Mulligan(state, 1 - Viewer);
             StartPlanning();
         }
 
@@ -85,7 +94,8 @@ namespace CardGame.View
             // La IA planea sobre el mismo estado inicial, sin ver el plan del jugador.
             var snapshot = State.Clone();
             var random = new System.Random(_random.Next());
-            _rivalPlan = Task.Run(() => AiPlayer.Choose(snapshot, 1 - Viewer, _rival, _difficulty, random));
+            _tutorial?.Begin(State.Turn);
+            _rivalPlan = _tutorial != null ? Task.FromResult(Tutorial.RivalPlan(State)) : Task.Run(() => AiPlayer.Choose(snapshot, 1 - Viewer, _rival, _difficulty, random));
             Sound.Music(Tense() ? Track.Final : Track.Battle);
             Say(Cue.Turn);
             _hud.SetPhase(-1);
@@ -102,9 +112,27 @@ namespace CardGame.View
 
         private void CancelAim() { _selectedCard = null; _aimingBasic = false; }
 
-        private void ToggleAim() { _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); }
+        /// <summary>En el tutorial solo se puede hacer lo que pide el paso; lo demás recuerda qué falta.</summary>
+        private bool Allowed(Tutorial.Act act, string id = null)
+        {
+            if (_tutorial == null || _tutorial.Allows(act, id)) return true;
+            _hud.Prompt(_tutorial.Current.Reads ? "Leé el cartel y tocá Seguir" : "Seguí el cartel: " + _tutorial.Current.Title, true);
+            Say(Cue.Error);
+            return false;
+        }
+
+        /// <summary>Confirma el turno o, en el tutorial, pasa al paso siguiente si solo había que leer.</summary>
+        private void Ready()
+        {
+            if (!IsPlanning) return;
+            if (_tutorial != null && _tutorial.Current.Reads) { _tutorial.Next(); Say(Cue.Click); Redraw(); }
+            else if (Allowed(Tutorial.Act.Resolve)) Confirm(_planner.Plan);
+        }
+
+        private void ToggleAim() { if (!Allowed(Tutorial.Act.Attack)) return; _aimingBasic = !_aimingBasic; _selectedCard = null; Redraw(); }
         private void ToggleDive()
         {
+            if (!Allowed(Tutorial.Act.Dive)) return;
             bool diving = _planner.Diving;
             _planner.ToggleDive();
             CancelAim();
@@ -113,8 +141,8 @@ namespace CardGame.View
             Act(null);
         }
 
-        private void ToggleThreats() { _threats = !_threats; Redraw(); }
-        private void ClearPlan() { _planner.Clear(); CancelAim(); Redraw(); }
+        private void ToggleThreats() { if (!Allowed(Tutorial.Act.Threats)) return; _threats = !_threats; Redraw(); }
+        private void ClearPlan() { if (!Allowed(Tutorial.Act.Clear)) return; _planner.Clear(); CancelAim(); Redraw(); }
 
         private void Act(string error, Cue done = Cue.Card)
         {
@@ -125,6 +153,7 @@ namespace CardGame.View
 
         private void OnCard(int index)
         {
+            if (!Allowed(Tutorial.Act.Card, _planner.Own.Hand[index])) return;
             _aimingBasic = false;
             if (_planner.IsPlanned(index)) { _planner.Unplay(index); _selectedCard = null; Act(null); return; }
             var card = _planner.Card(index);
@@ -136,6 +165,9 @@ namespace CardGame.View
 
         private void OnCell(Cell cell)
         {
+            // Con la carta sin elegir, tocar su objetivo haría otra cosa.
+            if (!Allowed(Tutorial.Act.Cell, cell.ToString())) return;
+            if (_tutorial?.Current.Card != null && !_selectedCard.HasValue) { _hud.Prompt("Primero tocá la carta marcada", true); return; }
             if (_aimingBasic)
             {
                 var target = _planner.TargetFor(_planner.Weapon, cell);
@@ -163,6 +195,8 @@ namespace CardGame.View
 
         private void Redraw()
         {
+            if (IsPlanning) _tutorial?.Check(_planner, _threats);
+            _guide?.Refresh(IsPlanning);
             _hud.Refresh(State, _planner, Viewer, _selectedCard, _aimingBasic, IsPlanning && State.Turn == 1 && !State.Players[Viewer].Mulliganed, _threats);
             DrawBoard();
             _hud.Prompt(PromptText());
@@ -508,6 +542,7 @@ namespace CardGame.View
             // El temblor se suma después de ubicar la interfaz, para que solo se mueva el tablero.
             _action.Tick(Step * CameraSteps);
             _hud.TrackUnits(_board.Units.Values, _camera);
+            _guide?.Point(_hud.Root, _planner, _selectedCard.HasValue, cell => _hud.CellRect(_board, cell, _camera));
             if (IsPlanning && !_hud.Blocked) Keyboard();
             var mouse = Mouse.current;
             if (mouse == null || _hud.Root.panel == null) return;
@@ -534,7 +569,7 @@ namespace CardGame.View
             else if (_keys.Attack.WasPressedThisFrame()) ToggleAim();
             else if (_keys.Threats.WasPressedThisFrame()) ToggleThreats();
             else if (_keys.Clear.WasPressedThisFrame()) ClearPlan();
-            else if (_keys.Resolve.WasPressedThisFrame()) Confirm(_planner.Plan);
+            else if (_keys.Resolve.WasPressedThisFrame()) Ready();
             else
                 for (int i = 0; i < _keys.Cards.Length && i < _planner.Own.Hand.Count; i++)
                     if (_keys.Cards[i].WasPressedThisFrame()) { OnCard(i); return; }

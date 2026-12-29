@@ -62,6 +62,15 @@ namespace CardGame.View
             get => PlayerPrefs.GetInt(WinsKey, 0);
             set { PlayerPrefs.SetInt(WinsKey, value); PlayerPrefs.Save(); }
         }
+
+        private static string TutorialKey => LoadoutEditor.SavePrefix + "tutorial";
+
+        /// <summary>Ya se hizo o se saltó el tutorial: el menú deja de recomendarlo.</summary>
+        public static bool Tutorial
+        {
+            get => PlayerPrefs.GetInt(TutorialKey, 0) == 1;
+            set { PlayerPrefs.SetInt(TutorialKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
     }
 
     /// <summary>Atajos para construir la interfaz por código con un estilo parejo.</summary>

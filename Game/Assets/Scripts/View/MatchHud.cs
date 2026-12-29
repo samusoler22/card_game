@@ -127,13 +127,14 @@ namespace CardGame.View
             // Con los dos botones que no están siempre, la fila entra solo sin íconos.
             bool dives = Stats.CanSubmerge(planner.Main), tight = dives && canMulligan;
             Icon Look(Icon icon) => tight ? Icon.None : icon;
-            _actions.With(energy, Ui.Button(aimingBasic ? "Elegí el objetivo…" : "Ataque: " + TargetName(state, planner.Weapon, planner.Plan.BasicAttack),
-                () => AttackClicked?.Invoke(), aimingBasic ? Palette.Area : (Color?)null, Ui.Body, Look(Icon.Target), Shortcuts.Label(_keys.Attack)));
+            VisualElement Named(VisualElement button, string name) { button.name = name; return button; }
+            _actions.With(energy, Named(Ui.Button(aimingBasic ? "Elegí el objetivo…" : "Ataque: " + TargetName(state, planner.Weapon, planner.Plan.BasicAttack),
+                () => AttackClicked?.Invoke(), aimingBasic ? Palette.Area : (Color?)null, Ui.Body, Look(Icon.Target), Shortcuts.Label(_keys.Attack)), "atacar"));
             if (dives) _actions.Add(Ui.Button(planner.Diving ? "Salir a flote" : "Sumergirse", () => DiveClicked?.Invoke(), planner.Diving ? Palette.Good : (Color?)null, Ui.Body, Look(Icon.Shield)));
             if (canMulligan) _actions.Add(Ui.Button(tight ? "Otra mano" : "Cambiar mano", () => MulliganClicked?.Invoke(), size: Ui.Body, icon: Look(Icon.Cards)));
-            _actions.With(Ui.Button(threats ? "Ocultar" : "Amenazas", () => ThreatsClicked?.Invoke(), threats ? Palette.Rival : (Color?)null, Ui.Body, Look(Icon.Threat), Shortcuts.Label(_keys.Threats)),
+            _actions.With(Named(Ui.Button(threats ? "Ocultar" : "Amenazas", () => ThreatsClicked?.Invoke(), threats ? Palette.Rival : (Color?)null, Ui.Body, Look(Icon.Threat), Shortcuts.Label(_keys.Threats)), "amenazas"),
                 Ui.Button("Limpiar", () => ClearClicked?.Invoke(), size: Ui.Body, icon: Look(Icon.Clear), key: Shortcuts.Label(_keys.Clear)),
-                Ui.Button("Resolver turno", () => ConfirmClicked?.Invoke(), Palette.Good, 20, Icon.Check, Shortcuts.Label(_keys.Resolve)));
+                Named(Ui.Button("Resolver turno", () => ConfirmClicked?.Invoke(), Palette.Good, 20, Icon.Check, Shortcuts.Label(_keys.Resolve)), "resolver"));
             // El teclado se maneja con atajos: con foco, la barra espaciadora apretaría dos cosas a la vez.
             foreach (var button in _actions.Children()) button.focusable = false;
         }
@@ -267,6 +268,7 @@ namespace CardGame.View
                 string detail = chosen ? "Elegida: tocá para cancelar" : missing > 0 ? $"Faltan {missing} de chatarra" : Texts.Piece(piece);
                 var row = PieceRow(id, viewer, piece.Name + (state.Players[viewer].LevelOf(id) > 0 ? " +" + state.Players[viewer].LevelOf(id) : ""), detail, chosen ? new IconView(Icon.Check, 20, Palette.Good) : Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, 20))
                     .Skin(chosen ? Palette.Reach : Palette.PanelLight, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: planner != null);
+                row.name = "hangar-" + id;
                 row.Help(piece.Name, Details.Piece(piece, state.Catalog.Rules));
                 row.style.opacity = missing <= 0 || chosen ? 1 : 0.55f;
                 if (planner != null) row.OnPress(() => PieceClicked?.Invoke(id), false);
@@ -443,6 +445,14 @@ namespace CardGame.View
                 if (!Preferences.LessMotion) label.style.scale = new Scale(Vector2.one * Mathf.Lerp(1.5f, 1, Mathf.Clamp01(t * 6)));
                 if (t >= 1) label.RemoveFromHierarchy();
             }).Every(16).Until(() => label.parent == null);
+        }
+
+        /// <summary>Lugar que ocupa una casilla en la interfaz.</summary>
+        public Rect CellRect(BoardView board, Cell cell, Camera camera)
+        {
+            Vector3 center = board.World(cell), half = (board.World(new Cell(cell.X + 1, cell.Y + 1)) - center) / 2;
+            Vector2 a = Project(center - half, camera), b = Project(center + half, camera), c = Project(center + new Vector3(-half.x, 0, half.z), camera), d = Project(center + new Vector3(half.x, 0, -half.z), camera);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x, c.x, d.x), Mathf.Min(a.y, b.y, c.y, d.y), Mathf.Max(a.x, b.x, c.x, d.x), Mathf.Max(a.y, b.y, c.y, d.y));
         }
 
         private Vector2 Project(Vector3 world, Camera camera) => RuntimePanelUtils.CameraTransformWorldToPanel(Root.panel, world, camera);

@@ -29,6 +29,7 @@ namespace CardGame.View
             {
                 Entry("Torneo", _tournament.Finished ? "Ganado: todo desbloqueado" : $"{_tournament.Wins} de {_catalog.Rivals.Count} rivales vencidos", "ir-torneo", Icon.Flag, Palette.Scrap, () => OpenMode(false)),
                 Entry("Modo libre", "Cualquier rival, con todas las cartas y piezas", "ir-libre", Icon.Target, Palette.Mine, () => OpenMode(true)),
+                Entry("Tutorial", Progress.Tutorial ? null : "Opcional: una pelea guiada de 3 turnos", "ir-tutorial", Icon.Plan, Progress.Tutorial ? Palette.Muted : Palette.Good, StartTutorial),
                 Entry("Cómo se juega", null, "ayuda-general", Icon.Cards, Palette.Muted, ShowHelp),
                 Entry("Opciones", null, "opciones", Icon.Chip, Palette.Muted, ShowOptions),
                 Entry("Salir", null, "salir", Icon.Clear, Palette.Muted, Quit)

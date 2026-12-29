@@ -222,6 +222,15 @@ terminar en el depósito te dejó dentro de la Granada.
 - [N] La dificultad se elige en cada partida. Se puede reiniciar el torneo: se pierden los premios y sus mazos.
 - Ver [rivales](personajes.md#rivales-del-torneo) y [desbloqueos](cartas.md#desbloqueos).
 
+## Tutorial
+
+- [D] Es breve y opcional: tiene su propia entrada en el menú, nunca se abre solo y se puede saltar en cualquier momento.
+- [N] Es una pelea de 3 turnos con Vanta contra un Bastión de 14 de vida que siempre hace lo mismo. Cada paso explica una
+  cosa, señala qué tocar y solo deja hacer eso.
+- [N] Enseña a moverse y ocupar un depósito, el ataque básico, las cartas, comprar armadura contra un arma balística,
+  desplegar una tropa, ver las amenazas y tirar la Granada adonde va a estar el rival.
+- [N] No cuenta para el torneo ni cambia tus mazos. Usa los números originales aunque edites `Contenido.asset`.
+
 ## Cómo se ve una partida
 
 - [D] Mesa que proyecta la arena holográfica; cámara diagonal con acercamientos en golpes fuertes, desactivables en Opciones.

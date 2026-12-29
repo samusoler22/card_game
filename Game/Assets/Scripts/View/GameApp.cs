@@ -167,6 +167,37 @@ namespace CardGame.View
             Match.Begin(state, rival, _difficulty, seed, hud, keys, Art, BoardCamera, ShowResult, _colors);
         }
 
+        /// <summary>Primera partida guiada. No toca el torneo ni los armados.</summary>
+        public void StartTutorial()
+        {
+            Clear();
+            _portraits.CloseStage();
+            _screen = "tutorial";
+            var tutorial = new Tutorial();
+            var keys = new Shortcuts();
+            var hud = new MatchHud(_portraits, keys);
+            hud.HelpClicked += ShowHelp;
+            hud.OptionsClicked += ShowOptions;
+            hud.MenuClicked += ShowMenu;
+            _root.Add(hud.Root);
+            Match = new GameObject("Tutorial").AddComponent<MatchController>();
+            Match.Begin(tutorial.Start, tutorial.Rival, Difficulty.Easy, 1, hud, keys, Art, BoardCamera, _ => EndTutorial(), _colors, tutorial, () => { Progress.Tutorial = true; ShowMenu(); });
+        }
+
+        private void EndTutorial()
+        {
+            Progress.Tutorial = true;
+            Sound.Music(Track.None);
+            Sound.Play(Cue.Victory, 0.2f);
+            Dialog("¡Ganaste tu primera pelea!", Palette.Good,
+                "Lo que conviene recordar:\n\n" +
+                "• Pensá dónde va a estar el rival, no dónde está.\n" +
+                "• Ocupá depósitos: la chatarra compra piezas que responden a su arma.\n" +
+                "• La energía no se guarda: gastala todos los turnos.\n" +
+                "• Cada robot tiene una habilidad propia. Pasá el mouse por lo que no conozcas.", false,
+                Named(Ui.Button("Ir al torneo", () => OpenMode(false), Palette.Good), "tutorial-torneo"), Ui.Button("Modo libre", () => OpenMode(true)), Ui.Button("Repetir", StartTutorial), Named(Ui.Button("Menú principal", ShowMenu), "tutorial-menu"));
+        }
+
         private void ShowResult(Outcome outcome)
         {
             var rival = _catalog.Rivals[_rival];

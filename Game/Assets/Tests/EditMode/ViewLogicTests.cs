@@ -234,6 +234,64 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
+        public void Tutorial_SiguiendoLosPasosSeGanaEnTresTurnos()
+        {
+            var tutorial = new Tutorial();
+            var state = tutorial.Start;
+            Assert.LessOrEqual(tutorial.Steps.Count, 12, "tiene que ser breve");
+            var damage = new System.Collections.Generic.List<int>();
+            for (int turn = 1; turn <= 3; turn++)
+            {
+                Assert.AreEqual(Outcome.Ongoing, state.Outcome);
+                tutorial.Begin(turn);
+                var planner = new Planner(state, 0);
+                bool threats = false;
+                while (!tutorial.Current.Resolves)
+                {
+                    var step = tutorial.Current;
+                    Assert.AreEqual(turn, step.Turn, step.Title);
+                    Assert.IsFalse(tutorial.Allows(Tutorial.Act.Resolve), step.Title + " deja saltearse");
+                    if (step.Reads) { tutorial.Next(); continue; }
+                    if (step.Card != null)
+                    {
+                        Assert.IsTrue(tutorial.Allows(Tutorial.Act.Card, step.Card));
+                        Assert.IsTrue(tutorial.Allows(Tutorial.Act.Cell, step.Cell.Value.ToString()));
+                        int index = state.Players[0].Hand.IndexOf(step.Card);
+                        Assert.IsNull(planner.Play(index, planner.TargetFor(planner.Card(index), step.Cell.Value).Value), step.Title);
+                    }
+                    else if (step.Cell.HasValue)
+                    {
+                        Assert.IsTrue(tutorial.Allows(Tutorial.Act.Cell, step.Cell.Value.ToString()));
+                        Assert.IsNull(planner.MoveTo(step.Cell.Value));
+                    }
+                    else if (step.Element.StartsWith("hangar-"))
+                    {
+                        Assert.IsTrue(tutorial.Allows(Tutorial.Act.Piece, step.Element.Substring(7)));
+                        Assert.IsNull(planner.ToggleBuy(step.Element.Substring(7)));
+                    }
+                    else threats = tutorial.Allows(Tutorial.Act.Threats);
+                    Assert.IsTrue(tutorial.Check(planner, threats), step.Title + " no se completa");
+                }
+                var rival = Tutorial.RivalPlan(state);
+                Assert.IsNull(PlanValidator.Validate(state, 1, rival));
+                var result = TurnResolver.Resolve(state, planner.Plan, rival);
+                Assert.IsFalse(result.Events.Any(e => e.Type == EventType.AttackMissed), "un ataque falló en el turno " + turn);
+                damage.AddRange(result.Events.Where(e => e.Type == EventType.Damaged && e.TargetId == state.MainOf(0).Id).Select(e => e.Amount));
+                if (turn == 1) Assert.AreEqual(3, result.Events.Where(e => e.Type == EventType.ScrapGained && e.Player == 0).Sum(e => e.Amount), "la chatarra que anuncia el texto");
+                if (turn == 2)
+                {
+                    planner.Plan.BuyPiece = null;
+                    var bare = TurnResolver.Resolve(state, planner.Plan, rival);
+                    Assert.AreEqual(3, bare.Events.Single(e => e.Type == EventType.Damaged && e.TargetId == state.MainOf(0).Id).Amount, "sin comprar, el golpe entra entero");
+                }
+                state = result.State;
+            }
+            Assert.AreEqual(Outcome.Player0Wins, state.Outcome);
+            Assert.AreEqual(1, damage[0], "moverse 3 casillas frena 2");
+            Assert.AreEqual(1, damage[1], "la armadura frena 2");
+        }
+
+        [Test]
         public void Torneo_DesbloqueaEnOrdenYNoRepitePremios()
         {
             var catalog = Asset.ToCatalog();

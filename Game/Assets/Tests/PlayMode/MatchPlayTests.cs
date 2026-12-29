@@ -50,7 +50,7 @@ namespace CardGame.PlayTests
 
         private static void DeleteSaves()
         {
-            foreach (var key in new[] { "vanta", "bastion", "torneo.vanta", "torneo.bastion", "torneo.victorias", "color.vanta" }) PlayerPrefs.DeleteKey("pruebas." + key);
+            foreach (var key in new[] { "vanta", "bastion", "torneo.vanta", "torneo.bastion", "torneo.victorias", "color.vanta", "tutorial" }) PlayerPrefs.DeleteKey("pruebas." + key);
         }
 
         /// <summary>Juega partidas enteras en la escena real, con la IA eligiendo también por el jugador.</summary>
@@ -212,6 +212,43 @@ namespace CardGame.PlayTests
             InputSystem.QueueStateEvent(mouse, new MouseState { position = held.position });
             yield return new WaitForSecondsRealtime(0.8f);
             Assert.AreEqual(-96, Mathf.DeltaAngle(still, robot.eulerAngles.y), 12, "el robot no siguió al mouse");
+        }
+
+        /// <summary>El tutorial se completa tocando solo lo que marca, no deja hacer otra cosa y se puede saltar.</summary>
+        [UnityTest]
+        public IEnumerator Mouse_CompletaElTutorial()
+        {
+            var mouse = TestMouse();
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return new WaitForSecondsRealtime(0.8f);
+            var app = Object.FindAnyObjectByType<GameApp>();
+            var root = app.GetComponent<UIDocument>().rootVisualElement;
+            yield return Click(mouse, Center(root, root.Q("ir-tutorial")));
+            var match = app.Match;
+            Assert.IsNotNull(match, "no empezó");
+            match.StepSeconds = 0;
+            yield return Click(mouse, Center(root, root.Q("resolver")));
+            Assert.AreEqual(1, match.State.Turn, "se puede resolver sin seguir los pasos");
+            for (int clicks = 0; clicks < 40 && root.Q("dialogo") == null; clicks++)
+            {
+                if (!match.IsPlanning) { yield return null; continue; }
+                CheckTexts(root);
+                var next = root.Q("tutorial-seguir");
+                Assert.IsTrue(next != null || root.Q("tutorial-marca").resolvedStyle.display == DisplayStyle.Flex, "no señala nada");
+                yield return Click(mouse, Center(root, next ?? root.Q("tutorial-marca")));
+            }
+            Assert.AreEqual(Outcome.Player0Wins, match.State.Outcome);
+            Assert.AreEqual(3, match.State.Turn);
+            CheckTexts(root);
+            Assert.IsTrue(Progress.Tutorial);
+            Assert.AreEqual(0, Progress.Wins, "el tutorial cuenta como torneo");
+            yield return Click(mouse, Center(root, root.Q("tutorial-menu")));
+            Assert.IsNull(app.Match);
+            app.StartTutorial();
+            yield return null;
+            yield return Click(mouse, Center(root, root.Q("tutorial-saltar")));
+            Assert.IsNull(app.Match, "no se pudo saltar");
+            Assert.IsNotNull(root.Q("ir-torneo"));
         }
 
         /// <summary>Al pasar el mouse por una ilustración el robot se mueve; al salir queda la misma foto de antes.</summary>
@@ -401,7 +438,8 @@ namespace CardGame.PlayTests
             {
                 if (string.IsNullOrEmpty(text.text) || text.resolvedStyle.display == DisplayStyle.None) return;
                 Assert.GreaterOrEqual(text.resolvedStyle.fontSize, 14, text.text);
-                if (text.GetFirstAncestorOfType<ScrollView>() == null)
+                // La ayuda del tablero se rehace en cada cuadro: recién creada, todavía no tiene tamaño.
+                if (text.GetFirstAncestorOfType<ScrollView>() == null && !float.IsNaN(text.worldBound.width))
                     Assert.IsTrue(text.worldBound.xMin >= 0 && text.worldBound.xMax <= screen.xMax + 1 && text.worldBound.yMax <= screen.yMax + 1, "fuera de la pantalla: " + text.text);
             });
         }
