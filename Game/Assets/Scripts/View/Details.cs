@@ -37,9 +37,9 @@ namespace CardGame.View
 
         private static string Attack(AttackDef a, string from, Rules r)
         {
-            string defense = a.Type == DamageType.Ballistic ? "la armadura" : "el escudo";
+            string defense = a.Type == DamageType.Ballistic ? "la " + Words.Armor : "el " + Words.Shield;
             string cover = a.IgnoresObstacles ? ". Pasa por encima de los obstáculos" : " y sin obstáculos en medio";
-            string text = $"Hace {a.Damage} de daño {(a.Type == DamageType.Ballistic ? "balístico" : "de energía")}. Lo reduce {defense} del objetivo, pero siempre hace al menos 1.\n\n";
+            string text = $"Hace {a.Damage} de daño {(a.Type == DamageType.Ballistic ? Words.Ballistic : "de " + Words.Energy)}. Lo reduce {defense} del objetivo, pero siempre hace al menos 1.\n\n";
             switch (a.Aim)
             {
                 case Aim.Guided:
@@ -62,7 +62,7 @@ namespace CardGame.View
             if (a.Braced > 0) text += $"\n\nSi ese turno no te moviste, hace +{a.Braced} de daño.";
             if (a.PerTroop > 0) text += $"\n\nHace +{a.PerTroop} de daño por cada tropa tuya que haya en la arena.";
             if (a.Hoard > 0) text += $"\n\nHace +1 de daño por cada {r.HoardStep} de chatarra que tengas sin gastar, hasta +{a.Hoard}.";
-            if (a.Corrode > 0) text += $"\n\nEl objetivo tiene {a.Corrode} menos de armadura y de escudo durante el turno siguiente.";
+            if (a.Corrode > 0) text += $"\n\nEl objetivo tiene {a.Corrode} menos de {Words.Armor} y de {Words.Shield} durante el turno siguiente.";
             if (a.Slow > 0) text += $"\n\nEl objetivo se mueve {a.Slow} casilla menos el turno siguiente. Las Orugas lo resisten.";
             if (a.Finisher > 0) text += $"\n\nSi al objetivo le queda la mitad de la vida o menos, hace +{a.Finisher} de daño.";
             return text;
@@ -71,7 +71,7 @@ namespace CardGame.View
         private static void Troop(List<string> lines, TroopDef t, Rules r)
         {
             string stats = $"Vida {t.Hp}. " + (t.Move > 0 ? $"Se mueve {t.Move} por turno." : "No se mueve.");
-            if (t.Armor > 0) stats += $" Armadura {t.Armor}: cada golpe balístico le hace {t.Armor} menos.";
+            if (t.Armor > 0) stats += $" {Words.ArmorTitle} {t.Armor}: cada golpe {Words.Ballistic} le hace {t.Armor} menos.";
             lines.Add(stats);
             lines.Add(Behaviour(t));
             if (t.Attack != null) lines.Add(Attack(t.Attack, "la tropa", r));
@@ -83,7 +83,7 @@ namespace CardGame.View
             if (t.AuraDamage > 0) return $"Tu robot y tus tropas a {t.AuraRange} casillas o menos hacen +{t.AuraDamage} de daño. No ataca.";
             if (t.AuraRange > 0)
             {
-                string defenses = t.AuraArmor > 0 && t.AuraShield > 0 ? $"+{t.AuraArmor} de armadura y +{t.AuraShield} de escudo" : t.AuraArmor > 0 ? $"+{t.AuraArmor} de armadura" : $"+{t.AuraShield} de escudo";
+                string defenses = t.AuraArmor > 0 && t.AuraShield > 0 ? $"+{t.AuraArmor} de {Words.Armor} y +{t.AuraShield} de {Words.Shield}" : t.AuraArmor > 0 ? $"+{t.AuraArmor} de {Words.Armor}" : $"+{t.AuraShield} de {Words.Shield}";
                 return $"{(t.Behaviour == TroopBehaviour.FollowMain ? "Sigue a tu robot. " : "")}Tu robot y tus otras tropas a {t.AuraRange} {(t.AuraRange == 1 ? "casilla" : "casillas o menos")} tienen {defenses}. No ataca.";
             }
             if (t.Energy > 0) return $"Mientras siga en pie te da +{t.Energy} de energía por turno, sin pasar del máximo. No ataca.";
@@ -106,21 +106,21 @@ namespace CardGame.View
             switch (c.Effect)
             {
                 case SupportEffect.Move: return $"Tu robot puede moverse {c.Amount} casillas más, {turns}. Jugala antes de marcar el recorrido.";
-                case SupportEffect.Armor: return $"Cada golpe balístico que reciba tu robot hace {c.Amount} menos (mínimo 1), {turns}. No sirve contra energía.";
-                case SupportEffect.Shield: return $"Cada golpe de energía que reciba tu robot hace {c.Amount} menos (mínimo 1), {turns}. No sirve contra balístico.";
+                case SupportEffect.Armor: return $"Cada golpe {Words.Ballistic} que reciba tu robot hace {c.Amount} menos (mínimo 1), {turns}. No sirve contra {Words.Energy}.";
+                case SupportEffect.Shield: return $"Cada golpe de {Words.Energy} que reciba tu robot hace {c.Amount} menos (mínimo 1), {turns}. No sirve contra {Words.Ballistic}.";
                 case SupportEffect.Decoy: return $"Todos los ataques guiados contra tu robot fallan, {turns}. Los fijos (casilla, línea y cruz) le pegan igual.";
                 case SupportEffect.Repair: return $"Tu robot recupera {c.Amount} de vida, sin pasar del máximo. Se aplica antes del daño de este turno.";
-                case SupportEffect.Penetration: return $"Todos los ataques de tu robot, el básico y las cartas, ignoran {c.Amount} de armadura o escudo, {turns}. No sirve si el rival no tiene defensas.";
+                case SupportEffect.Penetration: return $"Todos los ataques de tu robot, el básico y las cartas, ignoran {c.Amount} de {Words.Armor} o {Words.Shield}, {turns}. No sirve si el rival no tiene defensas.";
                 case SupportEffect.Overdrive: return $"Tu ataque básico hace +{c.Amount} de daño, {turns}. No suma a las cartas de ataque.";
                 case SupportEffect.TroopModule: return $"Elegí una tropa tuya que ya esté en la arena: gana +{c.Amount} de vida y +1 de daño para siempre. El daño solo cuenta si esa tropa ataca.";
-                case SupportEffect.Corrosion: return $"Elegí un rival a {c.Range} casillas o menos: pierde {c.Amount} de armadura y {c.Amount} de escudo, {turns}. No sirve si no tiene defensas. La distancia se mide antes de moverse.";
+                case SupportEffect.Corrosion: return $"Elegí un rival a {c.Range} casillas o menos: pierde {c.Amount} de {Words.Armor} y {c.Amount} de {Words.Shield}, {turns}. No sirve si no tiene defensas. La distancia se mide antes de moverse.";
                 case SupportEffect.Interference: return $"Los ataques guiados del robot rival y de sus tropas tienen {c.Amount} menos de alcance, {turns}. Los fijos no cambian.";
                 case SupportEffect.Emp: return $"Elegí un rival a {c.Range} casillas o menos: se mueve {c.Amount} casillas menos, {turns}. Ideal antes de un ataque fijo. Lo resisten los Estabilizadores y las piernas que no se frenan, como las Orugas. La distancia se mide antes de moverse.";
-                case SupportEffect.Fortify: return $"Cada golpe que reciba tu robot, balístico o de energía, hace {c.Amount} menos (mínimo 1), {turns}.";
+                case SupportEffect.Fortify: return $"Cada golpe que reciba tu robot, {Words.Ballistic} o de {Words.Energy}, hace {c.Amount} menos (mínimo 1), {turns}.";
                 case SupportEffect.FieldRepair: return $"Tu robot y cada una de tus tropas en la arena recuperan {c.Amount} de vida, sin pasar del máximo. Se aplica antes del daño de este turno.";
                 case SupportEffect.Recycle: return $"Ganás {c.Amount} de chatarra. Podés gastarla desde el turno siguiente, porque las piezas se compran antes de esta fase.";
                 case SupportEffect.Supplies: return $"Robás {c.Amount} cartas ahora mismo, además de la de fin de turno. Podés jugarlas desde el turno siguiente.";
-                case SupportEffect.Stabilize: return $"A tu robot no lo pueden empujar, arrastrar ni quitarle movimiento, y tiene +{c.Amount} de armadura, {turns}. Se aplica antes que las demás cartas, así que siempre resiste un Pulso EMP.";
+                case SupportEffect.Stabilize: return $"A tu robot no lo pueden empujar, arrastrar ni quitarle movimiento, y tiene +{c.Amount} de {Words.Armor}, {turns}. Se aplica antes que las demás cartas, así que siempre resiste un Pulso EMP.";
                 case SupportEffect.Rally: return $"Todas tus tropas que ataquen hacen +{c.Amount} de daño, {turns}. No cuenta para las que despliegues ahora, porque actúan recién el turno siguiente.";
                 case SupportEffect.Thorns: return $"Cada vez que un ataque le pegue a tu robot, quien lo hizo recibe {c.Amount} de daño que ninguna defensa reduce, {turns}. Las minas no cuentan.";
                 case SupportEffect.Sabotage: return $"El ataque básico del robot rival hace {c.Amount} menos de daño (mínimo 1), {turns}. Sus cartas y tropas no cambian.";
@@ -134,18 +134,18 @@ namespace CardGame.View
             var lines = new List<string> { $"{Texts.Slot(p.Slot)}, categoría {Texts.Tier(p.Tier)}. Cuesta {p.Cost} de chatarra." };
             if (p.Attack != null) lines.Add("Reemplaza a tu ataque básico, que es gratis todos los turnos.\n\n" + Attack(p.Attack, "tu robot", r));
             var effects = new List<string>();
-            if (p.Armor > 0) effects.Add($"Armadura {p.Armor}: cada golpe balístico te hace {p.Armor} menos (mínimo 1).");
-            if (p.Shield > 0) effects.Add($"Escudo {p.Shield}: cada golpe de energía te hace {p.Shield} menos (mínimo 1).");
+            if (p.Armor > 0) effects.Add($"{Words.ArmorTitle} {p.Armor}: cada golpe {Words.Ballistic} te hace {p.Armor} menos (mínimo 1).");
+            if (p.Shield > 0) effects.Add($"{Words.ShieldTitle} {p.Shield}: cada golpe de {Words.Energy} te hace {p.Shield} menos (mínimo 1).");
             if (p.Repair > 0) effects.Add($"Recuperás {p.Repair} de vida por turno.");
             if (p.Move != 0) effects.Add($"Te movés {(Math.Abs(p.Move) == 1 ? "1 casilla" : Math.Abs(p.Move) + " casillas")} {(p.Move > 0 ? "más" : "menos")} por turno.");
             if (p.Damage > 0) effects.Add($"Tu ataque básico hace {p.Damage} más.");
             if (p.DashDamage > 0) effects.Add($"Si recorriste {r.ChargeSteps} casillas o más, tu ataque básico hace {p.DashDamage} más.");
             if (p.StillDamage > 0) effects.Add($"Si no te moviste, tu ataque básico hace {p.StillDamage} más.");
-            if (p.Dash > 0) effects.Add($"Si recorriste {r.ChargeSteps} casillas o más, tenés +{p.Dash} de armadura y escudo ese turno.");
-            if (p.Firm > 0) effects.Add($"Si no te moviste, tenés +{p.Firm} de armadura y escudo ese turno.");
-            if (p.LastStand > 0) effects.Add($"Con media vida o menos, tenés +{p.LastStand} de armadura y escudo.");
-            if (p.Escort > 0) effects.Add($"+1 de armadura y escudo por cada tropa tuya en la arena, hasta +{p.Escort}.");
-            if (p.Hoard > 0) effects.Add($"+1 de armadura y escudo por cada {r.GuardStep} de chatarra sin gastar, hasta +{p.Hoard}.");
+            if (p.Dash > 0) effects.Add($"Si recorriste {r.ChargeSteps} casillas o más, tenés +{p.Dash} de {Words.Armor} y {Words.Shield} ese turno.");
+            if (p.Firm > 0) effects.Add($"Si no te moviste, tenés +{p.Firm} de {Words.Armor} y {Words.Shield} ese turno.");
+            if (p.LastStand > 0) effects.Add($"Con media vida o menos, tenés +{p.LastStand} de {Words.Armor} y {Words.Shield}.");
+            if (p.Escort > 0) effects.Add($"+1 de {Words.Armor} y {Words.Shield} por cada tropa tuya en la arena, hasta +{p.Escort}.");
+            if (p.Hoard > 0) effects.Add($"+1 de {Words.Armor} y {Words.Shield} por cada {r.GuardStep} de chatarra sin gastar, hasta +{p.Hoard}.");
             if (p.Soak > 0) effects.Add($"El ataque más fuerte que recibas cada turno te hace {p.Soak} menos (mínimo 1).");
             if (p.Thorns > 0) effects.Add($"Quien te ataca recibe {p.Thorns} de daño por cada golpe. Sus defensas no lo reducen.");
             if (p.Income > 0) effects.Add($"Ganás {p.Income} de chatarra más por turno.");

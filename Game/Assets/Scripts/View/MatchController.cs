@@ -606,7 +606,7 @@ namespace CardGame.View
                 else _hud.Tip(null);
                 return;
             }
-            string body = $"Vida {unit.Hp}/{unit.MaxHp} · Armadura {Stats.Defense(State, unit, DamageType.Ballistic)} · Escudo {Stats.Defense(State, unit, DamageType.Energy)}";
+            string body = $"Vida {unit.Hp}/{unit.MaxHp} · {Words.ArmorTitle} {Stats.Defense(State, unit, DamageType.Ballistic)} · {Words.ShieldTitle} {Stats.Defense(State, unit, DamageType.Energy)}";
             if (unit.IsMain) body += "\n" + Texts.Passive(unit.Main, State.Catalog.Rules);
             else
             {

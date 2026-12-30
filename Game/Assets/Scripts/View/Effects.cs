@@ -138,7 +138,7 @@ namespace CardGame.View
         /// <summary>Lleva el disparo hasta su destino. Cada tipo de ataque viaja distinto.</summary>
         public IEnumerator Shoot(Vector3 from, Vector3 to, AttackDef attack, float seconds)
         {
-            var color = Palette.Of(attack.Type);
+            var color = attack.Type == DamageType.Ballistic ? Palette.Tracer : Palette.Energy;
             Burst(from, color, 6, 1.4f, 0.05f);
             if (attack.Aim == Aim.Line) { yield return Ray(from, to, color, seconds); }
             else

@@ -175,7 +175,7 @@ namespace CardGame.View
 
             var effects = new List<string>();
             foreach (var e in unit.Effects) effects.Add(EffectName(e));
-            if (effects.Count > 0) panel.Add(Ui.Row(new IconView(Icon.Pulse, Ui.Body, Palette.Energy), Ui.Text(string.Join(", ", effects), 15, Palette.Energy, true).Gap(0, 6)).Gap(4));
+            if (effects.Count > 0) panel.Add(Ui.Row(new IconView(Icon.Pulse, Ui.Body, Palette.Text), Ui.Text(string.Join(", ", effects), 15, Palette.Text, true).Gap(0, 6)).Gap(4));
 
             int scrap = planner?.ScrapLeft ?? player.Scrap;
             var resources = Ui.Row(Ui.Stat(Icon.Scrap, scrap.ToString(), Palette.Scrap, Ui.Title, "Chatarra")).Gap(10);
@@ -240,8 +240,8 @@ namespace CardGame.View
                 case SupportEffect.Overdrive: return $"Sobremarcha +{e.Amount}";
                 case SupportEffect.Corrosion: return $"Corrosión -{e.Amount}";
                 case SupportEffect.Move: return $"Movimiento +{e.Amount}";
-                case SupportEffect.Armor: return $"Armadura +{e.Amount}";
-                case SupportEffect.Shield: return $"Escudo +{e.Amount}";
+                case SupportEffect.Armor: return $"{Words.ArmorTitle} +{e.Amount}";
+                case SupportEffect.Shield: return $"{Words.ShieldTitle} +{e.Amount}";
                 case SupportEffect.Penetration: return $"Penetración +{e.Amount}";
                 case SupportEffect.Emp: return $"Movimiento -{e.Amount}";
                 case SupportEffect.Interference: return "Interferencia";

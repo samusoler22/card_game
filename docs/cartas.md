@@ -368,4 +368,7 @@ Usan solo cartas disponibles desde el inicio.
   menú **CardGame > Actualizar catálogo de arte**.
 - [N] El fondo de cada ilustración repite el color del tipo de carta.
 - [P] Costo arriba a la izquierda, ilustración al centro, efecto abajo y banda de color según el tipo.
-- [P] Balístico y energía se distinguen por color **e** ícono; guiada y fija también llevan ícono propio.
+- [D] En las descripciones, "balístico" y "armadura" van en naranja, y "energía" y "escudo" en morado: cada daño comparte color
+  con la defensa que lo frena. [N] También van en negrita y con ícono, para no depender solo del color.
+- [N] La energía que paga cartas se escribe sin color, porque no es un tipo de daño.
+- [P] Guiada y fija también llevan ícono propio.

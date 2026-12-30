@@ -242,7 +242,7 @@ namespace CardGame.View
                 $"• Piezas: cuestan chatarra. Ganás {r.ScrapPerTurn} por turno, +{r.ScrapPerDepot} por cada depósito amarillo que ocupes y +{r.ScrapPerKill} por cada tropa que destruyas.\n" +
                 "• Mejoras: tocá una pieza que ya tengas puesta para subirla de nivel con chatarra.\n\n" +
                 "Guiado sigue al objetivo si queda en alcance y a la vista. Fijo pega en las casillas elegidas, haya quien haya.\n" +
-                "Balístico choca con la armadura y energía con el escudo: mirá qué usa el rival y cambiá de pieza.\n\n" +
+                $"{Words.BallisticTitle} choca con la {Words.Armor} y {Words.Energy} con el {Words.Shield}: mirá qué usa el rival y cambiá de pieza.\n\n" +
                 $"Desde el turno {r.OverloadTurn} la arena daña a los dos robots, cada vez más.", true);
         }
 

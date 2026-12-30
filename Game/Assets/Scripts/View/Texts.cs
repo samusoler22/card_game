@@ -9,7 +9,7 @@ namespace CardGame.View
         public static readonly string[] Phases = { "Equipar", "Soporte", "Desplegar", "Mover", "Atacar", "Cierre" };
 
         public static string Slot(Slot slot) => slot == Core.Slot.Weapon ? "Arma" : slot == Core.Slot.Armor ? "Armadura" : "Piernas";
-        public static string Damage(DamageType type) => type == DamageType.Ballistic ? "balístico" : "energía";
+        public static string Damage(DamageType type) => type == DamageType.Ballistic ? Words.Ballistic : Words.Energy;
 
         public static string Attack(AttackDef a)
         {
@@ -34,8 +34,8 @@ namespace CardGame.View
         {
             if (p.Attack != null) return Attack(p.Attack).Replace("\n", " · ");
             var parts = new List<string>();
-            if (p.Armor > 0) parts.Add($"+{p.Armor} armadura");
-            if (p.Shield > 0) parts.Add($"+{p.Shield} escudo");
+            if (p.Armor > 0) parts.Add($"+{p.Armor} {Words.Armor}");
+            if (p.Shield > 0) parts.Add($"+{p.Shield} {Words.Shield}");
             if (p.Move != 0) parts.Add($"{p.Move:+0;-0} movimiento");
             if (p.Damage > 0) parts.Add($"+{p.Damage} al ataque básico");
             if (p.DashDamage > 0) parts.Add($"+{p.DashDamage} al básico si corriste");
@@ -65,8 +65,8 @@ namespace CardGame.View
         {
             var parts = new List<string>();
             if (u.Damage > 0) parts.Add($"+{u.Damage * levels} de daño");
-            if (u.Armor > 0) parts.Add($"+{u.Armor * levels} de armadura");
-            if (u.Shield > 0) parts.Add($"+{u.Shield * levels} de escudo");
+            if (u.Armor > 0) parts.Add($"+{u.Armor * levels} de {Words.Armor}");
+            if (u.Shield > 0) parts.Add($"+{u.Shield * levels} de {Words.Shield}");
             if (u.Move > 0) parts.Add($"+{u.Move * levels} de movimiento");
             return string.Join(" y ", parts);
         }
@@ -76,16 +76,16 @@ namespace CardGame.View
             switch (main.Passive)
             {
                 case Core.Passive.Trail: return $"Estela: si recorre {r.TrailSteps}+ casillas, el golpe más fuerte le hace {r.TrailReduction} menos.";
-                case Core.Passive.Anchor: return $"Anclaje: si no se mueve, +{r.AnchorArmor} armadura y +{r.AnchorShield} escudo.";
+                case Core.Passive.Anchor: return $"Anclaje: si no se mueve, +{r.AnchorArmor} {Words.Armor} y +{r.AnchorShield} {Words.Shield}.";
                 case Core.Passive.Sight: return $"Mira: sus ataques a {r.SightRange}+ casillas hacen +{r.SightDamage} de daño.";
                 case Core.Passive.Ram: return $"Embestida: si recorre {r.RamSteps}+ casillas, sus ataques a rivales pegados hacen +{r.RamDamage} de daño.";
                 case Core.Passive.Swarm: return $"Colonia: despliega {r.SwarmRange} casilla más lejos y sus tropas tienen +{r.SwarmHp} de vida.";
-                case Core.Passive.Duality: return $"Dualidad: un turno en Defensa (+{r.DualGuard} armadura y escudo, -{r.DualCalm} de daño) y el siguiente en Ataque (+{r.DualDamage} de daño).";
+                case Core.Passive.Duality: return $"Dualidad: un turno en Defensa (+{r.DualGuard} {Words.Armor} y {Words.Shield}, -{r.DualCalm} de daño) y el siguiente en Ataque (+{r.DualDamage} de daño).";
                 case Core.Passive.Flight: return $"Vuelo rasante: un turno es avión (+{r.FlightMove} movimiento, pasa sobre todo) y el siguiente francotirador (+{r.SniperRange} de alcance, +{r.SniperDamage} de daño, -{r.SniperBrake} movimiento).";
                 case Core.Passive.Dive: return $"Inmersión: si no ataca, se sumerge y los ataques guiados fallan. Al turno siguiente sale con un torpedo: +{r.TorpedoDamage} al ataque básico.";
                 case Core.Passive.Reap: return $"Cosecha: lo que golpea y queda con {r.ReapLimit} de vida o menos, cae. Repara {r.ReapRepair} por cada unidad destruida, tuya o rival.";
-                case Core.Passive.Bite: return $"Dentellada: al moverse muerde a cada rival que roza: {r.BiteDamage} de daño balístico, una vez por turno.";
-                case Core.Passive.Rebirth: return $"Renacer: la primera vez que cae, vuelve con {r.RebirthHp} de vida y hace {r.RebirthDamage} de energía a los rivales pegados.";
+                case Core.Passive.Bite: return $"Dentellada: al moverse muerde a cada rival que roza: {r.BiteDamage} de daño {Words.Ballistic}, una vez por turno.";
+                case Core.Passive.Rebirth: return $"Renacer: la primera vez que cae, vuelve con {r.RebirthHp} de vida y hace {r.RebirthDamage} de {Words.Energy} a los rivales pegados.";
                 case Core.Passive.Pounce: return $"Zarpazo: si su ataque básico golpea a {r.PounceRange} casillas o menos, salta al lado y lo frena {r.PounceSlow} el turno siguiente.";
                 case Core.Passive.Web: return $"Telaraña: al moverse deja un Cepo donde estaba. Hasta {r.WebLimit} a la vez.";
                 case Core.Passive.Gravity: return $"Gravedad: después de que todos se mueven, acerca 1 casilla a los rivales que estén a {r.GravityRange} o menos.";
@@ -126,21 +126,21 @@ namespace CardGame.View
             switch (c.Effect)
             {
                 case SupportEffect.Move: return $"+{c.Amount} movimiento{turns}";
-                case SupportEffect.Armor: return $"+{c.Amount} armadura{turns}";
-                case SupportEffect.Shield: return $"+{c.Amount} escudo{turns}";
+                case SupportEffect.Armor: return $"+{c.Amount} {Words.Armor}{turns}";
+                case SupportEffect.Shield: return $"+{c.Amount} {Words.Shield}{turns}";
                 case SupportEffect.Decoy: return $"Los ataques guiados a tu robot fallan{turns}";
                 case SupportEffect.Repair: return $"Repara {c.Amount} a tu robot";
                 case SupportEffect.Penetration: return $"+{c.Amount} penetración{turns}";
                 case SupportEffect.Overdrive: return $"+{c.Amount} al ataque básico{turns}";
                 case SupportEffect.TroopModule: return $"Una tropa tuya: +{c.Amount} vida y +1 daño";
-                case SupportEffect.Corrosion: return $"Rival a {c.Range}: -{c.Amount} armadura y escudo{turns}";
+                case SupportEffect.Corrosion: return $"Rival a {c.Range}: -{c.Amount} {Words.Armor} y {Words.Shield}{turns}";
                 case SupportEffect.Interference: return $"Guiados rivales: -{c.Amount} alcance{turns}";
                 case SupportEffect.Emp: return $"Rival a {c.Range}: -{c.Amount} movimiento{turns}";
-                case SupportEffect.Fortify: return $"+{c.Amount} armadura y escudo{turns}";
+                case SupportEffect.Fortify: return $"+{c.Amount} {Words.Armor} y {Words.Shield}{turns}";
                 case SupportEffect.FieldRepair: return $"Repara {c.Amount} a tu robot y a cada tropa tuya";
                 case SupportEffect.Recycle: return $"Ganás {c.Amount} de chatarra";
                 case SupportEffect.Supplies: return $"Robás {c.Amount} cartas";
-                case SupportEffect.Stabilize: return $"Inmune a empujes y frenos, +{c.Amount} armadura{turns}";
+                case SupportEffect.Stabilize: return $"Inmune a empujes y frenos, +{c.Amount} {Words.Armor}{turns}";
                 case SupportEffect.Rally: return $"Tus tropas: +{c.Amount} daño{turns}";
                 case SupportEffect.Thorns: return $"Cada golpe que recibas devuelve {c.Amount}{turns}";
                 case SupportEffect.Sabotage: return $"Ataque básico rival: -{c.Amount} daño{turns}";
@@ -163,7 +163,7 @@ namespace CardGame.View
         public static string Troop(TroopDef t)
         {
             string text = $"Vida {t.Hp} · Mov {t.Move}";
-            if (t.Armor > 0) text += $" · Armadura {t.Armor}";
+            if (t.Armor > 0) text += $" · {Words.ArmorTitle} {t.Armor}";
             if (t.Attack != null) text += $"\n{t.Attack.Damage} {Damage(t.Attack.Type)}, alcance {t.Attack.Range}" + (t.Attack.IgnoresObstacles ? "\nIgnora obstáculos" : "");
             return text + "\n" + Behaviour(t);
         }
@@ -173,7 +173,7 @@ namespace CardGame.View
             if (t.AuraDamage > 0) return $"Aliados a {t.AuraRange}: +{t.AuraDamage} daño";
             if (t.AuraRange > 0)
             {
-                string defenses = t.AuraArmor == t.AuraShield ? $"+{t.AuraArmor} armadura y escudo" : t.AuraArmor > 0 ? $"+{t.AuraArmor} armadura" : $"+{t.AuraShield} escudo";
+                string defenses = t.AuraArmor == t.AuraShield ? $"+{t.AuraArmor} {Words.Armor} y {Words.Shield}" : t.AuraArmor > 0 ? $"+{t.AuraArmor} {Words.Armor}" : $"+{t.AuraShield} {Words.Shield}";
                 return $"Aliados a {t.AuraRange}: {defenses}";
             }
             if (t.Energy > 0) return $"+{t.Energy} de energía por turno";

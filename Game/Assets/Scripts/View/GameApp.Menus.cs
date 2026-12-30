@@ -264,7 +264,7 @@ namespace CardGame.View
         private VisualElement RivalText(RivalDef rival, int index)
         {
             var text = Ui.Box(padding: 14).With(Head($"{index + 1}. {rival.Name}", _rival == index, Palette.Rival),
-                Ui.Text("Usa a " + _catalog.Mains[rival.Loadout.MainId].Name, Ui.Body, Palette.Muted).Gap(2), Ui.Text(rival.Description, Ui.Body).Gap(6));
+                Ui.Text("Usa a " + _catalog.Mains[rival.Loadout.MainId].Name, Ui.Body, Palette.Muted).Gap(2), Ui.Text(Words.Paint(rival.Description), Ui.Body).Gap(6));
             text.pickingMode = PickingMode.Ignore;
             return text;
         }

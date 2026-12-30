@@ -312,17 +312,17 @@ def granada():
 
 @card
 def golpe_piston():
-    stage(BALLISTIC, (-3.0, -1.5, 0.85), (-0.25, -0.50, 0.62), 60)
-    robot = model(bastion.build, pose={"Brazo_D": (-10, 0, 0), "Brazo_I": (28, 0, 0), "Torso": (12, 0, 12), "Muslo_D": (-26, 0, 0), "Muslo_I": (24, 0, 0)})
-    fist = spot(robot["Antebrazo_D"], (0, -0.34, -0.06))
-    hit = fist + Vector((0.12, -0.16, 0))
+    stage(BALLISTIC, (3.0, -1.5, 0.85), (0.25, -0.50, 0.62), 60)
+    robot = model(bastion.build, pose={"Brazo_I": (-10, 0, 0), "Brazo_D": (28, 0, 0), "Torso": (12, 0, -12), "Muslo_I": (-26, 0, 0), "Muslo_D": (24, 0, 0), "Pie_I": (26, 0, 0)})
+    fist = spot(robot["Antebrazo_I"], (0, -0.34, -0.06))
+    hit = fist + Vector((-0.12, -0.16, 0))
     halo(hit, 0.70, FIRE, 0.85)
     star(hit, 0.52, FIRE, 9, 0.42)
-    star(hit + Vector((-0.02, 0, 0)), 0.30, WHITE, 8, 0.42)
+    star(hit + Vector((0.02, 0, 0)), 0.30, WHITE, 8, 0.42)
     sparks(hit, 14, 0.40, 0.70, FIRE, 0.018)
     for i in range(3):
         z = fist.z - 0.16 + 0.15 * i
-        beam((-0.75, 0.10, z), (-0.75, 0.55 + 0.12 * (i % 2), z), 0.018, light(WHITE, 1.1), 0.003)
+        beam((0.75, 0.10, z), (0.75, 0.55 + 0.12 * (i % 2), z), 0.018, light(WHITE, 1.1), 0.003)
 
 
 @card

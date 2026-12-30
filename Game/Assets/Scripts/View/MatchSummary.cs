@@ -92,12 +92,12 @@ namespace CardGame.View
             bool isEnergy = energy > ballistic;
             int percent = (int)System.Math.Round(100.0 * (isEnergy ? energy : ballistic) / other.Damage);
             if (percent < 50) return "Buena parte del daño te volvió de tus propios ataques, por sus Espinas o púas: cuando el rival devuelve daño, conviene pegar pocas veces y fuerte.";
-            string kind = isEnergy ? "de energía" : "balístico", start = $"El {percent}% del daño que recibiste fue {kind}. ";
+            string kind = isEnergy ? "de " + Words.Energy : Words.Ballistic, start = $"El {percent}% del daño que recibiste fue {kind}. ";
             int Guard(PieceDef piece) => isEnergy ? piece.Shield : piece.Armor;
             var guard = catalog.Pieces.Values.Where(p => p.Slot == Slot.Armor).OrderByDescending(p => System.Math.Min(2, Guard(p))).ThenBy(p => p.Cost).First();
             var player = end.Players[viewer];
             if (player.Equipped[(int)Slot.Armor] == guard.Id) return start + $"Ya tenías {guard.Name}: probá también cortar la línea de tiro con los obstáculos.";
-            string bonus = $"{guard.Name} (+{Guard(guard)} de {(isEnergy ? "escudo" : "armadura")})";
+            string bonus = $"{guard.Name} (+{Guard(guard)} de {(isEnergy ? Words.Shield : Words.Armor)})";
             return start + (player.Hangar.Contains(guard.Id) ? $"Tenías {bonus} en el hangar: la próxima conviene comprar esa pieza antes." : $"Probá sumar {bonus} a tu hangar.");
         }
     }

@@ -11,6 +11,30 @@ namespace CardGame.Core.Tests
         private static Cell C(string name) => Cell.Parse(name);
         private static ContentAsset Asset => AssetDatabase.LoadAssetAtPath<ContentAsset>("Assets/Data/Contenido.asset");
 
+        /// <summary>Cada palabra de daño o defensa lleva su color en todas las descripciones; la energía que paga cartas, no.</summary>
+        [Test]
+        public void Descripciones_ResaltanDanioYDefensa()
+        {
+            var catalog = Asset.ToCatalog();
+            var texts = catalog.Cards.Values.SelectMany(c => new[] { Texts.Card(c), Texts.CardBrief(c), Details.Card(c, catalog.Rules) })
+                .Concat(catalog.Pieces.Values.SelectMany(p => new[] { Texts.Piece(p), Details.Piece(p, catalog.Rules).Substring(Texts.Slot(p.Slot).Length) }))
+                .Concat(catalog.Mains.Values.Select(m => Texts.Passive(m, catalog.Rules)))
+                .Concat(catalog.Rivals.Select(r => Words.Paint(r.Description)));
+            foreach (var text in texts)
+            {
+                string plain = System.Text.RegularExpressions.Regex.Replace(text, "<color=#[0-9A-F]{6}><b>[^<{}]+</b></color>", "");
+                StringAssert.DoesNotContain("<", plain);
+                StringAssert.DoesNotContain("{", plain);
+                StringAssert.DoesNotMatch("(?i)armadura|escudo|balístic", plain);
+                // Sin color solo queda la energía que se gasta o se gana.
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, "(.*)energía(.*)"))
+                    Assert.IsTrue(m.Groups[1].Value.Contains("Cuesta ") || m.Groups[2].Value.Contains("por turno"), text);
+            }
+            StringAssert.Contains(Words.Energy, Texts.Card(catalog.Cards["mina"]));
+            StringAssert.Contains(Words.Ballistic, Texts.Card(catalog.Cards["rafaga"]));
+            StringAssert.DoesNotContain(Words.Energy, Texts.Piece(catalog.Pieces.Values.First(p => p.Energy > 0)));
+        }
+
         [Test]
         public void Contenido_SeConvierteSinPerderNada()
         {
@@ -159,7 +183,7 @@ namespace CardGame.Core.Tests
             s.Play(1, "misil_cazador", Target.Unit(s.Me.Id)).Resolve();
             summary.Add(before, s.Events);
             Assert.AreEqual("Voltaje te destruyó con Misil Cazador en el turno\u00A05.", summary.Ending(s.State, "Voltaje"));
-            StringAssert.StartsWith("El 100% del daño que recibiste fue balístico. Probá sumar Blindaje Compuesto", summary.Advice(s.State));
+            StringAssert.StartsWith($"El 100% del daño que recibiste fue {Words.Ballistic}. Probá sumar Blindaje Compuesto", summary.Advice(s.State));
             s.State.Players[0].Hangar.Add("blindaje_compuesto");
             StringAssert.Contains("en el hangar", summary.Advice(s.State));
         }

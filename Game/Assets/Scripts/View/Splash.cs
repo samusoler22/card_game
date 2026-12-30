@@ -31,7 +31,7 @@ namespace CardGame.View
         private static readonly Dictionary<string, Shot> Shots = new Dictionary<string, Shot>
         {
             ["vanta"] = new Shot { Theme = Hex("2F8FE0"), Motif = Motif.Streaks },
-            ["bastion"] = new Shot { Theme = Hex("5A7391"), Motif = Motif.Hexagons, Zoom = 0.75f },
+            ["bastion"] = new Shot { Theme = Hex("5A7391"), Motif = Motif.Hexagons, Yaw = -32, Zoom = 1.2f, Right = 0.02f, Up = -0.04f, Pose = "Torso 4 6 0; Cabeza -4 8 0; Brazo_D 6 16 0; Brazo_I 12 0 0; Muslo_D -12 0 0; Pie_D 12 0 0; Muslo_I 10 0 0; Pie_I -10 0 0" },
             ["aguja"] = new Shot
             {
                 Theme = Hex("2FA88C"), Motif = Motif.Rings, Zoom = 0.78f, Up = 0.09f,

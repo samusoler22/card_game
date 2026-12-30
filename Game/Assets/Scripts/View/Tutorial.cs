@@ -60,13 +60,13 @@ namespace CardGame.View
                 Resolve(1, "Resolvé el turno", "Ya está tu plan. Tocá Resolver turno y mirá cómo se cruzan los dos."),
 
                 new Step { Turn = 2, Title = "Los dos se movieron", Text = $"Tus disparos guiados siguieron a {his}. El suyo pega 3, pero te sacó 1: {mine} frena 2 si recorre 3 casillas.\n\nGanaste 3 de chatarra: 2 por turno y 1 por el depósito. Con eso se compran piezas." },
-                new Step { Turn = 2, Title = "Respondé con una pieza", Text = "Este turno te quedás en el depósito, así que el golpe entraría entero. Es balístico: lo frena la armadura. El escudo frena la energía.\n\nComprá el Blindaje Compuesto: +2 de armadura desde ya.", Element = "hangar-" + Armor,
+                new Step { Turn = 2, Title = "Respondé con una pieza", Text = $"Este turno te quedás en el depósito, así que el golpe entraría entero. Es {Words.Ballistic}: lo frena la {Words.Armor}. El {Words.Shield} frena la {Words.Energy}.\n\nComprá el Blindaje Compuesto: +2 de {Words.Armor} desde ya.", Element = "hangar-" + Armor,
                     Allows = (act, id) => act == Act.Piece && id == Armor, Goal = (planner, _) => planner.Plan.BuyPiece == Armor },
                 new Step { Turn = 2, Title = "Desplegá una tropa", Text = "Las tropas pelean solas desde el turno siguiente.\n\nTocá Colibrí y después la casilla marcada.", Card = Troop, Cell = Nest,
                     Allows = (act, id) => act == Act.Card && id == Troop || act == Act.Cell && id == Nest.ToString(), Goal = (planner, _) => Planned(planner, Troop) },
-                Resolve(2, "Resolvé el turno", "Fijate cuánto te saca su golpe, ahora que tenés armadura."),
+                Resolve(2, "Resolvé el turno", $"Fijate cuánto te saca su golpe, ahora que tenés {Words.Armor}."),
 
-                new Step { Turn = 3, Title = "¿Dónde puede pegar?", Text = "Te quedaste quieto y su golpe de 3 igual quedó en 1: eso hizo la armadura.\n\nAhora tocá Amenazas, para ver las casillas que el rival puede atacar.", Element = "amenazas",
+                new Step { Turn = 3, Title = "¿Dónde puede pegar?", Text = $"Te quedaste quieto y su golpe de 3 igual quedó en 1: eso hizo la {Words.Armor}.\n\nAhora tocá Amenazas, para ver las casillas que el rival puede atacar.", Element = "amenazas",
                     Allows = (act, id) => act == Act.Threats, Goal = (_, threats) => threats },
                 new Step { Turn = 3, Title = "Adelantate", Text = $"{his} se te viene encima. La Granada es fija: pega en la casilla que elijas y en las de al lado, haya quien haya.\n\nTocala y tirala adonde va a estar, no adonde está.", Card = Bomb, Cell = Ambush,
                     Allows = (act, id) => act == Act.Threats || act == Act.Card && id == Bomb || act == Act.Cell && id == Ambush.ToString(), Goal = (planner, _) => Planned(planner, Bomb) },

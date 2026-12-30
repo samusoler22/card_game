@@ -66,7 +66,8 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Piezas afines:** Blindaje Compuesto o Escudo de Fase según el rival, Orugas (evita empujes), Mortero Nova
   (ataca sin moverse).
 - **Cartas afines:** Muralla, Torreta, Nodriza, Faro, Reparación.
-- **Silueta:** bloque ancho. Hombros enormes, cabeza hundida, piernas cortas, puños grandes.
+- **Silueta:** medio robot, medio tanque. Casco inclinado con mirilla y faros, cabeza de torreta, hombros enormes con faldones de
+  blindaje, orugas por fuera de los pies y motor con escapes atrás. El brazo derecho es un cañón y el izquierdo, un puño de demolición.
 - **Animación:** pasos pesados; al anclarse baja el cuerpo y clava soportes en el piso.
 
 ### Aguja
@@ -334,10 +335,11 @@ Modelos que fueron reemplazados y se conservan como referencia. No son jugables:
 | Piraña, primera versión | `pirana_v1` | Diciembre de 2026 | El cuerpo era liso, los dientes finos y la cara no tenía expresión |
 | Jano, primera versión | `jano_v1` | Diciembre de 2026 | Era un robot genérico, y en Ataque nunca mostraba su segunda cara |
 | Eco, versión bocona | `eco_v1` | Diciembre de 2026 | No convenció: un cuerpo ovalado y casi todo boca, con la pistola en el brazo |
+| Bastión, primera versión | `bastion_v1` | Diciembre de 2026 | Era ancho pero sencillo, y no transmitía el blindaje de un tanque |
 
 ![Primera versión de Aguja](imagenes/historial_aguja_v1.png) ![Primer francotirador de Azor](imagenes/historial_azor_tirador_v1.png) ![Primera versión de Náutilo](imagenes/historial_nautilo_v1.png)
 ![Primera versión de Colmena](imagenes/historial_colmena_v1.png) ![Primera versión de Forja](imagenes/historial_forja_v1.png) ![Primera versión de Piraña](imagenes/historial_pirana_v1.png)
-![Primera versión de Jano](imagenes/historial_jano_v1.png) ![Versión bocona de Eco](imagenes/historial_eco_v1.png)
+![Primera versión de Jano](imagenes/historial_jano_v1.png) ![Versión bocona de Eco](imagenes/historial_eco_v1.png) ![Primera versión de Bastión](imagenes/historial_bastion_v1.png)
 
 - [N] Cada uno se rehace desde `Art/Blender/historial.py`, igual que los demás, así no se pierde al volver a exportar.
 - [N] Para archivar otro: antes de cambiarlo, copiar su función a ese archivo, ponerle a la colección su nombre más `_v1`,
