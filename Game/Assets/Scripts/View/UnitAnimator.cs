@@ -37,7 +37,7 @@ namespace CardGame.View
         private float _stride, _rest, _trailClock, _soles;
         private readonly List<(Transform part, Vector3 size, float age)> _pops = new List<(Transform, Vector3, float)>();
 
-        /// <summary>Forma que muestra un robot de dos formas; los demás la ignoran.</summary>
+        /// <summary>Forma que muestra un robot de dos formas, o si Eco está cargado; los demás la ignoran.</summary>
         public bool Second;
 
         /// <summary>Bajo el piso, con solo el lomo y el arma a la vista.</summary>
@@ -49,7 +49,9 @@ namespace CardGame.View
         private float _form, _sink, _lift;
         private bool _bird, _spider, _tailGun;
         private readonly List<Transform> _horns = new List<Transform>();
-        private float _sway;
+        private float _sway, _jaw;
+        // La boca se modela abierta: esto es lo que gira para cerrarse.
+        private const float JawShut = 25;
 
         /// <summary>De 0 a 1: vencido, con el cuerpo caído hacia adelante.</summary>
         public float Slump;
@@ -119,6 +121,9 @@ namespace CardGame.View
             return names;
         }
 
+        /// <summary>Prefijo del lugar propio que un robot puede tener para una pieza que no calza en el de todas.</summary>
+        public const string OwnSpot = "Lugar_";
+
         /// <summary>De dónde sale el disparo: del arma si el modelo tiene una. En la cola, de la punta, para librar la cabeza también contra un rival pegado.</summary>
         public Vector3 Muzzle
         {
@@ -139,7 +144,7 @@ namespace CardGame.View
             if (direction.sqrMagnitude > 0.001f) _yaw = Quaternion.LookRotation(direction).eulerAngles.y;
         }
 
-        public void Recoil() => _recoil = 1;
+        public void Recoil() => _recoil = _jaw = 1;
         public void Hit() => _flash = 1;
 
         /// <summary>Vuelve a materializarse desde cero.</summary>
@@ -183,6 +188,7 @@ namespace CardGame.View
             // El que tiene bocinas abre más la boca al disparar, y vencido la cierra sin pasarse.
             bool loud = _horns.Count > 0;
             Turn("Cabeza", (loud ? -_recoil * 14 : 0) - moving * 8 + Slump * (loud ? 9 : 26), Mathf.Sin(time * 0.9f + 1) * 7 * (1 - Slump), Slump * 8);
+            Bite(dt);
             if (_heavy) Stomp(dt, moving, breath);
             else Glide(dt, moving, breath, time);
             Grow(dt);
@@ -200,12 +206,23 @@ namespace CardGame.View
             Apply();
         }
 
+        /// <summary>Boca articulada: cerrada en reposo, entreabierta si está cargado, y se abre de golpe al disparar. Con un arma comprada adentro no se cierra.</summary>
+        private void Bite(float dt)
+        {
+            var gun = Part("Arma_serie");
+            bool full = gun != null && !gun.gameObject.activeInHierarchy;
+            _jaw = Mathf.MoveTowards(_jaw, full ? 1 : Slump > 0.5f ? 0.6f : Second ? 0.4f : 0, dt * 1.6f);
+            Turn("Mandibula", -JawShut * (1 - Mathf.SmoothStep(0, 1, _jaw)), 0, 0);
+        }
+
         /// <summary>Primero se pliega lo de una forma y después se despliega lo de la otra.</summary>
         private void Morph(float dt)
         {
             float target = Second ? 1 : 0;
             if (_forms.Count == 0 || _form == target) return;
             _form = Mathf.MoveTowards(_form, target, dt * 2.2f);
+            // La careta de dos caras da media vuelta y muestra la otra.
+            Turn("Careta", 0, Mathf.SmoothStep(0, 180, _form), 0);
             // Un cuerpo se achica mientras crece el otro, bajo un destello, para que nunca desaparezca.
             if (_bird) _flash = Mathf.Max(_flash, Mathf.Sin(_form * Mathf.PI));
             foreach (var (part, second, size) in _forms)

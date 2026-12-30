@@ -2,7 +2,7 @@
 Ala_*, Cola, Turbina y Pata_* las mueve Unity."""
 from math import cos, sin, tau
 from piezas_base import *
-from robots import mirror, stock
+from robots import around, hoop, mirror, stock
 
 SIDES = ((-1, "D"), (1, "I"))
 
@@ -68,45 +68,272 @@ def pelvis(col, root, z, b=1.0):
 
 
 def build_janus():
-    """Jano: máscara doble. En defensa cierra escudos; en ataque saca cuchillas y cuernos."""
+    """Jano: robot samurái de dos caras. En Defensa muestra la serena y abre un abanico blindado en el brazo izquierdo;
+    en Ataque la careta da media vuelta, aparece el oni y las dos katanas se abren como rieles del cañón derecho."""
     col, root = fresh("jano")
-    hips = pelvis(col, root, 0.54, 1.1)
-    legs(col, hips, 0.12, 0.54, 1.15)
+
+    def bolt(part, at, way, r=0.010):
+        at, way = Vector(at), Vector(way).normalized()
+        part.tube("Metal", at - way * 0.004, at + way * 0.008, r, r * 0.8, 6)
+
+    hips = Part("Cadera", root, (0, 0, 0.54))
+    hips.loft("Oscuro", [((0, 0, 0.46), 0.060, 0.055), ((0, 0, 0.54), 0.110, 0.082), ((0, 0, 0.60), 0.082, 0.070)])
+    hips.loft("Metal", [((0, 0, 0.575), 0.118, 0.092), ((0, 0, 0.605), 0.112, 0.088)])
+    # Faldar: placas articuladas, con la luz entre una y otra.
+    for d in (-1, 1):
+        hips.loft("Luz", [((0, 0.094 * d, 0.560), 0.034, 0.006), ((0, 0.116 * d, 0.440), 0.034, 0.006)])
+        for z, y, w, mat in ((0.575, 0.108, 0.050, "Cuerpo"), (0.500, 0.124, 0.056, "Cuerpo"), (0.425, 0.138, 0.060, "Equipo")):
+            hips.loft(mat, [((0, y * d, z), w, 0.014), ((0, (y + 0.012) * d, z - 0.056), w + 0.004, 0.018)])
+        for s in (-1, 1):
+            hips.tube("Metal", (0.066 * s, 0.100 * d, 0.560), (0.074 * s, 0.140 * d, 0.400), 0.009, 0.009, 6)
+    # Dos katanas de repuesto en fundas magnéticas, a la izquierda.
+    hips.loft("Metal", [((0.110, 0.060, 0.600), 0.026, 0.020), ((0.178, 0.050, 0.590), 0.020, 0.034)])
+    for x, z in ((0.182, 0.612), (0.194, 0.566)):
+        way = Vector((0.08, 0.92, -0.38)).normalized()
+        start = Vector((x, -0.030, z))
+        hips.loft("Oscuro", [(start, 0.013, 0.020), (start + way * 0.46, 0.010, 0.015)])
+        for k in (0.10, 0.24, 0.38):
+            hips.loft("Metal", [(start + way * k, 0.016, 0.023), (start + way * (k + 0.022), 0.016, 0.023)])
+        hips.loft("Luz", [(start + way * 0.462, 0.008, 0.012), (start + way * 0.470, 0.008, 0.012)])
+        hips.loft("Chatarra", [(start - way * 0.014, 0.020, 0.030), (start, 0.020, 0.030)])
+        hips.loft("Equipo", [(start - way * 0.120, 0.011, 0.014), (start - way * 0.014, 0.012, 0.016)])
+    hips = hips.build(col)
+    for s, tag in SIDES:
+        p = mirror(s)
+        thigh = Part("Muslo_" + tag, hips, p(0.120, 0, 0.54))
+        thigh.tube("Metal", p(0.070, 0, 0.54), p(0.200, 0, 0.54), 0.056)
+        thigh.tube("Oscuro", p(0.196, 0, 0.54), p(0.206, 0, 0.54), 0.034, 0.030)
+        thigh.loft("Oscuro", [(p(0.130, 0, 0.54), 0.038, 0.046), (p(0.165, -0.060, 0.297), 0.032, 0.038)])
+        # Quijotes: dos placas gruesas que se abren hacia la rodilla, con el pistón a la vista atrás.
+        thigh.loft("Cuerpo", [(p(0.146, -0.022, 0.592), 0.044, 0.050), (p(0.154, -0.036, 0.500), 0.060, 0.064), (p(0.158, -0.044, 0.462), 0.060, 0.064)])
+        thigh.loft("Equipo", [(p(0.158, -0.046, 0.452), 0.054, 0.058), (p(0.166, -0.062, 0.390), 0.070, 0.070), (p(0.168, -0.066, 0.362), 0.066, 0.066)])
+        thigh.tube("Metal", p(0.142, 0.052, 0.500), p(0.160, 0.030, 0.380), 0.014, 0.014, 8)
+        thigh.tube("Cuerpo", p(0.142, 0.054, 0.520), p(0.150, 0.044, 0.450), 0.021, 0.021, 8)
+        for z, y in ((0.545, -0.076), (0.420, -0.112)):
+            bolt(thigh, p(0.180, y, z), (0, -1, 0.1))
+        thigh = thigh.build(col)
+        shin = Part("Canilla_" + tag, thigh, p(0.165, -0.060, 0.297))
+        shin.tube("Metal", p(0.115, -0.060, 0.297), p(0.220, -0.060, 0.297), 0.043)
+        shin.tube("Luz", p(0.216, -0.060, 0.297), p(0.224, -0.060, 0.297), 0.018, 0.016, 8)
+        shin.loft("Oscuro", [(p(0.165, -0.060, 0.297), 0.028, 0.034), (p(0.175, 0.040, 0.100), 0.023, 0.027)])
+        shin.loft("Cuerpo", [(p(0.168, -0.112, 0.340), 0.026, 0.018), (p(0.170, -0.110, 0.285), 0.046, 0.030), (p(0.172, -0.062, 0.200), 0.052, 0.054), (p(0.176, 0.024, 0.112), 0.036, 0.036)])
+        # Rejilla de enfriamiento en la canilla.
+        for z in (0.232, 0.208, 0.184):
+            shin.loft("Oscuro", [(p(0.150, -0.118 + (0.232 - z) * 0.55, z), 0.005, 0.007), (p(0.194, -0.118 + (0.232 - z) * 0.55, z), 0.005, 0.007)], side=(0, 0, 1))
+        shin.tube("Metal", p(0.170, 0.010, 0.250), p(0.176, 0.070, 0.120), 0.012, 0.012, 6)
+        shin = shin.build(col)
+        # Pie mecánico de dos dedos, con espolón.
+        foot = Part("Pie_" + tag, shin, p(0.175, 0.04, 0.09))
+        foot.tube("Metal", p(0.132, 0.04, 0.090), p(0.218, 0.04, 0.090), 0.032)
+        foot.loft("Cuerpo", [(p(0.176, 0.090, 0.050), 0.038, 0.032), (p(0.177, -0.030, 0.060), 0.052, 0.042), (p(0.178, -0.075, 0.044), 0.054, 0.030)])
+        for x, w, long in ((0.144, 0.020, 0.185), (0.200, 0.030, 0.170)):
+            foot.tube("Metal", p(x - w, -0.078, 0.036), p(x + w, -0.078, 0.036), 0.020, 0.020, 8)
+            foot.loft("Oscuro", [(p(x, -0.075, 0.030), w * 0.9, 0.026), (p(x, -long, 0.016), w * 0.75, 0.014)])
+            foot.loft("Equipo", [(p(x, -0.095, 0.050), w * 0.7, 0.008), (p(x, -long + 0.015, 0.030), w * 0.55, 0.006)])
+        foot.loft("Oscuro", [(p(0.176, 0.080, 0.034), 0.022, 0.022), (p(0.176, 0.150, 0.010), 0.012, 0.010)])
+        foot.build(col)
+        anchor("Ancla_Pierna_" + tag, col, shin, p(0.173, 0.03, 0.214), (1.09, 0.95, 0.85))
+
     torso = Part("Torso", hips, (0, 0, 0.61))
-    torso.loft("Oscuro", [((0, 0, 0.58), 0.065, 0.060), ((0, 0, 0.70), 0.120, 0.085), ((0, 0, 0.90), 0.170, 0.105), ((0, 0, 0.97), 0.110, 0.080)])
-    # Medio pecho claro y medio del bando: dos caras hasta en la coraza.
-    torso.loft("Cuerpo", [((-0.055, -0.085, 0.66), 0.040, 0.030), ((-0.080, -0.118, 0.80), 0.075, 0.036), ((-0.080, -0.090, 0.94), 0.070, 0.036)])
-    torso.loft("Equipo", [((0.055, -0.085, 0.66), 0.040, 0.030), ((0.080, -0.118, 0.80), 0.075, 0.036), ((0.080, -0.090, 0.94), 0.070, 0.036)])
-    torso.loft("Luz", [((0, -0.140, 0.70), 0.007, 0.010), ((0, -0.160, 0.80), 0.007, 0.010), ((0, -0.130, 0.92), 0.007, 0.010)])
+    # Cintura a la vista: columna de anillos y cuatro pistones.
+    for z in (0.605, 0.630, 0.655):
+        torso.tube("Oscuro", (0, 0, z), (0, 0, z + 0.017), 0.072, 0.072, 10)
+    torso.tube("Metal", (0, 0, 0.590), (0, 0, 0.690), 0.056, 0.056, 10)
+    for x in (-0.082, 0.082):
+        for y in (-0.052, 0.052):
+            torso.tube("Metal", (x * 0.95, y, 0.595), (x * 1.12, y, 0.700), 0.011, 0.011, 6)
+    torso.loft("Oscuro", [((0, 0, 0.670), 0.110, 0.082), ((0, 0, 0.740), 0.136, 0.092), ((0, 0, 0.90), 0.170, 0.105), ((0, 0, 0.97), 0.110, 0.080)])
+    # Coraza: placas de blindaje escalonadas, media clara y media del bando, como las dos caras.
+    for d in (-1, 1):
+        for z0, z1, w0, w1, y in ((0.680, 0.738, 0.052, 0.060, 0.104), (0.752, 0.822, 0.064, 0.074, 0.114), (0.836, 0.944, 0.080, 0.068, 0.112)):
+            for s, mat in ((-1, "Cuerpo"), (1, "Equipo")):
+                p = mirror(s)
+                torso.loft(mat, [(p(w0 + 0.010, (y - 0.010) * d, z0), w0, 0.026), (p((w0 + w1) / 2 + 0.010, (y + 0.006) * d, (z0 * 0.6 + z1 * 0.4)), (w0 + w1) / 2 + 0.004, 0.030), (p(w1 + 0.010, (y - 0.018) * d, z1), w1, 0.024)])
+        for s in (-1, 1):
+            p = mirror(s)
+            bolt(torso, p(0.136, 0.143 * d, 0.866), (0, d, 0))
+            bolt(torso, p(0.124, 0.143 * d, 0.782), (0, d, 0))
+    # Tomas de aire sobre las clavículas.
+    for s in (-1, 1):
+        p = mirror(s)
+        torso.loft("Metal", [(p(0.090, -0.085, 0.945), 0.038, 0.018), (p(0.095, 0.000, 0.992), 0.040, 0.020), (p(0.090, 0.085, 0.945), 0.038, 0.018)], side=(1, 0, 0))
+        for y in (-0.045, -0.015, 0.015):
+            torso.loft("Oscuro", [(p(0.066, y, 0.998 - abs(y) * 0.45), 0.006, 0.008), (p(0.122, y, 0.998 - abs(y) * 0.45), 0.006, 0.008)], side=(0, 1, 0))
+        torso.tube("Oscuro", p(0.120, -0.070, 0.700), p(0.158, -0.050, 0.860), 0.012, 0.012, 6)
     torso = torso.build(col)
+    # Reactor partido en dos. Se guarda bajo el peto que se compre.
+    badge = Part("Armadura_serie_Reactor", torso, (0, -0.148, 0.840))
+    badge.tube("Oscuro", (0, -0.110, 0.838), (0, -0.150, 0.838), 0.054, 0.050, 12)
+    hoop(badge, "Chatarra", (0, -0.150, 0.838), 0.038, 0.050, 0.020, 12)
+    badge.tube("Luz", (0, -0.140, 0.838), (0, -0.158, 0.838), 0.030, 0.024, 12)
+    badge.loft("Metal", [((0, -0.156, 0.804), 0.004, 0.008), ((0, -0.156, 0.872), 0.004, 0.008)])
+    badge.build(col)
+
     head = Part("Cabeza", torso, (0, 0, 0.98))
-    head.tube("Metal", (0, 0, 0.95), (0, 0, 1.02), 0.036)
-    head.loft("Oscuro", [((0, 0.070, 1.085), 0.052, 0.058), ((0, -0.070, 1.085), 0.052, 0.058)])
-    for y, mat in ((-0.088, "Cuerpo"), (0.088, "Equipo")):
-        head.plate(mat, [(-0.060, y, 1.135), (0, y * 1.12, 1.165), (0.060, y, 1.135), (0.050, y, 1.055), (0, y * 1.30, 1.005), (-0.050, y, 1.055)], 0.030, 0.8, axis=(0, 1, 0))
-        head.loft("Luz", [((-0.034, y * 1.24, 1.098), 0.013, 0.006), ((-0.012, y * 1.30, 1.090), 0.011, 0.005)], side=(0, 0, 1))
-        head.loft("Luz", [((0.034, y * 1.24, 1.098), 0.013, 0.006), ((0.012, y * 1.30, 1.090), 0.011, 0.005)], side=(0, 0, 1))
+    head.tube("Metal", (0, 0, 0.94), (0, 0, 1.04), 0.040)
+    for s in (-1, 1):
+        head.tube("Oscuro", (0.050 * s, 0.030, 0.950), (0.044 * s, 0.020, 1.040), 0.011, 0.011, 6)
+    # Casco facetado con cresta sensora, visera y cubrenuca de dos placas.
+    head.tube("Oscuro", (0, 0, 1.170), (0, 0, 1.225), 0.146, 0.136, 8)
+    head.tube("Cuerpo", (0, 0, 1.218), (0, 0, 1.285), 0.140, 0.070, 8)
+    head.loft("Equipo", [((0, -0.128, 1.236), 0.020, 0.016), ((0, -0.050, 1.296), 0.024, 0.018), ((0, 0.050, 1.296), 0.024, 0.018), ((0, 0.128, 1.236), 0.020, 0.016)], side=(1, 0, 0))
+    head.loft("Luz", [((0, -0.040, 1.312), 0.008, 0.006), ((0, 0.050, 1.312), 0.008, 0.006)])
+    head.plate("Equipo", [(-0.112, -0.098, 1.190), (-0.074, -0.168, 1.176), (0, -0.186, 1.170), (0.074, -0.168, 1.176), (0.112, -0.098, 1.190)], 0.022, 0.92, axis=(0, 0, 1))
+    for i, mat in enumerate(("Cuerpo", "Equipo")):
+        r0, r1, z0, z1 = 0.146 + i * 0.026, 0.178 + i * 0.026, 1.192 - i * 0.034, 1.150 - i * 0.034
+        for k in range(6):
+            a, b = tau * (-0.09 + 0.68 * (k + 0.05) / 6), tau * (-0.09 + 0.68 * (k + 0.95) / 6)
+            out = Vector((cos((a + b) / 2), sin((a + b) / 2), 0.7))
+            head.plate(mat, [(cos(a) * r0, sin(a) * r0, z0), (cos(b) * r0, sin(b) * r0, z0), (cos(b) * r1, sin(b) * r1, z1), (cos(a) * r1, sin(a) * r1, z1)], 0.020, 0.96, axis=out)
+    for s in (-1, 1):
+        p = mirror(s)
+        # Módulos de oído con antena.
+        head.tube("Metal", p(0.120, -0.040, 1.180), p(0.176, -0.052, 1.180), 0.036, 0.030, 8)
+        head.tube("Luz", p(0.172, -0.051, 1.180), p(0.182, -0.053, 1.180), 0.016, 0.014, 8)
+        head.plate("Cuerpo", [p(0.150, -0.090, 1.205), p(0.200, -0.128, 1.226), p(0.212, -0.118, 1.168), p(0.166, -0.080, 1.150)], 0.020, 0.88, axis=(0.45 * s, 1, 0))
     head = head.build(col)
-    made = arms(col, torso, 0.200, 0.88, 1.1)
+
+    # Las dos caras: la careta entera gira dentro del casco al cambiar de modo.
+    mask = Part("Careta", head, (0, 0, 1.080))
+    mask.loft("Oscuro", [((0, 0.085, 1.085), 0.070, 0.074), ((0, -0.085, 1.085), 0.070, 0.074)])
+    mask.tube("Metal", (0, 0, 1.000), (0, 0, 1.020), 0.062, 0.062, 10)
+    face = lambda y, *pts: [(x, y, z) for x, z in pts]
+    # Serena: placa lisa partida al medio, visor angosto y rejilla en el mentón.
+    for s in (-1, 1):
+        p = mirror(s)
+        mask.plate("Cuerpo", [p(0.004, -0.112, 1.172), p(0.050, -0.106, 1.168), p(0.082, -0.092, 1.118), p(0.060, -0.104, 1.104), p(0.004, -0.120, 1.110)], 0.050, 0.90, axis=(0.15 * s, -1, 0))
+        mask.plate("Cuerpo", [p(0.004, -0.122, 1.080), p(0.060, -0.106, 1.074), p(0.080, -0.092, 1.082), p(0.072, -0.092, 1.036), p(0.040, -0.104, 0.990), p(0.004, -0.116, 0.986)], 0.050, 0.90, axis=(0.15 * s, -1, 0))
+        mask.loft("Luz", [(p(0.010, -0.126, 1.090), 0.006, 0.007), (p(0.066, -0.110, 1.092), 0.006, 0.006)], side=(0, 1, 0))
+        mask.loft("Metal", [(p(0.076, -0.074, 1.120), 0.012, 0.018), (p(0.072, -0.074, 1.020), 0.012, 0.018)])
+        for k in range(2):
+            mask.loft("Oscuro", [(p(0.016 + 0.014 * k, -0.146, 1.030), 0.004, 0.005), (p(0.015 + 0.012 * k, -0.140, 1.004), 0.004, 0.005)])
+    mask.loft("Equipo", [((0, -0.140, 1.166), 0.008, 0.008), ((0, -0.146, 1.120), 0.012, 0.010)])
+    # Oni: ceño de blindaje, mandíbula mecánica con colmillos y cuernos.
+    mask.plate("Equipo", face(0.104, (-0.060, 1.170), (0.060, 1.170), (0.086, 1.112), (0.078, 1.056), (0.040, 1.044), (-0.040, 1.044), (-0.078, 1.056), (-0.086, 1.112)), 0.062, 0.84, axis=(0, 1, 0))
+    mask.loft("Oscuro", [((-0.062, 0.122, 1.026), 0.018, 0.016), ((0, 0.134, 1.022), 0.020, 0.020), ((0.062, 0.122, 1.026), 0.018, 0.016)], side=(0, 0, 1))
+    mask.plate("Metal", face(0.112, (-0.076, 1.030), (-0.050, 1.006), (0.050, 1.006), (0.076, 1.030), (0.062, 0.982), (0.030, 0.964), (-0.030, 0.964), (-0.062, 0.982)), 0.070, 0.88, axis=(0, 1, 0))
+    mask.loft("Equipo", [((0, 0.136, 1.110), 0.010, 0.010), ((0, 0.152, 1.066), 0.020, 0.014)])
+    for s in (-1, 1):
+        mask.loft("Metal", [((0.006 * s, 0.150, 1.112), 0.015, 0.013), ((0.052 * s, 0.146, 1.142), 0.013, 0.015), ((0.090 * s, 0.112, 1.170), 0.006, 0.006)], side=(0, 1, 0))
+        mask.loft("Luz", [((0.018 * s, 0.142, 1.092), 0.006, 0.007), ((0.064 * s, 0.134, 1.114), 0.007, 0.011)], side=(0, 1, 0))
+        mask.tube("Metal", (0.066 * s, 0.100, 1.030), (0.098 * s, 0.096, 1.030), 0.020, 0.018, 8)
+        mask.tube("Cuerpo", (0.044 * s, 0.150, 1.000), (0.050 * s, 0.158, 1.054), 0.011, 0.001, 4)
+        for x in (0.012, 0.030):
+            mask.tube("Cuerpo", (x * s, 0.144, 1.044), (x * s, 0.148, 1.016), 0.009, 0.002, 4)
+        mask.tube("Chatarra", (0.046 * s, 0.120, 1.150), (0.074 * s, 0.158, 1.196), 0.018, 0.013, 6)
+        mask.tube("Chatarra", (0.073 * s, 0.157, 1.194), (0.070 * s, 0.168, 1.262), 0.013, 0.001, 6)
+    mask.build(col, 0.003)
+
+    # Cresta: media luna en Defensa, cuernos altos en Ataque.
+    crest = Part("Forma1_Luna", head, (0, -0.140, 1.215))
+    crest.tube("Metal", (0, -0.125, 1.222), (0, -0.166, 1.222), 0.024, 0.020, 8)
+    span = 10
+    for i in range(span):
+        a, b = 0.14 + 0.72 * i / span, 0.14 + 0.72 * (i + 1) / span
+        thick = lambda t: 0.004 + 0.034 * sin(tau / 2 * (t - 0.14) / 0.72)
+        crest.plate("Chatarra", [around((0, 0, 1.316), 0.094 - thick(a), a, -0.156), around((0, 0, 1.316), 0.094, a, -0.156), around((0, 0, 1.316), 0.094, b, -0.156), around((0, 0, 1.316), 0.094 - thick(b), b, -0.156)], 0.018, 1.0, axis=(0, 1, 0))
+    crest.build(col, 0)
+    for s, tag in SIDES:
+        p = mirror(s)
+        horn = Part("Forma2_Cuerno_" + tag, head, p(0.030, -0.140, 1.220))
+        horn.tube("Metal", p(0.018, -0.130, 1.222), p(0.040, -0.166, 1.230), 0.022, 0.018, 8)
+        horn.plate("Chatarra", [p(0.012, -0.156, 1.204), p(0.050, -0.160, 1.225), p(0.112, -0.160, 1.290), p(0.128, -0.160, 1.370), p(0.108, -0.160, 1.450), p(0.090, -0.160, 1.375), p(0.066, -0.160, 1.310), p(0.012, -0.156, 1.244)], 0.022, 0.86, axis=(0, 1, 0))
+        horn.build(col)
+
+    # Mochila con dos aletas rígidas, eco de los estandartes. Deja lugar a la armadura que se compre.
+    back = Part("Armadura_serie_Mochila", torso, (0, 0.130, 0.850))
+    back.loft("Metal", [((0, 0.140, 0.720), 0.080, 0.026), ((0, 0.160, 0.820), 0.100, 0.040), ((0, 0.145, 0.920), 0.080, 0.030)])
+    for s, mat, mark in ((-1, "Cuerpo", "Equipo"), (1, "Equipo", "Cuerpo")):
+        p = mirror(s)
+        back.tube("Oscuro", p(0.055, 0.170, 0.760), p(0.060, 0.180, 0.690), 0.032, 0.040, 8)
+        back.tube("Luz", p(0.060, 0.180, 0.692), p(0.061, 0.181, 0.684), 0.030, 0.026, 8)
+        back.tube("Metal", p(0.050, 0.180, 0.880), p(0.110, 0.196, 0.940), 0.026, 0.022, 8)
+        back.plate(mat, [p(0.090, 0.196, 0.900), p(0.142, 0.196, 0.930), p(0.262, 0.210, 1.340), p(0.196, 0.210, 1.390), p(0.150, 0.206, 1.240)], 0.026, 0.88, axis=(0, 1, 0))
+        back.plate("Luz", [p(0.150, 0.186, 1.030), p(0.164, 0.186, 1.030), p(0.216, 0.194, 1.220), p(0.198, 0.194, 1.220)], 0.012, 0.95, axis=(0, 1, 0))
+        back.plate(mark, [p(0.190, 0.192, 1.262), p(0.232, 0.192, 1.248), p(0.248, 0.196, 1.310), p(0.204, 0.196, 1.330)], 0.014, 0.9, axis=(0, 1, 0))
+    back.build(col)
+
+    made = arms(col, torso, 0.200, 0.88, 1.1, guns=False)
     for s, tag in SIDES:
         arm, fore, p, ex, ez = made[tag]
-        shield = Part("Forma1_Escudo_" + tag, fore, p(ex + 0.050, -0.06, ez))
-        shield.plate("Cuerpo", [p(ex + 0.030, -0.30, ez + 0.10), p(ex + 0.055, -0.22, ez + 0.25), p(ex + 0.075, 0.08, ez + 0.25), p(ex + 0.080, 0.13, ez), p(ex + 0.060, 0.02, ez - 0.27), p(ex + 0.035, -0.20, ez - 0.20)], 0.045, 0.86, axis=(s, -0.25, 0))
-        shield.plate("Equipo", [p(ex + 0.052, -0.21, ez + 0.07), p(ex + 0.080, -0.14, ez + 0.17), p(ex + 0.092, 0.04, ez + 0.17), p(ex + 0.090, 0.05, ez - 0.02), p(ex + 0.062, -0.10, ez - 0.14)], 0.040, 0.9, axis=(s, -0.25, 0))
-        shield.build(col)
-        blade = Part("Forma2_Hoja_" + tag, fore, p(ex + 0.040, 0.02, ez))
-        blade.loft("Metal", [(p(ex + 0.045, 0.07, ez), 0.014, 0.034), (p(ex + 0.050, -0.10, ez), 0.014, 0.036)])
-        blade.plate("Cuerpo", [p(ex + 0.050, -0.06, ez + 0.040), p(ex + 0.055, -0.36, ez + 0.050), p(ex + 0.045, -0.56, ez - 0.045), p(ex + 0.055, -0.32, ez - 0.045), p(ex + 0.050, -0.06, ez - 0.040)], 0.022, 0.75)
-        blade.plate("Luz", [p(ex + 0.052, -0.10, ez - 0.036), p(ex + 0.055, -0.32, ez - 0.040), p(ex + 0.045, -0.555, ez - 0.047), p(ex + 0.054, -0.32, ez - 0.058), p(ex + 0.052, -0.10, ez - 0.054)], 0.012, 0.9)
-        blade.build(col)
-        horn = Part("Forma2_Cuerno_" + tag, head, p(0.045, 0, 1.13))
-        horn.tube("Metal", p(0.040, 0, 1.12), p(0.095, 0.01, 1.19), 0.020, 0.017, 7)
-        horn.tube("Equipo", p(0.092, 0.01, 1.187), p(0.100, -0.03, 1.33), 0.017, 0.003, 7)
-        horn.build(col)
-        guard = Part("Forma1_Hombro_" + tag, arm, p(0.250, 0, 0.90))
-        guard.loft("Cuerpo", [(p(0.285, 0, 0.84), 0.030, 0.095), (p(0.300, 0, 0.93), 0.040, 0.110), (p(0.250, 0, 1.03), 0.035, 0.080)])
+        # Hombrera de tres placas gruesas con bulones.
+        pad = Part("Armadura_serie_Hombro_" + tag, arm, p(0.250, 0, 0.960))
+        pad.loft("Metal", [(p(0.215, 0, 0.972), 0.018, 0.070), (p(0.300, 0, 0.984), 0.020, 0.096)])
+        for i, mat in enumerate(("Cuerpo", "Cuerpo", "Equipo")):
+            x, z = 0.310 + i * 0.014, 0.998 - i * 0.070
+            pad.loft(mat, [(p(x, 0, z), 0.014, 0.088 + i * 0.006), (p(x + 0.020, 0, z - 0.030), 0.018, 0.104 + i * 0.004), (p(x + 0.022, 0, z - 0.060), 0.015, 0.098 + i * 0.004)])
+            for y in (-0.066, 0.066):
+                bolt(pad, p(x + 0.036, y, z - 0.032), (s, 0, 0), 0.012)
+        pad.loft("Luz", [(p(0.344, -0.030, 0.896), 0.006, 0.006), (p(0.344, 0.030, 0.896), 0.006, 0.006)])
+        pad.build(col)
+        # Codo con pistón y mano de tres dedos.
+        guard = Part("Brazal_" + tag, fore, p(ex, -0.05, ez))
+        guard.tube("Metal", p(ex + 0.030, 0.070, ez + 0.020), p(ex + 0.036, -0.080, ez - 0.006), 0.011, 0.011, 6)
+        guard.loft("Equipo", [(p(ex, -0.112, ez - 0.014), 0.038, 0.042), (p(ex, -0.140, ez - 0.018), 0.036, 0.040)])
+        for dx in (-0.018, 0, 0.018):
+            guard.loft("Metal", [(p(ex + dx, -0.205, ez - 0.022), 0.008, 0.010), (p(ex + dx, -0.240, ez - 0.034), 0.008, 0.009), (p(ex + dx, -0.236, ez - 0.062), 0.007, 0.007)])
         guard.build(col)
+
+        if s > 0:
+            # Defensa: abanico blindado al frente del brazo izquierdo, abierto hacia arriba como un escudo.
+            fan = Part("Forma1_Abanico", fore, p(ex, -0.240, ez - 0.040))
+            right, up, out = Vector((0.94, 0.34, 0)).normalized(), Vector((0, -0.10, 1)).normalized(), Vector((0.34, -0.94, -0.09)).normalized()
+            hub = Vector((ex + 0.010, -0.275, ez - 0.075))
+            spot = lambda r, a, d=0.0: hub + right * (sin(a) * r) + up * (cos(a) * r) + out * d
+            ribs = 7
+            angle = lambda i: 0.10 + 1.12 * (2 * i / ribs - 1)
+            for i in range(ribs):
+                a, b, gap = angle(i), angle(i + 1), 0.018
+                fan.plate("Cuerpo" if i % 2 else "Equipo", [spot(0.105, a + gap), spot(0.300, a + gap), spot(0.322, (a + b) / 2), spot(0.300, b - gap), spot(0.105, b - gap)], 0.024, 0.92, axis=out)
+                fan.plate("Luz", [spot(0.318, a + gap), spot(0.334, a + gap), spot(0.356, (a + b) / 2), spot(0.334, b - gap), spot(0.318, b - gap), spot(0.340, (a + b) / 2)], 0.012, 1.0, axis=out)
+            for i in range(ribs + 1):
+                fan.tube("Metal", spot(0.02, angle(i), -0.004), spot(0.312, angle(i), -0.004), 0.012, 0.007, 6)
+            fan.tube("Metal", hub - out * 0.030, hub + out * 0.024, 0.042, 0.036, 10)
+            fan.tube("Chatarra", hub + out * 0.022, hub + out * 0.032, 0.022, 0.018, 10)
+            fan.tube("Metal", p(ex, -0.190, ez - 0.034), hub, 0.022, 0.022, 8)
+            fan.build(col, 0.003)
+            continue
+
+        # Arma de serie: cañón de rieles sobre el antebrazo derecho. Las dos katanas son los rieles.
+        gz = ez + 0.074
+        gun = Part("Arma_serie", fore, p(ex, -0.040, gz))
+        gun.loft("Metal", [(p(ex, 0.040, gz - 0.034), 0.022, 0.022), (p(ex, -0.110, gz - 0.040), 0.024, 0.022)])
+        gun.loft("Cuerpo", [(p(ex, 0.085, gz), 0.022, 0.026), (p(ex, 0.030, gz), 0.034, 0.042), (p(ex, -0.110, gz), 0.034, 0.042), (p(ex, -0.150, gz), 0.026, 0.034)])
+        gun.loft("Equipo", [(p(ex, -0.020, gz), 0.038, 0.030), (p(ex, -0.080, gz), 0.038, 0.030)])
+        gun.tube("Oscuro", p(ex, -0.140, gz), p(ex, -0.255, gz), 0.018, 0.016, 8)
+        gun.tube("Luz", p(ex, -0.250, gz), p(ex, -0.262, gz), 0.012, 0.010, 8)
+        gun.tube("Chatarra", p(ex, -0.150, gz), p(ex, -0.164, gz), 0.046, 0.046, 8)
+        gun = gun.build(col)
+
+        def katana(part, start, way, lift, bend=1.0):
+            """Hoja curva desde start hacia way (-1 al frente, 1 atrás), con el filo encendido del lado de lift."""
+            curve = [(0.0, 0.0), (0.14, 0.002), (0.28, 0.010), (0.40, 0.024), (0.49, 0.044)]
+            x, y, z = start
+            for (d0, c0), (d1, c1) in zip(curve, curve[1:]):
+                tip = d1 == 0.49
+                near = lambda d, c, h: (x, y + d * way, z + (c * bend + h) * lift)
+                part.plate("Cuerpo", [near(d0, c0, 0), near(d1, c1, 0.018 if tip else 0), near(d1, c1, 0.020 if tip else 0.022), near(d0, c0, 0.022)], 0.016, 1.0)
+                part.plate("Luz", [near(d0, c0, 0.021), near(d1, c1, 0.019 if tip else 0.021), near(d1, c1, 0.023 if tip else 0.032), near(d0, c0, 0.032)], 0.009, 1.0)
+
+        # En Defensa van plegadas hacia atrás; en Ataque se abren y el disparo sale entre las dos.
+        folded = Part("Forma1_Hojas", gun, p(ex, 0.050, gz))
+        for lift in (-1, 1):
+            katana(folded, p(ex + 0.008 * lift, 0.060, gz + 0.006 * lift), 1, lift, 0.25)
+        folded.tube("Metal", p(ex - 0.030, 0.062, gz), p(ex + 0.030, 0.062, gz), 0.024, 0.024, 8)
+        folded.build(col, 0)
+        rails = Part("Forma2_Hojas", gun, p(ex, -0.150, gz))
+        for lift in (-1, 1):
+            katana(rails, p(ex, -0.150, gz + 0.022 * lift), -1, lift)
+        for y in (-0.205, -0.290, -0.375):
+            for lift in (-1, 1):
+                rails.loft("Metal", [(p(ex, y, gz + 0.018 * lift), 0.017, 0.014), (p(ex, y, gz + 0.046 * lift), 0.015, 0.012)])
+            for side in (-1, 1):
+                rails.loft("Equipo", [(p(ex + 0.017 * side, y, gz - 0.040), 0.004, 0.009), (p(ex + 0.017 * side, y, gz + 0.040), 0.004, 0.009)])
+        rails.tube("Luz", p(ex, -0.258, gz), p(ex, -0.400, gz), 0.008, 0.004, 6)
+        rails.build(col, 0)
+        anchor("Ancla_Arma", col, fore, p(ex, -0.12, ez - 0.010), (0.98, 0.98, 0.98))
     anchor("Ancla_Armadura", col, torso, (0, 0, 0.78), (0.95, 1.08, 1.0))
+    sockets(col, torso, ((0, -0.160, 0.800), (0.95, 0.95, 0.95), (0, 0, 0)))
     return root
 
 
@@ -544,55 +771,98 @@ def build_fish():
     """Piraña: casi toda mandíbula. Nada en el aire con la cola y las aletas, y lleva el arma en un señuelo de pez abisal."""
     col, root = fresh("pirana")
     body = Part("Torso", root, (0, 0, 0.62))
-    body.loft("Cuerpo", [((0, -0.28, 0.72), 0.080, 0.075), ((0, -0.14, 0.71), 0.125, 0.165), ((0, 0.04, 0.67), 0.120, 0.200), ((0, 0.20, 0.63), 0.075, 0.130), ((0, 0.31, 0.62), 0.040, 0.060)], cut=0.7)
-    body.loft("Oscuro", [((0, -0.10, 0.50), 0.090, 0.060), ((0, 0.06, 0.47), 0.080, 0.050), ((0, 0.20, 0.52), 0.045, 0.040)])
-    for i, y in enumerate((-0.06, 0.05, 0.15)):
-        for s in (-1, 1):
-            body.plate("Metal", [(0.128 * s, y - 0.045, 0.76), (0.130 * s, y + 0.02, 0.78), (0.122 * s, y + 0.055, 0.67), (0.126 * s, y + 0.01, 0.56), (0.126 * s, y - 0.03, 0.60)], 0.014, 0.8)
+    # Lomo alto y hocico corto, con la garganta encendida.
+    body.loft("Cuerpo", [((0, -0.315, 0.745), 0.078, 0.048), ((0, -0.185, 0.750), 0.132, 0.125), ((0, -0.010, 0.705), 0.146, 0.212), ((0, 0.150, 0.660), 0.108, 0.176), ((0, 0.270, 0.630), 0.058, 0.098), ((0, 0.330, 0.620), 0.040, 0.056)], cut=0.7)
+    body.loft("Oscuro", [((0, -0.130, 0.560), 0.100, 0.085), ((0, 0.040, 0.490), 0.092, 0.050), ((0, 0.200, 0.520), 0.048, 0.040)])
+    body.tube("Luz", (0, -0.205, 0.620), (0, -0.222, 0.620), 0.050, 0.036, 8)
+    # Quilla del vientre, en placas.
+    for y, z in ((-0.020, 0.452), (0.070, 0.462), (0.155, 0.488)):
+        body.loft("Metal", [((0, y - 0.050, z), 0.050, 0.016), ((0, y + 0.045, z - 0.008), 0.034, 0.012)])
     for s in (-1, 1):
-        body.tube("Metal", (0.095 * s, -0.215, 0.765), (0.125 * s, -0.225, 0.772), 0.044, 0.040, 8)
-        body.tube("Luz", (0.118 * s, -0.223, 0.770), (0.135 * s, -0.228, 0.774), 0.027, 0.022, 8)
-    # Mandíbula superior con dientes.
-    body.loft("Oscuro", [((0, -0.22, 0.655), 0.095, 0.030), ((0, -0.345, 0.670), 0.060, 0.024)])
-    for i in range(6):
-        t = (i - 2.5) / 2.5
-        x, y = 0.082 * t, -0.355 + 0.10 * t * t
-        body.tube("Metal", (x, y, 0.665), (x, y - 0.012, 0.590), 0.016, 0.002, 5)
-    body.plate("Equipo", [(0, -0.04, 0.86), (0, 0.02, 1.05), (0, 0.07, 1.00), (0, 0.11, 1.04), (0, 0.17, 0.93), (0, 0.23, 0.95), (0, 0.24, 0.73)], 0.022, 0.86)
-    body.plate("Equipo", [(0, 0.10, 0.49), (0, 0.20, 0.33), (0, 0.25, 0.37), (0, 0.24, 0.53)], 0.020, 0.86)
+        p = mirror(s)
+        # Agallas encendidas detrás de la mandíbula.
+        for i in range(3):
+            y = -0.085 + i * 0.034
+            body.loft("Luz", [(p(0.139, y, 0.775 - i * 0.006), 0.012, 0.006), (p(0.146, y + 0.022, 0.690), 0.012, 0.007), (p(0.140, y + 0.004, 0.610 + i * 0.006), 0.012, 0.006)])
+        # Escamas superpuestas: cada fila pisa a la de atrás.
+        for i, (y, x, high) in enumerate(((0.215, 0.092, 0.082), (0.140, 0.119, 0.108), (0.060, 0.143, 0.126))):
+            z = 0.645 + 0.020 * i
+            body.plate("Metal" if i % 2 else "Cuerpo", [p(x, y - 0.040, z + high), p(x - 0.004, y + 0.020, z + high * 0.86), p(x - 0.016, y + 0.064, z), p(x - 0.004, y + 0.020, z - high * 0.86), p(x, y - 0.040, z - high)], 0.026, 0.86, axis=(1, 0.25 * s, 0))
+            body.loft("Equipo", [(p(x + 0.008, y - 0.022, z + high * 0.45), 0.010, 0.007), (p(x + 0.008, y - 0.022, z - high * 0.45), 0.010, 0.007)])
+        # Ojo hundido bajo una ceja filosa, que le da cara de enojo.
+        body.tube("Oscuro", p(0.090, -0.205, 0.782), p(0.138, -0.222, 0.784), 0.050, 0.046, 8)
+        body.tube("Luz", p(0.130, -0.219, 0.783), p(0.150, -0.226, 0.784), 0.032, 0.024, 8)
+        body.loft("Equipo", [(p(0.062, -0.330, 0.788), 0.016, 0.010), (p(0.126, -0.225, 0.826), 0.036, 0.016), (p(0.130, -0.110, 0.888), 0.026, 0.014), (p(0.104, -0.020, 0.912), 0.004, 0.004)])
+        # Labio superior.
+        body.loft("Metal", [(p(0.034, -0.350, 0.695), 0.034, 0.022), (p(0.092, -0.285, 0.690), 0.022, 0.024), (p(0.118, -0.150, 0.655), 0.016, 0.022)])
+        for x, y, z, long, r in ((0.020, -0.352, 0.685, 0.070, 0.018), (0.060, -0.336, 0.682, 0.108, 0.023), (0.092, -0.285, 0.676, 0.070, 0.019), (0.106, -0.232, 0.664, 0.056, 0.017), (0.114, -0.182, 0.650, 0.042, 0.015)):
+            body.tube("Cuerpo", p(x, y, z), p(x * 0.94, y - 0.008, z - long), r, 0.002, 4)
+    # Aleta del lomo: espinas de metal que atraviesan la membrana.
+    spines = [((0, -0.030, 0.890), (0, 0.030, 1.090)), ((0, 0.040, 0.880), (0, 0.120, 1.075)), ((0, 0.105, 0.845), (0, 0.200, 1.010)), ((0, 0.165, 0.800), (0, 0.265, 0.925)), ((0, 0.215, 0.755), (0, 0.310, 0.835))]
+    for i, (low, high) in enumerate(spines):
+        body.tube("Metal", low, high, 0.016, 0.003, 6)
+        if i:
+            before, top = spines[i - 1]
+            dip = Vector(top).lerp(Vector(high), 0.5) - Vector((0, 0.012, 0.055))
+            body.plate("Equipo", [before, Vector(before).lerp(Vector(top), 0.88), dip, Vector(low).lerp(Vector(high), 0.88), low], 0.016, 0.92)
+    # Aleta de abajo.
+    body.plate("Equipo", [(0, 0.120, 0.480), (0, 0.185, 0.330), (0, 0.225, 0.395), (0, 0.270, 0.350), (0, 0.270, 0.540)], 0.018, 0.88)
     body = body.build(col)
+
+    # Mandíbula de abajo: más ancha que la de arriba, con bisagras a la vista y colmillos que sobresalen.
     jaw = Part("Cabeza", body, (0, -0.12, 0.56))
-    jaw.loft("Cuerpo", [((0, -0.10, 0.535), 0.085, 0.045), ((0, -0.24, 0.500), 0.092, 0.042), ((0, -0.385, 0.525), 0.055, 0.030)])
-    for i in range(7):
-        t = (i - 3) / 3
-        x, y = 0.080 * t, -0.390 + 0.13 * t * t
-        jaw.tube("Metal", (x, y, 0.535), (x, y - 0.010, 0.625), 0.017, 0.002, 5)
-    jaw.loft("Equipo", [((0, -0.18, 0.464), 0.040, 0.008), ((0, -0.33, 0.482), 0.030, 0.008)])
+    jaw.loft("Cuerpo", [((0, -0.090, 0.545), 0.108, 0.050), ((0, -0.230, 0.500), 0.120, 0.046), ((0, -0.345, 0.505), 0.092, 0.042), ((0, -0.410, 0.530), 0.050, 0.026)])
+    jaw.loft("Oscuro", [((0, -0.150, 0.562), 0.080, 0.014), ((0, -0.370, 0.552), 0.052, 0.012)])
+    jaw.loft("Equipo", [((0, -0.150, 0.468), 0.052, 0.016), ((0, -0.300, 0.456), 0.056, 0.014), ((0, -0.415, 0.500), 0.026, 0.014)])
+    for s in (-1, 1):
+        p = mirror(s)
+        jaw.tube("Metal", p(0.085, -0.120, 0.575), p(0.148, -0.120, 0.575), 0.050, 0.044, 8)
+        jaw.tube("Luz", p(0.144, -0.120, 0.575), p(0.156, -0.120, 0.575), 0.020, 0.016, 8)
+        for x, y, z, long, r in ((0.024, -0.420, 0.545, 0.075, 0.018), (0.066, -0.385, 0.540, 0.125, 0.024), (0.096, -0.325, 0.535, 0.080, 0.020), (0.112, -0.262, 0.535, 0.072, 0.018), (0.116, -0.205, 0.540, 0.058, 0.016)):
+            jaw.tube("Cuerpo", p(x, y, z), p(x * 0.98, y - 0.012, z + long), r, 0.002, 4)
+        # Púas del mentón.
+        jaw.loft("Metal", [(p(0.070, -0.340, 0.475), 0.016, 0.018), (p(0.086, -0.375, 0.420), 0.002, 0.002)])
     jaw.build(col)
+
+    # Cola en dos tramos, con aleta en medialuna.
     tail = Part("Cola", body, (0, 0.30, 0.62))
-    tail.tube("Metal", (0, 0.28, 0.62), (0, 0.37, 0.62), 0.036, 0.026, 8)
-    tail.plate("Cuerpo", [(0, 0.35, 0.655), (0, 0.50, 0.86), (0, 0.56, 0.84), (0, 0.46, 0.62), (0, 0.55, 0.42), (0, 0.49, 0.40), (0, 0.35, 0.585)], 0.024, 0.86)
-    tail.loft("Luz", [((0, 0.375, 0.62), 0.016, 0.012), ((0, 0.445, 0.62), 0.016, 0.008)])
+    tail.tube("Oscuro", (0, 0.290, 0.620), (0, 0.450, 0.620), 0.040, 0.026, 8)
+    for y, r in ((0.350, 0.054), (0.400, 0.044)):
+        tail.tube("Cuerpo", (0, y - 0.016, 0.620), (0, y + 0.018, 0.620), r, r * 0.84, 8)
+    for s in (-1, 1):
+        z = lambda d: 0.620 + d * s
+        tail.plate("Cuerpo", [(0, 0.415, z(0.006)), (0, 0.420, z(0.040)), (0, 0.500, z(0.190)), (0, 0.610, z(0.290)), (0, 0.555, z(0.150)), (0, 0.520, z(0.006))], 0.026, 0.88)
+        tail.plate("Equipo", [(0, 0.515, z(0.020)), (0, 0.548, z(0.140)), (0, 0.605, z(0.270)), (0, 0.600, z(0.170)), (0, 0.630, z(0.150)), (0, 0.570, z(0.090)), (0, 0.585, z(0.055))], 0.014, 0.92)
+        tail.tube("Metal", (0, 0.420, z(0.020)), (0, 0.565, z(0.225)), 0.017, 0.004, 6)
+    tail.loft("Luz", [((0, 0.440, 0.62), 0.020, 0.010), ((0, 0.505, 0.62), 0.018, 0.006)])
     tail.build(col)
+
     for s, tag in SIDES:
         p = mirror(s)
+        # Aleta de cuchillas, con tres espinas.
         fin = Part("Ala_" + tag, body, p(0.12, -0.02, 0.56))
-        fin.tube("Metal", p(0.09, -0.02, 0.57), p(0.16, -0.02, 0.55), 0.034, 0.028, 8)
-        fin.plate("Equipo", [p(0.13, -0.08, 0.555), p(0.32, 0.03, 0.50), p(0.34, 0.12, 0.49), p(0.24, 0.10, 0.52), p(0.14, 0.06, 0.55)], 0.020, 0.88, axis=(0.3 * s, 0, 1))
+        fin.tube("Metal", p(0.090, -0.015, 0.570), p(0.172, -0.015, 0.548), 0.040, 0.032, 8)
+        fin.plate("Equipo", [p(0.150, -0.070, 0.552), p(0.270, -0.030, 0.522), p(0.375, 0.070, 0.490), p(0.310, 0.070, 0.508), p(0.330, 0.150, 0.500), p(0.255, 0.105, 0.522), p(0.240, 0.165, 0.524), p(0.155, 0.050, 0.550)], 0.018, 0.90, axis=(0.3 * s, 0, 1))
+        for x, y, z in ((0.385, 0.080, 0.488), (0.336, 0.160, 0.499), (0.244, 0.176, 0.524)):
+            fin.tube("Metal", p(0.160, -0.020, 0.556), p(x, y, z + 0.004), 0.014, 0.003, 6)
         fin.build(col)
         pod = Part("Pie_" + tag, body, p(0.085, 0.02, 0.46))
-        pod.tube("Oscuro", p(0.06, 0.02, 0.50), p(0.110, 0.0, 0.315), 0.024)
+        pod.tube("Oscuro", p(0.06, 0.02, 0.50), p(0.110, 0.0, 0.330), 0.026)
+        pod.tube("Metal", p(0.074, 0.014, 0.450), p(0.090, 0.008, 0.396), 0.036, 0.034, 8)
         pod = pod.build(col)
+        # De serie: turbina de panza con aleta.
         shoe = Part("Pierna_serie_" + tag, pod, p(0.110, 0.02, 0.34))
-        shoe.loft("Cuerpo", [(p(0.110, -0.10, 0.34), 0.020, 0.018), (p(0.112, 0.00, 0.335), 0.034, 0.034), (p(0.110, 0.13, 0.345), 0.022, 0.022)])
-        shoe.tube("Luz", p(0.110, 0.125, 0.345), p(0.110, 0.140, 0.346), 0.016, 0.014, 8)
+        shoe.loft("Cuerpo", [(p(0.110, -0.135, 0.330), 0.012, 0.012), (p(0.112, -0.040, 0.335), 0.040, 0.040), (p(0.110, 0.090, 0.340), 0.032, 0.032)])
+        shoe.tube("Metal", p(0.110, 0.080, 0.340), p(0.110, 0.130, 0.342), 0.034, 0.038, 8)
+        shoe.tube("Luz", p(0.110, 0.122, 0.342), p(0.110, 0.140, 0.343), 0.026, 0.020, 8)
+        shoe.plate("Equipo", [p(0.140, -0.040, 0.335), p(0.225, 0.070, 0.285), p(0.215, 0.115, 0.290), p(0.135, 0.060, 0.338)], 0.014, 0.88, axis=(0.5 * s, 0, 1))
         shoe.build(col)
         anchor("Ancla_Pierna_" + tag, col, pod, p(0.110, 0.0, 0.345), (0.80, 0.85, 0.80))
     # Señuelo de pez abisal: una caña que nace en la frente y se curva hacia adelante. La luz de la punta es el arma de serie;
     # las demás armas la reemplazan y queda encendida la caña.
-    path = [(-0.125, 0.850), (-0.075, 0.960), (-0.070, 1.065), (-0.120, 1.140), (-0.195, 1.145), (-0.255, 1.095)]
+    path = [(-0.125, 0.880), (-0.080, 0.975), (-0.070, 1.065), (-0.120, 1.140), (-0.195, 1.145), (-0.255, 1.095)]
     rod = Part("Brazo_D", body, (0, -0.125, 0.850))
-    rod.tube("Metal", (0, -0.140, 0.815), (0, -0.115, 0.880), 0.040, 0.026, 8)
+    rod.tube("Metal", (0, -0.150, 0.840), (0, -0.115, 0.905), 0.052, 0.030, 8)
     for i, ((y0, z0), (y1, z1)) in enumerate(zip(path, path[1:])):
         r = 0.022 - i * 0.002
         rod.tube("Oscuro", (0, y0, z0), (0, y1, z1), r, r - 0.002, 8)
@@ -616,7 +886,7 @@ def build_fish():
     anchor("Ancla_Arma", col, rod, (0, -0.320, 1.080), (0.75, 0.75, 0.75))
     anchor("Ancla_Armadura", col, body, (0, 0.03, 0.70), (0.66, 1.30, 0.85))
     # El peto es una frente blindada y las hombreras, escamas a los lados de la aleta.
-    sockets(col, body, ((0, -0.205, 0.835), (0.66, 0.70, 0.62), (-62, 0, 0)), ((0.110, 0.05, 0.800), (0.68, 0.95, 0.72), (0, 28, 0)), ((0, 0.150, 0.790), (0.58, 0.58, 0.58), (72, 0, 0)))
+    sockets(col, body, ((0, -0.215, 0.862), (0.66, 0.70, 0.62), (-62, 0, 0)), ((0.130, 0.05, 0.815), (0.68, 0.95, 0.72), (0, 28, 0)), ((0, 0.150, 0.812), (0.58, 0.58, 0.58), (72, 0, 0)))
     return root
 
 
@@ -862,71 +1132,184 @@ def build_orbit():
 
 
 def build_echo():
-    """Eco: retacón y casi todo boca, con un parlante en la garganta y dos orejas anchas que son bocinas."""
+    """Eco: guardián de templo en cuatro patas cuyo cuerpo es una campana ancestral. Muerde y dispara con el parlante de la
+    garganta, oye con dos bocinas de gramófono y su cola es el mazo que lo hace sonar. La boca se modela abierta: Unity la cierra."""
     col, root = fresh("eco")
-    hips = Part("Cadera", root, (0, 0, 0.35))
-    hips.loft("Oscuro", [((0, 0, 0.28), 0.080, 0.070), ((0, 0, 0.35), 0.150, 0.115), ((0, 0, 0.42), 0.140, 0.110)])
-    hips = hips.build(col)
-    legs(col, hips, 0.115, 0.39, 1.30, 0.045, fit=(-0.010, 0.170, (1.20, 1.10, 0.68)))
-    torso = Part("Torso", hips, (0, 0, 0.40))
-    torso.loft("Cuerpo", [((0, 0, 0.36), 0.150, 0.125), ((0, 0, 0.46), 0.225, 0.180), ((0, 0, 0.60), 0.245, 0.195), ((0, 0.01, 0.73), 0.225, 0.170)], cut=0.7)
-    # Franjas en la panza, como ondas que bajan.
-    for z, w, d in ((0.465, 0.231, 0.185), (0.540, 0.243, 0.194)):
-        torso.loft("Equipo", [((0, 0, z), w, d), ((0, 0, z + 0.028), w + 0.004, d + 0.004)], cut=0.7)
-    # Mandíbula: una pala ancha con colmillos.
-    torso.loft("Cuerpo", [((0, 0.06, 0.715), 0.235, 0.050), ((0, -0.13, 0.705), 0.270, 0.058), ((0, -0.300, 0.720), 0.215, 0.042)])
-    torso.loft("Oscuro", [((0, 0.02, 0.758), 0.205, 0.014), ((0, -0.255, 0.762), 0.180, 0.010)])
-    for i in range(6):
-        k = (i - 2.5) / 2.5
-        big = abs(k) > 0.9
-        x, y = 0.195 * k, -0.300 + 0.060 * k * k
-        torso.tube("Metal", (x, y, 0.735), (x * 1.02, y - 0.012, 0.890 if big else 0.805), 0.030 if big else 0.021, 0.004, 5)
-    # Garganta: el parlante principal, a la vista con la boca abierta.
-    torso.loft("Oscuro", [((0, 0.085, 0.720), 0.195, 0.085), ((0, 0.085, 1.040), 0.195, 0.085)])
-    for r, y0, y1, mat in ((0.128, 0.02, -0.040, "Metal"), (0.104, -0.02, -0.050, "Luz"), (0.090, -0.03, -0.058, "Oscuro"), (0.062, -0.04, -0.064, "Equipo"), (0.040, -0.05, -0.082, "Luz")):
-        torso.tube(mat, (0, y0, 0.892), (0, y1, 0.892), r, r * 0.94, 16)
-    torso = torso.build(col)
+    profile = [(0.385, 0.318), (0.405, 0.338), (0.445, 0.336), (0.490, 0.300), (0.620, 0.272), (0.780, 0.250), (0.880, 0.214), (0.950, 0.150), (0.985, 0.070)]
+    axis = Vector((0, 0.080, 0))
 
-    head = Part("Cabeza", torso, (0, 0.09, 0.89))
-    head.loft("Cuerpo", [((0, 0.180, 0.78), 0.165, 0.035), ((0, 0.200, 0.94), 0.200, 0.045), ((0, 0.160, 1.10), 0.180, 0.055)])
-    head.loft("Cuerpo", [((0, 0.200, 1.085), 0.160, 0.070), ((0, 0.030, 1.110), 0.245, 0.092), ((0, -0.170, 1.095), 0.240, 0.078), ((0, -0.300, 1.060), 0.185, 0.045)], cut=0.5)
-    head.loft("Oscuro", [((0, 0.02, 1.018), 0.200, 0.014), ((0, -0.265, 1.014), 0.165, 0.012)])
-    head.loft("Equipo", [((0, 0.120, 1.194), 0.034, 0.012), ((0, -0.070, 1.200), 0.044, 0.012), ((0, -0.225, 1.156), 0.022, 0.012)])
-    for i in range(4):
-        k = (i - 1.5) / 1.5
-        x, y = 0.150 * k, -0.295 + 0.035 * k * k
-        head.tube("Metal", (x, y, 1.025), (x, y - 0.006, 0.945), 0.023, 0.004, 5)
+    def radius(z):
+        for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+            if z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return profile[-1][1]
+
+    def skin(turn, z, out=0.0):
+        """Punto sobre la campana: turn en vueltas, desde el frente."""
+        r = radius(z) * 0.985 + out
+        return axis + Vector((sin(tau * turn) * r, -cos(tau * turn) * r, z))
+
+    def speaker(part, at, way, r, lit=False):
+        at, way = Vector(at), Vector(way).normalized()
+        for k, d0, d1, mat in ((1.0, -0.30, 0.16, "Metal"), (0.84, 0.0, 0.20, "Oscuro"), (0.66, 0.0, 0.26, "Equipo"), (0.48, 0.0, 0.30, "Oscuro"), (0.28, 0.0, 0.42, "Luz")):
+            part.tube(mat, at + way * r * d0, at + way * r * d1, r * k, r * k * 0.94, 14)
+
+    body = Part("Torso", root, (0, 0.080, 0.520))
+    for i, ((z0, r0), (z1, r1)) in enumerate(zip(profile, profile[1:])):
+        body.tube("Chatarra" if i == 0 else "Cuerpo", axis + Vector((0, 0, z0)), axis + Vector((0, 0, z1)), r0, r1, 16)
+    # Boca de abajo, oscura, y fajas alrededor.
+    body.tube("Oscuro", axis + Vector((0, 0, 0.375)), axis + Vector((0, 0, 0.400)), 0.290, 0.300, 16)
+    for z, high, mat in ((0.500, 0.026, "Equipo"), (0.640, 0.012, "Metal"), (0.820, 0.022, "Equipo")):
+        body.tube(mat, axis + Vector((0, 0, z)), axis + Vector((0, 0, z + high)), radius(z) + 0.010, radius(z + high) + 0.010, 16)
+    # Paneles con tachones, como los de las campanas antiguas, y runas apagadas debajo.
+    for turn in (0.18, 0.32, 0.50, 0.68, 0.82):
+        for side in (-0.052, 0.052):
+            body.loft("Metal", [(skin(turn + side, 0.530), 0.010, 0.008), (skin(turn + side, 0.815), 0.010, 0.008)])
+        for z in (0.690, 0.735, 0.780):
+            for k in (-0.026, 0, 0.026):
+                at = skin(turn + k, z)
+                way = (skin(turn + k, z, 0.1) - at).normalized()
+                body.tube("Chatarra", at - way * 0.004, at + way * 0.022, 0.012, 0.007, 6)
+        body.loft("Oscuro", [(skin(turn, 0.548), 0.034, 0.006), (skin(turn, 0.622), 0.030, 0.006)], side=(cos(tau * turn), sin(tau * turn), 0))
+    # Asa de arriba, con viga.
+    for i in range(8):
+        a, b = tau * (i / 8 * 0.5 - 0.25), tau * ((i + 1) / 8 * 0.5 - 0.25)
+        spot = lambda t: axis + Vector((sin(t) * 0.085, 0, 0.965 + cos(t) * 0.095))
+        body.tube("Metal", spot(a), spot(b), 0.024, 0.024, 8)
+    body.tube("Chatarra", axis + Vector((0, -0.030, 1.062)), axis + Vector((0, 0.030, 1.062)), 0.030, 0.030, 8)
+    # Cuello.
+    body.tube("Metal", (0, -0.140, 0.690), (0, -0.215, 0.700), 0.150, 0.138, 12)
+    body.tube("Oscuro", (0, -0.200, 0.700), (0, -0.270, 0.705), 0.118, 0.110, 12)
+    body = body.build(col)
+
+    # Los turnos en que repite, la campana se enciende: runas, faja y bocinas.
+    glow = Part("Forma2_Runas", body, axis + Vector((0, 0, 0.560)))
+    glow.tube("Luz", axis + Vector((0, 0, 0.424)), axis + Vector((0, 0, 0.440)), 0.348, 0.348, 16)
+    glow.tube("Luz", axis + Vector((0, 0, 0.848)), axis + Vector((0, 0, 0.860)), radius(0.848) + 0.016, radius(0.860) + 0.016, 16)
+    for turn in (0.18, 0.32, 0.50, 0.68, 0.82):
+        side = (cos(tau * turn), sin(tau * turn), 0)
+        glow.loft("Luz", [(skin(turn, 0.550, 0.010), 0.006, 0.006), (skin(turn, 0.622, 0.010), 0.006, 0.006)], side=side)
+        for z in (0.562, 0.586, 0.610):
+            glow.loft("Luz", [(skin(turn - 0.016, z, 0.010), 0.005, 0.005), (skin(turn + 0.016, z, 0.010), 0.005, 0.005)], side=(0, 0, 1))
+    glow.build(col, 0)
+
+    # Badajo colgando adentro.
+    clapper = Part("Tentaculo_Badajo", body, (0, 0.080, 0.420))
+    clapper.tube("Metal", (0, 0.080, 0.430), (0, 0.080, 0.300), 0.018, 0.022, 8)
+    clapper.tube("Chatarra", (0, 0.080, 0.310), (0, 0.080, 0.255), 0.036, 0.058, 10)
+    clapper.tube("Chatarra", (0, 0.080, 0.255), (0, 0.080, 0.215), 0.058, 0.030, 10)
+    clapper.build(col)
+
+    # Cabeza de perro guardián: hocico ancho, ceño y colmillos.
+    head = Part("Cabeza", body, (0, -0.220, 0.710))
+    head.loft("Cuerpo", [((0, -0.190, 0.812), 0.150, 0.070), ((0, -0.300, 0.836), 0.176, 0.086), ((0, -0.420, 0.810), 0.158, 0.066), ((0, -0.520, 0.785), 0.118, 0.044)], cut=0.5)
+    head.loft("Oscuro", [((0, -0.200, 0.752), 0.128, 0.024), ((0, -0.500, 0.742), 0.098, 0.014)])
+    head.loft("Metal", [((0, -0.505, 0.826), 0.050, 0.018), ((0, -0.548, 0.806), 0.044, 0.024)])
+    head.loft("Equipo", [((0, -0.200, 0.896), 0.030, 0.012), ((0, -0.320, 0.922), 0.044, 0.014), ((0, -0.440, 0.872), 0.024, 0.012)])
+    head.tube("Chatarra", (0, -0.352, 0.900), (0, -0.366, 0.934), 0.030, 0.022, 8)
     for s in (-1, 1):
         p = mirror(s)
-        # Bisagras de la boca.
-        head.tube("Metal", p(0.195, 0.09, 0.89), p(0.255, 0.09, 0.89), 0.074, 0.064, 10)
-        head.tube("Equipo", p(0.250, 0.09, 0.89), p(0.264, 0.09, 0.89), 0.040, 0.036, 10)
-        # Ojos chicos y ceño marcado.
-        head.loft("Oscuro", [(p(0.045, -0.272, 1.100), 0.022, 0.016), (p(0.165, -0.230, 1.126), 0.030, 0.016)], side=(0, 0, 1))
-        head.loft("Luz", [(p(0.060, -0.286, 1.100), 0.013, 0.012), (p(0.145, -0.254, 1.120), 0.020, 0.012)], side=(0, 0, 1))
-        head.loft("Cuerpo", [(p(0.020, -0.300, 1.118), 0.014, 0.022), (p(0.185, -0.235, 1.176), 0.018, 0.024)], side=(0, 0, 1))
+        head.tube("Metal", p(0.120, -0.235, 0.690), p(0.186, -0.235, 0.690), 0.062, 0.054, 10)
+        head.tube("Equipo", p(0.182, -0.235, 0.690), p(0.194, -0.235, 0.690), 0.032, 0.028, 10)
+        # Ojos hundidos bajo cejas gruesas, y rulos de piedra en las mejillas.
+        head.loft("Oscuro", [(p(0.052, -0.458, 0.848), 0.032, 0.020), (p(0.146, -0.396, 0.866), 0.038, 0.020)], side=(0, 0, 1))
+        head.loft("Luz", [(p(0.066, -0.474, 0.844), 0.016, 0.014), (p(0.142, -0.420, 0.862), 0.025, 0.014)], side=(0, 0, 1))
+        head.loft("Equipo", [(p(0.030, -0.478, 0.874), 0.012, 0.020), (p(0.110, -0.420, 0.922), 0.018, 0.026), (p(0.184, -0.330, 0.962), 0.009, 0.013)], side=(0, 0, 1))
+        for y, z, r in ((-0.300, 0.780, 0.044), (-0.225, 0.800, 0.052)):
+            head.tube("Cuerpo", p(0.140, y, z), p(0.192, y, z), r, r * 0.86, 8)
+            head.tube("Metal", p(0.188, y, z), p(0.200, y, z), r * 0.45, r * 0.36, 8)
+        for x, y, long, r in ((0.030, -0.522, 0.040, 0.014), (0.086, -0.508, 0.096, 0.022), (0.112, -0.440, 0.044, 0.016), (0.126, -0.380, 0.040, 0.015)):
+            head.tube("Metal", p(x, y, 0.752), p(x, y - 0.006, 0.752 - long), r, 0.002, 5)
     head = head.build(col)
+
+    # Mandíbula, dibujada abierta: gira sobre la bisagra.
+    hinge, open_by = Vector((0, -0.235, 0.690)), radians(25)
+
+    def drop(x, y, z):
+        d = Vector((0, y, z)) - hinge
+        return Vector((x, hinge.y + d.y * cos(open_by) - d.z * sin(open_by), hinge.z + d.y * sin(open_by) + d.z * cos(open_by)))
+
+    jaw = Part("Mandibula", head, hinge)
+    jaw.loft("Cuerpo", [(drop(0, -0.215, 0.655), 0.128, 0.040), (drop(0, -0.360, 0.640), 0.146, 0.046), (drop(0, -0.505, 0.665), 0.108, 0.034)], cut=0.5)
+    jaw.loft("Oscuro", [(drop(0, -0.230, 0.698), 0.104, 0.010), (drop(0, -0.480, 0.698), 0.084, 0.010)])
+    jaw.loft("Equipo", [(drop(0, -0.300, 0.598), 0.050, 0.010), (drop(0, -0.480, 0.628), 0.036, 0.010)])
+    # Barba de placas, de guardián de templo.
+    for x, long in ((-0.052, 0.050), (0, 0.075), (0.052, 0.050)):
+        jaw.loft("Chatarra", [(drop(x, -0.490, 0.645), 0.022, 0.014), (drop(x * 0.9, -0.505, 0.645 - long), 0.010, 0.008)])
+    for s in (-1, 1):
+        for x, y, long, r in ((0.030, -0.505, 0.036, 0.014), (0.064, -0.498, 0.066, 0.019), (0.108, -0.425, 0.040, 0.015), (0.122, -0.365, 0.036, 0.014)):
+            jaw.tube("Metal", drop(x * s, y, 0.688), drop(x * s, y - 0.006, 0.688 + long), r, 0.002, 5)
+    jaw.build(col)
+
+    # De serie: el parlante de la garganta.
+    gun = Part("Arma_serie", head, (0, -0.300, 0.685))
+    speaker(gun, (0, -0.305, 0.682), (0, -1, -0.12), 0.078)
+    gun.tube("Luz", (0, -0.330, 0.679), (0, -0.342, 0.677), 0.074, 0.070, 14)
+    gun.build(col)
+    anchor("Ancla_Arma", col, head, (0, -0.385, 0.672), (0.78, 0.78, 0.78))
+    # El mortero apunta al cielo: se acuesta para que el tubo salga por la boca y no por el hocico.
+    anchor("Lugar_mortero_nova", col, head, (0, -0.440, 0.625), (0.78, 0.78, 0.78), (42, 0, 0))
 
     for s, tag in SIDES:
         p = mirror(s)
-        # Oreja: un bloque que se ensancha hacia arriba, con la bocina en la cara de adelante.
-        horn = Part("Bocina_" + tag, head, p(0.150, 0.05, 1.130))
-        horn.loft("Oscuro", [(p(0.140, 0.05, 1.090), 0.060, 0.055), (p(0.190, 0.05, 1.215), 0.066, 0.058)])
-        horn.loft("Cuerpo", [(p(0.172, 0.05, 1.170), 0.078, 0.068), (p(0.235, 0.05, 1.300), 0.140, 0.088), (p(0.275, 0.05, 1.400), 0.150, 0.092), (p(0.310, 0.05, 1.500), 0.115, 0.070)], cut=0.6)
-        horn.loft("Equipo", [(p(0.304, 0.05, 1.485), 0.090, 0.076), (p(0.316, 0.05, 1.518), 0.078, 0.060)], cut=0.6)
-        for r, y0, y1, mat in ((0.122, -0.030, -0.066, "Metal"), (0.102, -0.050, -0.072, "Oscuro"), (0.080, -0.060, -0.078, "Equipo"), (0.060, -0.070, -0.083, "Oscuro"), (0.036, -0.075, -0.098, "Luz")):
-            horn.tube(mat, p(0.258, y0, 1.365), p(0.258, y1, 1.365), r, r * 0.95, 14)
-        horn.build(col)
+        # Orejas: bocinas de gramófono que salen de la nuca y se abren al frente.
+        path = [p(0.120, -0.235, 0.870), p(0.185, -0.175, 0.960), p(0.232, -0.170, 1.060), p(0.255, -0.215, 1.130)]
+        horn = Part("Bocina_" + tag, head, path[0])
+        for i, (a, b) in enumerate(zip(path, path[1:])):
+            horn.tube("Metal" if i == 1 else "Oscuro", a, b, 0.034 + i * 0.004, 0.038 + i * 0.004, 8)
+        start, way = Vector(path[-1]), Vector((0.18 * s, -1, 0.14)).normalized()
+        flare = [(-0.020, 0.044), (0.050, 0.062), (0.105, 0.098), (0.140, 0.148)]
+        for (d0, r0), (d1, r1) in zip(flare, flare[1:]):
+            horn.tube("Cuerpo", start + way * d0, start + way * d1, r0, r1, 10)
+        horn.tube("Chatarra", start + way * 0.134, start + way * 0.152, 0.154, 0.154, 10)
+        horn.tube("Oscuro", start + way * 0.146, start + way * 0.156, 0.136, 0.130, 10)
+        horn.tube("Equipo", start + way * 0.150, start + way * 0.164, 0.094, 0.084, 10)
+        horn.tube("Oscuro", start + way * 0.158, start + way * 0.168, 0.066, 0.060, 10)
+        horn.tube("Luz", start + way * 0.160, start + way * 0.186, 0.036, 0.026, 10)
+        horn = horn.build(col)
+        ring = Part("Forma2_Oreja_" + tag, horn, start + way * 0.160)
+        ring.tube("Luz", start + way * 0.152, start + way * 0.162, 0.128, 0.122, 10)
+        ring.tube("Oscuro", start + way * 0.154, start + way * 0.165, 0.108, 0.104, 10)
+        ring.tube("Luz", start + way * 0.156, start + way * 0.170, 0.088, 0.060, 10)
+        ring.build(col, 0)
 
-    made = arms(col, torso, 0.255, 0.640, 1.05, 0.150)
-    _, fore, p, ex, z = made["I"]
-    for dx in (-0.026, 0, 0.026):
-        claw = Part("Garra", fore, p(ex + dx, -0.20, z - 0.030))
-        claw.tube("Metal", p(ex + dx, -0.200, z - 0.030), p(ex + dx * 1.5, -0.285, z - 0.050), 0.014, 0.003, 5)
-        claw.build(col)
-    anchor("Ancla_Armadura", col, torso, (0, 0, 0.56), (1.10, 1.25, 0.80))
-    # El peto va en la panza, para no tapar la boca.
-    sockets(col, torso, ((0, -0.225, 0.530), (1.05, 0.95, 0.66), (0, 0, 0)), ((0.325, 0.0, 0.700), (0.80, 0.85, 0.72), (0, 14, 0)), ((0, 0.215, 0.640), (0.95, 0.95, 0.90), (0, 0, 0)))
+        for y, end, rear in ((-0.130, "A", 0), (0.290, "T", 1)):
+            # Patas cortas y gruesas, con un parlante al costado de cada pie.
+            leg = Part(f"Pata_{end}{tag}", body, p(0.250, y, 0.500))
+            lean = 0.030 if rear else -0.030
+            leg.tube("Metal", p(0.200, y, 0.500), p(0.318, y, 0.500), 0.078, 0.070, 10)
+            leg.tube("Chatarra", p(0.314, y, 0.500), p(0.328, y, 0.500), 0.036, 0.030, 8)
+            leg.loft("Oscuro", [(p(0.262, y, 0.480), 0.044, 0.056), (p(0.292, y + lean, 0.250), 0.040, 0.048), (p(0.296, y + lean, 0.110), 0.046, 0.054)])
+            leg.loft("Cuerpo", [(p(0.284, y, 0.590), 0.036, 0.060), (p(0.304, y, 0.490), 0.058, 0.094), (p(0.304, y + lean * 0.6, 0.350), 0.050, 0.074)], cut=0.5)
+            leg.loft("Equipo", [(p(0.304, y + lean * 0.6, 0.342), 0.054, 0.078), (p(0.304, y + lean * 0.7, 0.318), 0.054, 0.078)], cut=0.5)
+            leg.loft("Cuerpo", [(p(0.298, y + lean, 0.205), 0.052, 0.064), (p(0.300, y + lean, 0.110), 0.070, 0.090), (p(0.300, y + lean - 0.008, 0.020), 0.082, 0.108)], cut=0.4)
+            for dx in (-0.046, 0, 0.046):
+                leg.loft("Metal", [(p(0.300 + dx, y + lean - 0.085, 0.046), 0.020, 0.030), (p(0.300 + dx, y + lean - 0.140, 0.018), 0.015, 0.016)])
+            leg = leg.build(col)
+            foot = Part(f"Bocina_Pie_{end}{tag}", leg, p(0.366, y + lean, 0.098))
+            speaker(foot, p(0.368, y + lean, 0.098), (s, 0, 0.08), 0.070)
+            foot = foot.build(col)
+            lamp = Part(f"Forma2_Pie_{end}{tag}", foot, p(0.380, y + lean, 0.098))
+            lamp.tube("Luz", p(0.378, y + lean, 0.098), p(0.388, y + lean, 0.099), 0.066, 0.062, 14)
+            lamp.tube("Oscuro", p(0.380, y + lean, 0.098), p(0.391, y + lean, 0.099), 0.050, 0.048, 14)
+            lamp.tube("Luz", p(0.382, y + lean, 0.098), p(0.400, y + lean, 0.100), 0.034, 0.024, 14)
+            lamp.build(col, 0)
+            anchor("Ancla_Pierna_" + ("T" if rear else "") + tag, col, leg, p(0.298, y + lean, 0.215), (1.12, 1.05, 0.82))
+
+    # Cola: una viga articulada con el mazo que golpea la campana.
+    path = [(0.385, 0.560), (0.500, 0.590), (0.580, 0.680), (0.590, 0.800)]
+    tail = Part("Cola", body, (0, 0.385, 0.560))
+    for (y0, z0), (y1, z1) in zip(path, path[1:]):
+        tail.tube("Oscuro", (0, y0, z0), (0, y1, z1), 0.030, 0.028, 8)
+        tail.tube("Metal", (-0.044, y0, z0), (0.044, y0, z0), 0.038, 0.038, 8)
+    tail.tube("Cuerpo", (0, 0.480, 0.830), (0, 0.690, 0.830), 0.062, 0.062, 10)
+    for y in (0.484, 0.664):
+        tail.tube("Chatarra", (0, y, 0.830), (0, y + 0.022, 0.830), 0.072, 0.072, 10)
+    tail.tube("Equipo", (0, 0.570, 0.830), (0, 0.600, 0.830), 0.068, 0.068, 10)
+    tail.build(col)
+    anchor("Ancla_Armadura", col, body, (0, 0.080, 0.620), (1.0, 1.4, 0.9))
+    # El peto protege la garganta por debajo, las hombreras van en los flancos y la espalda sobre el lomo.
+    sockets(col, body, ((0, -0.262, 0.500), (0.80, 0.80, 0.66), (14, 0, 0)), ((0.262, 0.080, 0.770), (0.85, 1.10, 0.90), (0, 16, 0)), ((0, 0.290, 0.850), (0.85, 0.85, 0.80), (38, 0, 0)))
     return root
 
 

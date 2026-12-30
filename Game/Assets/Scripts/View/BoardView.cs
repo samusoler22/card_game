@@ -114,7 +114,7 @@ namespace CardGame.View
                 view.MaxHp = unit.MaxHp;
                 view.Root.position = World(unit.Cell);
                 view.Animator.Submerged = unit.Sum(SupportEffect.Submerged) > 0;
-                view.Animator.Second = Stats.SecondForm(state, unit);
+                view.Animator.Second = Stats.SecondForm(state, unit) || Stats.Echoes(state, unit);
                 if (!unit.IsMain) continue;
                 for (int slot = 0; slot < 3; slot++) Wear(view, (Slot)slot, state.Players[unit.Owner].Equipped[slot]);
                 view.Animator.Face(World(state.MainOf(1 - unit.Owner).Cell) - view.Root.position);
@@ -165,6 +165,7 @@ namespace CardGame.View
             var anchors = slot == Slot.Armor ? new List<string> { prefix } : view.Animator.PartsNamed(prefix);
             if (slot == Slot.Weapon) anchors.RemoveAll(name => name.StartsWith("Ancla_Armadura"));
             if (slot == Slot.Armor && view.Animator.Part(prefix + UnitAnimator.SecondBody) != null) anchors.Add(prefix + UnitAnimator.SecondBody);
+            if (view.Animator.Part(UnitAnimator.OwnSpot + pieceId) != null) anchors = new List<string> { UnitAnimator.OwnSpot + pieceId };
             if (pieceId != null)
                 foreach (var name in anchors)
                     if (view.Animator.Part(name) is Transform anchor && Model(pieceId, anchor, view.Owner, _painter.LiveryOf(view.DefId, view.Owner)) is GameObject piece)

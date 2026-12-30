@@ -40,7 +40,7 @@ namespace CardGame.View
             ["ariete"] = new Shot { Theme = Hex("C9483B"), Motif = Motif.Streaks, Zoom = 0.78f },
             ["colmena"] = new Shot { Theme = Hex("D6A02C"), Motif = Motif.Hexagons, Yaw = 36, Zoom = 1.08f, Up = 0.03f },
             ["forja"] = new Shot { Theme = Hex("D9742B"), Motif = Motif.Embers, Yaw = 26, Zoom = 1.1f, Right = 0.03f, Up = 0.04f },
-            ["jano"] = new Shot { Theme = Hex("8058D8"), Motif = Motif.Rays, Zoom = 0.66f },
+            ["jano"] = new Shot { Theme = Hex("8058D8"), Motif = Motif.Rays, Yaw = 26, Zoom = 1f, Right = 0.03f, Up = 0.01f },
             ["azor"] = new Shot
             {
                 Theme = Hex("3FA9E8"), Motif = Motif.Streaks, Yaw = 42, Zoom = 1.16f, Up = 0.28f, Beside = new Vector3(0.1f, 0.98f, 0.5f), Bank = new Vector3(-4, 20, 35),
@@ -53,7 +53,7 @@ namespace CardGame.View
             ["nemea"] = new Shot { Theme = Hex("D9A441"), Motif = Motif.Rays, Yaw = 62, Zoom = 1.05f, Right = 0.12f, Up = 0.14f, Pose = "Cabeza -4 -20 0; Pata_AD -30 0 0; Cola 0 14 0; Brazo_D 0 -14 0" },
             ["tejedora"] = new Shot { Theme = Hex("5E9E3A"), Motif = Motif.Web, Yaw = 26, Zoom = 1.05f, Up = 0, Pose = "Pata_AD -16 0 0; Cabeza 4 -8 0" },
             ["orbita"] = new Shot { Theme = Hex("B04BC8"), Motif = Motif.Rings, Zoom = 0.7f },
-            ["eco"] = new Shot { Theme = Hex("8B5BD6"), Motif = Motif.Rings, Yaw = 30, Zoom = 0.96f, Up = 0.13f, Pose = "Torso 8 -8 0; Cabeza 7 -4 0; Brazo_D -22 20 0; Brazo_I -10 -14 0; Bocina_D 0 0 -5; Bocina_I 0 0 5" }
+            ["eco"] = new Shot { Theme = Hex("8B5BD6"), Motif = Motif.Rings, Yaw = 34, Zoom = 1.2f, Right = 0.02f, Up = 0.07f, Pose = "Cabeza -4 -10 0; Pata_AD -14 0 0; Cola 0 -16 0; Bocina_D 0 0 -5; Bocina_I 0 0 5" }
         };
 
         private static Material _paint;
@@ -162,7 +162,7 @@ namespace CardGame.View
             foreach (var body in new[] { "", UnitAnimator.Twin, UnitAnimator.SecondBody })
             {
                 if (parts.TryGetValue("Arma_serie" + body, out var stock)) scene.Weapon = stock;
-                if (weapon == null || !parts.TryGetValue("Ancla_Arma" + body, out var hand) || !(painter.Create(weapon, hand, owner, livery ?? painter.LiveryOf(id, owner)) is GameObject gun)) continue;
+                if (weapon == null || !(parts.TryGetValue(UnitAnimator.OwnSpot + weapon, out var hand) || parts.TryGetValue("Ancla_Arma" + body, out hand)) || !(painter.Create(weapon, hand, owner, livery ?? painter.LiveryOf(id, owner)) is GameObject gun)) continue;
                 scene.Weapon = gun.transform;
                 if (stock != null) stock.gameObject.SetActive(false);
             }
@@ -190,7 +190,7 @@ namespace CardGame.View
         }
 
         private static bool Moves(string part) =>
-            part.StartsWith("Torso") || part == UnitAnimator.FirstPart + "_Avion" || part == "Cabeza" || part == "Cola" || part.StartsWith("Brazo") || part.StartsWith("Ala_") || part.StartsWith("Bocina") || part.StartsWith("Pata_") || part.StartsWith("Pinza_") || part.StartsWith("Tentaculo");
+            part.StartsWith("Torso") || part == UnitAnimator.FirstPart + "_Avion" || part == "Cabeza" || part == "Careta" || part == "Mandibula" || part == "Cola" || part.StartsWith("Brazo") || part.StartsWith("Ala_") || part.StartsWith("Bocina") || part.StartsWith("Pata_") || part.StartsWith("Pinza_") || part.StartsWith("Tentaculo");
 
         /// <summary>"Parte x y z; Parte x y z".</summary>
         internal static Dictionary<string, Vector3> Parse(string pose)

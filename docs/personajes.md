@@ -115,7 +115,10 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** aguanta cuando está cerrado y descarga todo cuando se abre.
 - **Por qué esta habilidad:** el cambio es fijo y los dos lo ven venir: el rival también puede planear alrededor.
 - **Cómo se le responde:** atacarlo en su turno de Ataque, cuando no tiene defensas.
-- **Silueta:** Dos caras en la cabeza y en el pecho. En Defensa lleva escudos; en Ataque, cuchillas y cuernos.
+- **Silueta:** Robot con forma de samurái: casco facetado, coraza y hombreras de placas abulonadas, reactor en el pecho, pistones a la
+  vista y dos aletas en la espalda. El arma de serie es un cañón cuyos rieles son dos katanas. En Defensa muestra la cara serena, las
+  hojas van plegadas y abre un abanico blindado al frente del brazo izquierdo. En Ataque la careta da media vuelta: aparece un oni,
+  crecen los cuernos y las katanas se abren al frente para que el disparo salga entre las dos.
 
 ### Azor
 
@@ -147,7 +150,8 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** traza el recorrido para pasar junto a varios rivales a la vez.
 - **Por qué esta habilidad:** hace que el camino, y no solo el destino, sea una decisión.
 - **Cómo se le responde:** la armadura y los frenos.
-- **Silueta:** Pez con dientes grandes, aleta dorsal, cola que se mueve y un señuelo de pez abisal cuya luz es el arma.
+- **Silueta:** Pez de lomo alto, ceja filosa y mandíbula salida con colmillos. Agallas encendidas, escamas superpuestas, aletas con
+  espinas, cola en medialuna y un señuelo de pez abisal cuya luz es el arma.
 
 ### Brasa
 
@@ -183,11 +187,13 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
 ### Eco
 
-- **Concepto:** Un parlante con piernas: lo que hace, vuelve.
+- **Concepto:** Una campana ancestral que cobró vida para cuidar un templo: cada golpe resuena y vuelve.
 - **Cómo juega:** ahorra su mejor carta para el turno que repite.
 - **Por qué esta habilidad:** premia planear a dos turnos; los dos saben cuándo llega.
 - **Cómo se le responde:** guardar las defensas para los turnos pares.
-- **Silueta:** Retacón y casi todo boca, con un parlante en la garganta y dos orejas anchas que son bocinas.
+- **Silueta:** Cuatro patas y cuerpo de campana, con tachones, runas y badajo. Las orejas son bocinas de gramófono, cada pie lleva
+  un parlante al costado y la cola es el mazo. Dispara desde el parlante de la garganta: la boca está cerrada en reposo y se abre
+  de golpe al atacar. En los turnos en que repite, la entreabre y se encienden las runas, las fajas y todos los parlantes.
 
 **Balance de los dieciséis:** en unas 3.000 partidas simuladas de la IA por modalidad (cada resultado, ±5), con el mismo
 mazo los diez nuevos ganan entre el 48 y el 58 %, y los seis primeros entre el 40 y el 48 %. Con el mazo inicial de cada uno
@@ -325,9 +331,13 @@ Modelos que fueron reemplazados y se conservan como referencia. No son jugables:
 | Náutilo, primera versión | `nautilo_v1` | Diciembre de 2026 | El arma parecía aparte, unida al casco solo por el periscopio, y el submarino era poco agresivo |
 | Colmena, primera versión | `colmena_v1` | Diciembre de 2026 | Era un robot común con celdas en la espalda; no se leía como abeja |
 | Forja, primera versión | `forja_v1` | Diciembre de 2026 | Era cuadrada y sencilla, con la grúa fija y sin herramientas de herrero |
+| Piraña, primera versión | `pirana_v1` | Diciembre de 2026 | El cuerpo era liso, los dientes finos y la cara no tenía expresión |
+| Jano, primera versión | `jano_v1` | Diciembre de 2026 | Era un robot genérico, y en Ataque nunca mostraba su segunda cara |
+| Eco, versión bocona | `eco_v1` | Diciembre de 2026 | No convenció: un cuerpo ovalado y casi todo boca, con la pistola en el brazo |
 
 ![Primera versión de Aguja](imagenes/historial_aguja_v1.png) ![Primer francotirador de Azor](imagenes/historial_azor_tirador_v1.png) ![Primera versión de Náutilo](imagenes/historial_nautilo_v1.png)
-![Primera versión de Colmena](imagenes/historial_colmena_v1.png) ![Primera versión de Forja](imagenes/historial_forja_v1.png)
+![Primera versión de Colmena](imagenes/historial_colmena_v1.png) ![Primera versión de Forja](imagenes/historial_forja_v1.png) ![Primera versión de Piraña](imagenes/historial_pirana_v1.png)
+![Primera versión de Jano](imagenes/historial_jano_v1.png) ![Versión bocona de Eco](imagenes/historial_eco_v1.png)
 
 - [N] Cada uno se rehace desde `Art/Blender/historial.py`, igual que los demás, así no se pierde al volver a exportar.
 - [N] Para archivar otro: antes de cambiarlo, copiar su función a ese archivo, ponerle a la colección su nombre más `_v1`,

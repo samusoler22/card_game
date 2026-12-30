@@ -101,6 +101,13 @@ namespace CardGame.View
                     "|0.54: Torso -10 0 0; Pata_AD -36 0 0; Pata_AI -42 0 0; Brazo_D -26 0 26; Brazo_I -34 0 -30; Ala_D 0 0 2; Ala_I 0 0 -2; Avance 0 0.03 0.11|0.64: Torso -10 0 0; Pata_AD -33 0 0; Pata_AI -44 0 0; Brazo_D -26 0 26; Brazo_I -34 0 -30; Ala_D 0 0 18; Ala_I 0 0 -18; Avance 0 0.03 0.11" +
                     "|0.74: Torso -9 0 0; Pata_AD -36 0 0; Pata_AI -42 0 0; Brazo_D -25 0 25; Brazo_I -32 0 -28; Ala_D 0 0 3; Ala_I 0 0 -3; Avance 0 0.03 0.1|1.1: Torso -8 0 0; Pata_AD -30 0 0; Pata_AI -38 0 0; Brazo_D -24 0 24; Brazo_I -30 0 -26; Ala_D 0 0 14; Ala_I 0 0 -14; Avance 0 0.02 0.1"
         };
+        // Agacha la cabeza, la careta gira y aparece la otra cara.
+        private static readonly Gesture Unmask = new Gesture
+        {
+            Shocks = new[] { 0.55f }, Length = 1.9f,
+            Poses = "0.28: Torso 14 0 0; Cabeza 20 0 0; Brazo_D -14 0 -8; Brazo_I -24 0 8; Avance 0 -0.03 -0.03|0.56: Torso -6 0 0; Cabeza -8 0 0; Careta 0 180 0; Brazo_D -8 0 22; Brazo_I -30 0 -20; Avance 0 0.02 0.1" +
+                    "|1.35: Torso -5 0 0; Cabeza -4 6 0; Careta 0 180 0; Brazo_D -6 0 20; Brazo_I -28 0 -18; Avance 0 0.02 0.09|1.6: Torso 6 0 0; Cabeza 10 0 0; Careta 0 60 0"
+        };
         // Se para en las patas de atrás y ruge.
         private static readonly Gesture Rear = new Gesture
         {
@@ -109,10 +116,18 @@ namespace CardGame.View
                     "|1.1: Cuerpo -17 0 0; Cabeza -8 8 0; Pata_AD -20 0 0; Pata_AI -38 0 0; Cola 0 -24 0; Brazo_D 10 24 0; Avance 0 0.02 0.05"
         };
 
+        // Cierra la boca, el mazo de la cola golpea la campana y ruge.
+        private static readonly Gesture Toll = new Gesture
+        {
+            Shocks = new[] { 0.46f, 0.66f, 0.86f }, Length = 1.8f,
+            Poses = "0.28: Mandibula -25 0 0; Cabeza 12 0 0; Cola 16 0 0; Avance 0 -0.03 -0.03|0.44: Mandibula -20 0 0; Cabeza 8 0 0; Cola -30 0 0; Avance 0 -0.03 0|0.58: Cabeza -12 0 0; Cola 6 0 0; Bocina_D 0 0 -10; Bocina_I 0 0 10; Pata_AD -10 0 0; Avance 0 0.02 0.1" +
+                    "|1.3: Cabeza -9 6 0; Bocina_D 0 0 -7; Bocina_I 0 0 7; Pata_AD -8 0 0; Avance 0 0.02 0.09"
+        };
+
         private static readonly Dictionary<string, Gesture> Gestures = new Dictionary<string, Gesture>
         {
-            ["vanta"] = Strike, ["bastion"] = Cannon, ["aguja"] = Cannon, ["ariete"] = Strike, ["colmena"] = Roar, ["forja"] = Strike, ["jano"] = Roar, ["azor"] = Flyby,
-            ["nautilo"] = Grab, ["parca"] = Strike, ["pirana"] = Lunge, ["brasa"] = Wings, ["nemea"] = Rear, ["tejedora"] = Threat, ["orbita"] = Burst, ["eco"] = Roar
+            ["vanta"] = Strike, ["bastion"] = Cannon, ["aguja"] = Cannon, ["ariete"] = Strike, ["colmena"] = Roar, ["forja"] = Strike, ["jano"] = Unmask, ["azor"] = Flyby,
+            ["nautilo"] = Grab, ["parca"] = Strike, ["pirana"] = Lunge, ["brasa"] = Wings, ["nemea"] = Rear, ["tejedora"] = Threat, ["orbita"] = Burst, ["eco"] = Toll
         };
 
         private const float Wait = 0.09f, Again = 3.2f;

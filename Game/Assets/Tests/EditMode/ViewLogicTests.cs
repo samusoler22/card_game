@@ -61,7 +61,7 @@ namespace CardGame.Core.Tests
                 CollectionAssert.Contains(names, "Pecho", piece.Id);
             }
             // Los que no tienen torso humano dicen dónde va cada parte.
-            foreach (var id in new[] { "nautilo", "pirana", "nemea", "orbita" })
+            foreach (var id in new[] { "nautilo", "pirana", "nemea", "orbita", "eco" })
                 foreach (var part in parts)
                     Assert.IsTrue(art.Find(id).GetComponentsInChildren<Transform>().Any(t => t.name == "Ancla_" + part), id + ": falta el lugar de " + part);
             var lion = art.Find("nemea").GetComponentsInChildren<Transform>();
@@ -70,6 +70,10 @@ namespace CardGame.Core.Tests
             var lure = art.Find("pirana").GetComponentsInChildren<Transform>().First(t => t.name == "Ancla_Arma").position;
             Assert.AreEqual(0, lure.x, 0.01f, "el arma de Piraña va en el señuelo, al centro y no junto a una aleta");
             CollectionAssert.IsSubsetOf(new[] { "Bocina_D", "Bocina_I" }, art.Find("eco").GetComponentsInChildren<Transform>().Select(t => t.name).ToList(), "las bocinas de Eco laten");
+            var bell = art.Find("eco").GetComponentsInChildren<Transform>(true);
+            CollectionAssert.IsSubsetOf(new[] { "Mandibula", "Arma_serie", "Forma2_Runas" }, bell.Select(t => t.name).ToList(), "Eco abre la boca y se enciende");
+            Assert.AreEqual("Cabeza", bell.First(t => t.name == "Ancla_Arma").parent.name, "Eco dispara desde la boca");
+            Assert.AreEqual(4, bell.Count(t => t.name.StartsWith("Ancla_Pierna")));
             // Azor cambia de cuerpo entero, y cada uno tiene dónde llevar las piezas.
             var falcon = art.Find("azor").GetComponentsInChildren<Transform>(true).ToList();
             foreach (var part in new[] { "Ancla_Arma", "Ancla_Armadura", "Ancla_Pierna_D", "Ancla_Pierna_I", "Arma_serie", "Torso" })
