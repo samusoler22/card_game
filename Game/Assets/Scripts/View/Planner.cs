@@ -35,7 +35,22 @@ namespace CardGame.View
             }
         }
 
-        public int ScrapLeft => Own.Scrap - (Plan.BuyPiece == null ? 0 : PlanValidator.NetCost(State, Player, State.Catalog.Pieces[Plan.BuyPiece]));
+        public int ScrapLeft => Own.Scrap - PlanValidator.TotalCost(State, Player, Plan);
+        public int BuyLimit => PlanValidator.BuyLimit(State, Player);
+
+        /// <summary>Chatarra disponible para una pieza: lo que queda, más lo que libera la compra a la que reemplazaría.</summary>
+        public int ScrapFor(PieceDef piece)
+        {
+            var replaced = Displaced(piece);
+            return ScrapLeft + (replaced == null ? 0 : PlanValidator.NetCost(State, Player, State.Catalog.Pieces[replaced]));
+        }
+
+        /// <summary>Compra elegida que se cancela al elegir esta: la de su misma ranura o, si solo se puede una, la que haya.</summary>
+        private string Displaced(PieceDef piece)
+        {
+            foreach (var id in Plan.Purchases()) if (State.Catalog.Pieces[id].Slot == piece.Slot) return id;
+            return BuyLimit == 1 ? Plan.BuyPiece : null;
+        }
 
         private string Error() => PlanValidator.Validate(State, Player, Plan);
 
@@ -70,14 +85,18 @@ namespace CardGame.View
         /// <summary>Compra una pieza, o cancela la compra si ya estaba elegida.</summary>
         public string ToggleBuy(string pieceId)
         {
-            var previous = Plan.BuyPiece;
             var weapon = Weapon;
-            Plan.BuyPiece = previous == pieceId ? null : pieceId;
-            if (Plan.BuyPiece != null && ScrapLeft < 0)
+            var chosen = new List<string>(Plan.Purchases());
+            if (!chosen.Remove(pieceId))
             {
-                Plan.BuyPiece = previous;
-                return "No alcanza la chatarra";
+                var piece = State.Catalog.Pieces[pieceId];
+                if (PlanValidator.NetCost(State, Player, piece) > ScrapFor(piece)) return "No alcanza la chatarra";
+                chosen.Remove(Displaced(piece));
+                if (chosen.Count >= BuyLimit) return $"Ya elegiste {BuyLimit} compras: tocá una para cancelarla";
+                chosen.Add(pieceId);
             }
+            Plan.BuyPiece = chosen.Count > 0 ? chosen[0] : null;
+            Plan.ExtraPiece = chosen.Count > 1 ? chosen[1] : null;
             if (Weapon != weapon)
             {
                 Plan.BasicAttack = null;

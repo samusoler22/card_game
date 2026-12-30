@@ -65,24 +65,25 @@ namespace CardGame.Core
         private void Equip()
         {
             for (int p = 0; p < 2; p++)
+                foreach (var id in _plans[p].Purchases()) Equip(p, _state.Catalog.Pieces[id]);
+        }
+
+        private void Equip(int p, PieceDef piece)
+        {
+            var player = _state.Players[p];
+            player.Scrap -= PlanValidator.NetCost(_state, p, piece);
+            if (PlanValidator.IsEquipped(_state, p, piece))
             {
-                if (_plans[p].BuyPiece == null) continue;
-                var player = _state.Players[p];
-                var piece = _state.Catalog.Pieces[_plans[p].BuyPiece];
-                player.Scrap -= PlanValidator.NetCost(_state, p, piece);
-                if (PlanValidator.IsEquipped(_state, p, piece))
-                {
-                    int level = player.LevelOf(piece.Id) + 1;
-                    player.Levels[piece.Id] = level;
-                    Emit(EventType.PieceUpgraded, p, _state.MainOf(p).Id, amount: level, cause: piece.Id);
-                    continue;
-                }
-                var old = player.Equipped[(int)piece.Slot];
-                player.Hangar.Remove(piece.Id);
-                if (old != null) player.Hangar.Add(old);
-                player.Equipped[(int)piece.Slot] = piece.Id;
-                Emit(EventType.PieceEquipped, p, _state.MainOf(p).Id, cause: piece.Id);
+                int level = player.LevelOf(piece.Id) + 1;
+                player.Levels[piece.Id] = level;
+                Emit(EventType.PieceUpgraded, p, _state.MainOf(p).Id, amount: level, cause: piece.Id);
+                return;
             }
+            var old = player.Equipped[(int)piece.Slot];
+            player.Hangar.Remove(piece.Id);
+            if (old != null) player.Hangar.Add(old);
+            player.Equipped[(int)piece.Slot] = piece.Id;
+            Emit(EventType.PieceEquipped, p, _state.MainOf(p).Id, cause: piece.Id);
         }
 
         /// <summary>Saca de la mano las cartas jugadas y paga su energía.</summary>

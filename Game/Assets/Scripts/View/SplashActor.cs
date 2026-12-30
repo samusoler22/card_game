@@ -86,6 +86,21 @@ namespace CardGame.View
             Poses = "0.28: Cuerpo -10 -10 0; Cabeza 10 0 0; Cola 0 -26 0; Ala_D 0 0 20; Ala_I 0 0 -20; Avance 0.06 0.02 -0.15|0.44: Cuerpo 8 2 6; Cabeza -16 0 0; Cola 0 26 0; Ala_D 0 0 -20; Ala_I 0 0 20; Avance -0.03 -0.04 0.17" +
                     "|0.62: Cuerpo 6 0 -4; Cabeza 8 0 0; Cola 0 -20 0; Avance -0.03 -0.04 0.15|0.8: Cuerpo 6 0 4; Cabeza -12 0 0; Cola 0 20 0; Avance -0.03 -0.03 0.14"
         };
+        // Abre las pinzas, se tira hacia la cámara y las cierra de golpe.
+        private static readonly Gesture Grab = new Gesture
+        {
+            Shocks = new[] { 0.52f }, Length = 1.6f,
+            Poses = "0.32: Cuerpo -12 -8 0; Cabeza 8 0 0; Pinza_D -12 38 0; Pinza_I -12 -38 0; Cola 0 -22 0; Avance 0.04 0.03 -0.14|0.5: Cuerpo 8 0 4; Cabeza -12 0 0; Pinza_D 6 -20 0; Pinza_I 6 20 0; Cola 0 22 0; Avance -0.02 -0.03 0.15" +
+                    "|0.75: Cuerpo 6 0 -3; Cabeza -6 0 0; Pinza_D 0 14 0; Pinza_I 0 -14 0; Cola 0 -16 0; Avance -0.02 -0.03 0.13|1.1: Cuerpo 6 0 3; Cabeza -10 0 0; Pinza_D 4 -12 0; Pinza_I 4 12 0; Cola 0 16 0; Avance -0.02 -0.02 0.11"
+        };
+        // Se encoge, y se levanta amenazante: patas de adelante arriba, alas abiertas y zumbando.
+        private static readonly Gesture Threat = new Gesture
+        {
+            Shocks = new[] { 0.45f }, Length = 1.6f,
+            Poses = "0.24: Torso 12 0 0; Cabeza 14 0 0; Ala_D 0 0 -14; Ala_I 0 0 14; Avance 0 -0.04 -0.03|0.44: Torso -10 0 0; Cabeza -6 0 0; Pata_AD -34 0 0; Pata_AI -44 0 0; Brazo_D -26 0 26; Brazo_I -34 0 -30; Ala_D 0 0 16; Ala_I 0 0 -16; Cola -10 0 0; Avance 0 0.03 0.11" +
+                    "|0.54: Torso -10 0 0; Pata_AD -36 0 0; Pata_AI -42 0 0; Brazo_D -26 0 26; Brazo_I -34 0 -30; Ala_D 0 0 2; Ala_I 0 0 -2; Avance 0 0.03 0.11|0.64: Torso -10 0 0; Pata_AD -33 0 0; Pata_AI -44 0 0; Brazo_D -26 0 26; Brazo_I -34 0 -30; Ala_D 0 0 18; Ala_I 0 0 -18; Avance 0 0.03 0.11" +
+                    "|0.74: Torso -9 0 0; Pata_AD -36 0 0; Pata_AI -42 0 0; Brazo_D -25 0 25; Brazo_I -32 0 -28; Ala_D 0 0 3; Ala_I 0 0 -3; Avance 0 0.03 0.1|1.1: Torso -8 0 0; Pata_AD -30 0 0; Pata_AI -38 0 0; Brazo_D -24 0 24; Brazo_I -30 0 -26; Ala_D 0 0 14; Ala_I 0 0 -14; Avance 0 0.02 0.1"
+        };
         // Se para en las patas de atrás y ruge.
         private static readonly Gesture Rear = new Gesture
         {
@@ -97,7 +112,7 @@ namespace CardGame.View
         private static readonly Dictionary<string, Gesture> Gestures = new Dictionary<string, Gesture>
         {
             ["vanta"] = Strike, ["bastion"] = Cannon, ["aguja"] = Cannon, ["ariete"] = Strike, ["colmena"] = Roar, ["forja"] = Strike, ["jano"] = Roar, ["azor"] = Flyby,
-            ["nautilo"] = Lunge, ["parca"] = Strike, ["pirana"] = Lunge, ["brasa"] = Wings, ["nemea"] = Rear, ["tejedora"] = Roar, ["orbita"] = Burst, ["eco"] = Roar
+            ["nautilo"] = Grab, ["parca"] = Strike, ["pirana"] = Lunge, ["brasa"] = Wings, ["nemea"] = Rear, ["tejedora"] = Threat, ["orbita"] = Burst, ["eco"] = Roar
         };
 
         private const float Wait = 0.09f, Again = 3.2f;
@@ -177,6 +192,7 @@ namespace CardGame.View
                 else if (name == "Cabeza") turn += new Vector3(-breath * 2, Mathf.Sin(time * 0.9f) * 5 * _weight, 0);
                 else if (name.StartsWith("Brazo")) turn += new Vector3(breath * 2.5f, 0, 0);
                 else if (name.StartsWith("Ala_")) turn += new Vector3(0, 0, breath * (name.StartsWith("Ala_D") ? 4 : -4));
+                else if (name.StartsWith("Tentaculo")) turn += new Vector3(Mathf.Sin(time * 2.6f + name.GetHashCode() % 7) * 9, Mathf.Sin(time * 1.9f + name.GetHashCode() % 5) * 12, 0) * _weight;
                 else if (name == "Cola") turn += new Vector3(0, breath * 7, 0);
                 _scene.Parts[name].localRotation = rest * Quaternion.Euler(turn);
             }

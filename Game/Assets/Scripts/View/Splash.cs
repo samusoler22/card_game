@@ -38,20 +38,20 @@ namespace CardGame.View
                 Pose = "Torso 12 -4 0; Cabeza 14 -20 -6; Brazo_D -26 24 0; Brazo_I 26 -14 0; Muslo_D -24 0 0; Muslo_I 18 0 0; Canilla_I 18 0 0"
             },
             ["ariete"] = new Shot { Theme = Hex("C9483B"), Motif = Motif.Streaks, Zoom = 0.78f },
-            ["colmena"] = new Shot { Theme = Hex("D6A02C"), Motif = Motif.Hexagons },
-            ["forja"] = new Shot { Theme = Hex("D9742B"), Motif = Motif.Embers },
+            ["colmena"] = new Shot { Theme = Hex("D6A02C"), Motif = Motif.Hexagons, Yaw = 36, Zoom = 1.08f, Up = 0.03f },
+            ["forja"] = new Shot { Theme = Hex("D9742B"), Motif = Motif.Embers, Yaw = 26, Zoom = 1.1f, Right = 0.03f, Up = 0.04f },
             ["jano"] = new Shot { Theme = Hex("8058D8"), Motif = Motif.Rays, Zoom = 0.66f },
             ["azor"] = new Shot
             {
                 Theme = Hex("3FA9E8"), Motif = Motif.Streaks, Yaw = 42, Zoom = 1.16f, Up = 0.28f, Beside = new Vector3(0.1f, 0.98f, 0.5f), Bank = new Vector3(-4, 20, 35),
                 Pose = "Torso_F2 -4 -6 0; Cabeza 20 -16 -4; Brazo_D 2 4 0; Ala_D_F2 0 0 -16; Ala_I_F2 0 0 16; Muslo_D -10 0 0; Canilla_D 10 0 0; Muslo_I 8 0 0"
             },
-            ["nautilo"] = new Shot { Theme = Hex("1F63C4"), Motif = Motif.Rings, Yaw = 38, Zoom = 1.25f, Right = -0.04f, Up = 0.18f, Pose = "Brazo_D 0 -12 0" },
+            ["nautilo"] = new Shot { Theme = Hex("1F63C4"), Motif = Motif.Rings, Yaw = 34, Zoom = 1.5f, Right = -0.02f, Up = 0.12f, Pose = "Pinza_D -14 10 0; Pinza_I -8 -10 0; Cabeza 4 -6 0" },
             ["parca"] = new Shot { Theme = Hex("6E3BB0"), Motif = Motif.Embers },
             ["pirana"] = new Shot { Theme = Hex("1E9E9A"), Motif = Motif.Streaks, Yaw = 46, Zoom = 1.2f, Right = -0.06f, Up = 0.35f, Pose = "Cabeza -10 0 0; Cola 0 24 0" },
             ["brasa"] = new Shot { Theme = Hex("E2502A"), Motif = Motif.Embers },
             ["nemea"] = new Shot { Theme = Hex("D9A441"), Motif = Motif.Rays, Yaw = 62, Zoom = 1.05f, Right = 0.12f, Up = 0.14f, Pose = "Cabeza -4 -20 0; Pata_AD -30 0 0; Cola 0 14 0; Brazo_D 0 -14 0" },
-            ["tejedora"] = new Shot { Theme = Hex("5E9E3A"), Motif = Motif.Web },
+            ["tejedora"] = new Shot { Theme = Hex("5E9E3A"), Motif = Motif.Web, Yaw = 26, Zoom = 1.05f, Up = 0, Pose = "Pata_AD -16 0 0; Cabeza 4 -8 0" },
             ["orbita"] = new Shot { Theme = Hex("B04BC8"), Motif = Motif.Rings, Zoom = 0.7f },
             ["eco"] = new Shot { Theme = Hex("8B5BD6"), Motif = Motif.Rings, Yaw = 30, Zoom = 0.96f, Up = 0.13f, Pose = "Torso 8 -8 0; Cabeza 7 -4 0; Brazo_D -22 20 0; Brazo_I -10 -14 0; Bocina_D 0 0 -5; Bocina_I 0 0 5" }
         };
@@ -190,7 +190,7 @@ namespace CardGame.View
         }
 
         private static bool Moves(string part) =>
-            part.StartsWith("Torso") || part == UnitAnimator.FirstPart + "_Avion" || part == "Cabeza" || part == "Cola" || part.StartsWith("Brazo") || part.StartsWith("Ala_") || part.StartsWith("Bocina") || part.StartsWith("Pata_");
+            part.StartsWith("Torso") || part == UnitAnimator.FirstPart + "_Avion" || part == "Cabeza" || part == "Cola" || part.StartsWith("Brazo") || part.StartsWith("Ala_") || part.StartsWith("Bocina") || part.StartsWith("Pata_") || part.StartsWith("Pinza_") || part.StartsWith("Tentaculo");
 
         /// <summary>"Parte x y z; Parte x y z".</summary>
         internal static Dictionary<string, Vector3> Parse(string pose)

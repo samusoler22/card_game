@@ -15,7 +15,7 @@ namespace CardGame.Core.Tests
         }
 
         private static string Describe(PlayerPlan plan) =>
-            plan.BuyPiece + "|" + string.Join(";", plan.Cards.Select(c => $"{c.HandIndex}:{c.Target.UnitId}{c.Target.Cell}{c.Target.Direction}"))
+            plan.BuyPiece + "+" + plan.ExtraPiece + "|" + string.Join(";", plan.Cards.Select(c => $"{c.HandIndex}:{c.Target.UnitId}{c.Target.Cell}{c.Target.Direction}"))
             + "|" + string.Join(",", plan.Path) + "|" + plan.BasicAttack?.UnitId + plan.BasicAttack?.Cell + plan.BasicAttack?.Direction;
 
         [Test]

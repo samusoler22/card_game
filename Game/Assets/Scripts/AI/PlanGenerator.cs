@@ -21,6 +21,12 @@ namespace CardGame.AI
             {
                 plan.BuyPiece = shop[random.Next(shop.Count)];
                 if (!Valid()) plan.BuyPiece = null;
+                // Quien puede comprar dos veces prueba también con otra ranura.
+                if (plan.BuyPiece != null && PlanValidator.BuyLimit(state, p) > 1 && random.Next(100) < 75)
+                {
+                    plan.ExtraPiece = shop[random.Next(shop.Count)];
+                    if (!Valid()) plan.ExtraPiece = null;
+                }
             }
 
             // El submarino a veces no ataca, para sumergirse.
@@ -69,7 +75,7 @@ namespace CardGame.AI
                 case CardKind.Troop:
                 case CardKind.Mine:
                     var cells = new List<Cell>();
-                    int range = Stats.DeployRange(state, main, plan.BuyPiece);
+                    int range = Stats.DeployRange(state, main, plan);
                     for (int x = -range; x <= range; x++)
                         for (int y = -range; y <= range; y++)
                         {

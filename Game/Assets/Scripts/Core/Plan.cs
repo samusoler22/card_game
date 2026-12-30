@@ -26,11 +26,22 @@ namespace CardGame.Core
     {
         /// <summary>Pieza a comprar, o nulo. Si es una que ya está puesta, la mejora un nivel.</summary>
         public string BuyPiece;
+        /// <summary>Segunda compra del turno, para quien puede hacer dos. Va siempre en otra ranura.</summary>
+        public string ExtraPiece;
         public List<CardPlay> Cards = new List<CardPlay>();
         /// <summary>Casillas a recorrer en orden, sin incluir la inicial.</summary>
         public List<Cell> Path = new List<Cell>();
         /// <summary>Objetivo del ataque básico, o nulo para no atacar.</summary>
         public Target? BasicAttack;
+
+        public bool Buys(string piece) => piece != null && (BuyPiece == piece || ExtraPiece == piece);
+
+        /// <summary>Las compras del turno, en orden.</summary>
+        public IEnumerable<string> Purchases()
+        {
+            if (BuyPiece != null) yield return BuyPiece;
+            if (ExtraPiece != null) yield return ExtraPiece;
+        }
     }
 
     public enum Phase { Equip, Support, Deploy, Move, Attack, Close }

@@ -90,7 +90,7 @@ namespace CardGame.View
                 case Core.Passive.Web: return $"Telaraña: al moverse deja un Cepo donde estaba. Hasta {r.WebLimit} a la vez.";
                 case Core.Passive.Gravity: return $"Gravedad: después de que todos se mueven, acerca 1 casilla a los rivales que estén a {r.GravityRange} o menos.";
                 case Core.Passive.Echo: return $"Repetición: {(r.EchoTurns == 2 ? "en los turnos pares" : $"cada {r.EchoTurns} turnos")}, su primera carta de ataque se dispara dos veces.";
-                case Core.Passive.Salvage: return $"Taller: cada pieza le cuesta {r.SalvageDiscount} menos de chatarra.";
+                case Core.Passive.Salvage: return $"Taller: cada pieza le cuesta {r.SalvageDiscount} menos de chatarra, y puede comprar o mejorar hasta {r.SalvageBuys} por turno.";
                 default: return "";
             }
         }

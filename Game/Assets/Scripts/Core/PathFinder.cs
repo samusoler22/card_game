@@ -37,7 +37,7 @@ namespace CardGame.Core
         public static int PlannedMove(MatchState state, int player, PlayerPlan plan)
         {
             var legs = PlannedPiece(state, player, plan, Slot.Legs);
-            int move = Stats.BaseMove(state, state.MainOf(player)) + PlanValidator.PiecesMove(state, player, plan.BuyPiece);
+            int move = Stats.BaseMove(state, state.MainOf(player)) + PlanValidator.PiecesMove(state, player, plan);
             bool steady = legs?.Steady ?? false;
             foreach (var play in plan.Cards)
             {
@@ -54,7 +54,7 @@ namespace CardGame.Core
             Stats.IsFlying(state, state.MainOf(player)) || (PlannedPiece(state, player, plan, Slot.Legs)?.Leaps ?? false);
 
         /// <summary>Pieza que habrá en la ranura al resolver este plan.</summary>
-        public static PieceDef PlannedPiece(MatchState state, int player, PlayerPlan plan, Slot slot) => Stats.Planned(state, player, slot, plan.BuyPiece);
+        public static PieceDef PlannedPiece(MatchState state, int player, PlayerPlan plan, Slot slot) => Stats.Planned(state, player, slot, plan);
 
         public static AttackDef PlannedWeapon(MatchState state, int player, PlayerPlan plan) =>
             PlannedPiece(state, player, plan, Slot.Weapon)?.Attack ?? state.Catalog.StockWeapon;

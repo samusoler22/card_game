@@ -36,7 +36,7 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 | **Aguja** | 32 | 2 | Sus ataques a 4 casillas o más hacen 2 más de daño | Disparar de lejos, detrás de sus tropas |
 | **Ariete** | 33 | 2 | Si recorre 2 o más casillas, pega 2 más fuerte a rivales pegados | Correr hasta el rival y descargar todo |
 | **Colmena** | 34 | 2 | Despliega 1 casilla más lejos y sus tropas tienen 2 más de vida | Llenar la arena de tropas |
-| **Forja** | 32 | 2 | Cada pieza le cuesta 1 menos de chatarra | Equiparse antes y adaptarse todo el tiempo |
+| **Forja** | 32 | 2 | Cada pieza le cuesta 1 menos de chatarra y puede comprar 2 por turno | Equiparse antes y adaptarse todo el tiempo |
 | **Jano** | 27 | 2 | Alterna: un turno en Defensa, el siguiente en Ataque | Aguantar cerrado y pegar abierto |
 | **Azor** | 28 | 3 | Alterna: un turno vuela sobre todo, el siguiente dispara de lejos | Buscar el ángulo y después tirar |
 | **Náutilo** | 28 | 2 | Si no ataca, se sumerge y los ataques guiados fallan; al salir, torpedo | Elegir cuándo desaparecer |

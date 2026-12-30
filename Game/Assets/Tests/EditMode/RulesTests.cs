@@ -341,5 +341,51 @@ namespace CardGame.Core.Tests
             Assert.AreEqual(1, PlanValidator.NetCost(s.State, 0, pieces["enjambre_plasma"]));
             foreach (var piece in pieces.Values) Assert.GreaterOrEqual(PlanValidator.NetCost(s.State, 0, piece), 0, piece.Id);
         }
+
+        [Test]
+        public void Taller_CompraDosPiezasPorTurnoEnRanurasDistintas()
+        {
+            var s = new Scenario("forja", "D1").Buy(0, "blindaje_compuesto");
+            s.State.Players[0].Hangar.AddRange(new[] { "orugas", "escudo_fase" });
+            var pieces = s.State.Catalog.Pieces;
+            int cost = PlanValidator.NetCost(s.State, 0, pieces["blindaje_compuesto"]) + PlanValidator.NetCost(s.State, 0, pieces["orugas"]);
+
+            s.Plans[0].ExtraPiece = "escudo_fase";
+            Assert.IsNotNull(s.Error(), "dos armaduras a la vez");
+            s.Plans[0].ExtraPiece = "blindaje_compuesto";
+            Assert.IsNotNull(s.Error(), "la misma dos veces");
+
+            s.Plans[0].ExtraPiece = "orugas";
+            Assert.IsNull(s.Error());
+            s.State.Players[0].Scrap = cost - 1;
+            Assert.IsNotNull(s.Error(), "tiene que alcanzar para las dos");
+            s.State.Players[0].Scrap = cost;
+            s.Resolve();
+            Assert.AreEqual("blindaje_compuesto", s.State.Players[0].Equipped[(int)Slot.Armor]);
+            Assert.AreEqual("orugas", s.State.Players[0].Equipped[(int)Slot.Legs]);
+            Assert.AreEqual(2, s.Events.Count(e => e.Type == EventType.PieceEquipped && e.Player == 0));
+            CollectionAssert.AreEqual(new[] { "escudo_fase" }, s.State.Players[0].Hangar);
+        }
+
+        [Test]
+        public void Taller_PuedeComprarUnaYMejorarOtra()
+        {
+            var s = new Scenario("forja", "D1").Equip(0, "blindaje_compuesto").Buy(0, "propulsores").Walk(0, "D2", "D3", "C3");
+            s.Plans[0].ExtraPiece = "blindaje_compuesto";
+            Assert.IsNull(s.Error(), "las piernas recién compradas ya dan movimiento");
+            s.Resolve();
+            Assert.AreEqual(1, s.State.Players[0].LevelOf("blindaje_compuesto"));
+            Assert.AreEqual("propulsores", s.State.Players[0].Equipped[(int)Slot.Legs]);
+        }
+
+        [Test]
+        public void SinTaller_SoloUnaCompraPorTurno()
+        {
+            var s = new Scenario("vanta", "D1").Buy(0, "blindaje_compuesto");
+            s.State.Players[0].Hangar.Add("orugas");
+            Assert.IsNull(s.Error());
+            s.Plans[0].ExtraPiece = "orugas";
+            Assert.IsNotNull(s.Error());
+        }
     }
 }

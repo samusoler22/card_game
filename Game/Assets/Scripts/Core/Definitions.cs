@@ -174,7 +174,7 @@ namespace CardGame.Core
         public int MaxTroops = 4, DeployRange = 2;
         public int TrailSteps = 3, TrailReduction = 2, AnchorArmor = 1, AnchorShield = 1;
         public int SightRange = 4, SightDamage = 2, RamSteps = 2, RamDamage = 2;
-        public int SwarmRange = 1, SwarmHp = 2, SalvageDiscount = 1;
+        public int SwarmRange = 1, SwarmHp = 2, SalvageDiscount = 1, SalvageBuys = 2;
         /// <summary>Robots de dos formas: Dualidad cambia defensa por daño (DualCalm es lo que pega de menos al defenderse); Vuelo, movimiento por alcance.</summary>
         public int DualGuard = 2, DualCalm = 1, DualDamage = 2, FlightMove = 1, SniperRange = 2, SniperDamage = 1, SniperBrake = 1;
         public int TorpedoDamage = 3, ReapLimit = 3, ReapRepair = 2, BiteDamage = 2;

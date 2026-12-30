@@ -17,6 +17,7 @@ namespace CardGame.Core.Tests
             var catalog = Asset.ToCatalog();
             Assert.AreEqual(55, catalog.Cards.Count);
             Assert.AreEqual(63, catalog.Pieces.Count);
+            Assert.AreEqual(2, catalog.Rules.SalvageBuys);
             Assert.IsNull(catalog.Pieces["orugas"].Attack);
             Assert.IsNull(catalog.Cards["barrera"].Troop);
             Assert.IsNull(catalog.Cards["muralla"].Troop.Attack);
@@ -450,6 +451,41 @@ namespace CardGame.Core.Tests
             s.Resolve();
             Assert.AreEqual(s.Find(bird).Cell, cell);
             Assert.IsTrue(target.IsMain);
+        }
+
+        [Test]
+        public void Planificador_ForjaEligeDosComprasYLosDemasUna()
+        {
+            MatchState Match(string main)
+            {
+                var catalog = Catalog.Default();
+                var state = new MatchState(catalog, Board.Default());
+                state.AddUnit(0, catalog.Mains[main], null, Cell.Parse("D1"), 0);
+                state.AddUnit(1, catalog.Mains["bastion"], null, Cell.Parse("D7"), 0);
+                state.Players[0].Scrap = 30;
+                state.Players[0].Hangar.AddRange(new[] { "blindaje_compuesto", "escudo_fase", "orugas", "canon_riel" });
+                return state;
+            }
+            string Chosen(Planner p) => string.Join(" ", p.Plan.Purchases());
+
+            var forge = new Planner(Match("forja"), 0);
+            Assert.IsNull(forge.ToggleBuy("blindaje_compuesto"));
+            Assert.IsNull(forge.ToggleBuy("orugas"));
+            Assert.AreEqual("blindaje_compuesto orugas", Chosen(forge));
+            Assert.IsNotNull(forge.ToggleBuy("canon_riel"), "ya eligió dos");
+            Assert.IsNull(forge.ToggleBuy("escudo_fase"), "la de la misma ranura se reemplaza");
+            Assert.AreEqual("orugas escudo_fase", Chosen(forge));
+            Assert.IsNull(forge.ToggleBuy("orugas"), "tocarla otra vez la cancela");
+            Assert.AreEqual("escudo_fase", Chosen(forge));
+            Assert.AreEqual(30 - PlanValidator.NetCost(forge.State, 0, forge.State.Catalog.Pieces["escudo_fase"]), forge.ScrapLeft);
+            forge.Own.Scrap = 6;
+            Assert.IsNotNull(forge.ToggleBuy("orugas"), "no alcanza para las dos");
+            Assert.AreEqual("escudo_fase", Chosen(forge));
+
+            var other = new Planner(Match("vanta"), 0);
+            Assert.IsNull(other.ToggleBuy("blindaje_compuesto"));
+            Assert.IsNull(other.ToggleBuy("orugas"));
+            Assert.AreEqual("orugas", Chosen(other), "elegir otra cambia la compra");
         }
     }
 }

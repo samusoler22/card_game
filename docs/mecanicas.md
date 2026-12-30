@@ -57,7 +57,8 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 - [D] Antes de la partida, la pantalla **Hangar** te deja elegir las 8 piezas y las 20 cartas de cada robot. [N] El
   armado se guarda solo y siempre se puede volver al original.
-- [D] Tres ranuras: arma, armadura y piernas. [P] Una compra o mejora por turno.
+- [D] Tres ranuras: arma, armadura y piernas. [P] Una compra o mejora por turno. [D] Forja puede hacer
+  dos, [P] en ranuras distintas: por ejemplo, un arma y unas piernas, o comprar una pieza y mejorar otra.
 - [D] La pestaña **Colores** pinta cada robot con un color primario (carrocería), uno secundario (metal y articulaciones) y
   uno terciario (detalles y luces). [N] Hay 21 colores listos y ajuste fino de tono, saturación y brillo. [D] El robot
   gira con la rueda del mouse, [N] arrastrándolo o con las flechas. [N] Los colores valen para el

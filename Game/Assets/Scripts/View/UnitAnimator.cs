@@ -25,6 +25,7 @@ namespace CardGame.View
         private readonly List<Transform> _rotors = new List<Transform>(), _wheels = new List<Transform>(), _halos = new List<Transform>(), _screws = new List<Transform>(), _reticles = new List<Transform>();
         private readonly List<(Transform part, bool second, Vector3 size)> _forms = new List<(Transform, bool, Vector3)>();
         private readonly List<string> _legs = new List<string>();
+        private readonly List<string> _tentacles = new List<string>();
         private Transform _body;
         private Renderer[] _renderers;
         private MaterialPropertyBlock _block;
@@ -39,12 +40,12 @@ namespace CardGame.View
         /// <summary>Forma que muestra un robot de dos formas; los demás la ignoran.</summary>
         public bool Second;
 
-        /// <summary>Bajo el piso, con solo el periscopio a la vista.</summary>
+        /// <summary>Bajo el piso, con solo el lomo y el arma a la vista.</summary>
         public bool Submerged;
 
         /// <summary>Cuánto se eleva en vuelo.</summary>
         public float Soar = 0.3f;
-        private const float DiveDepth = 1.05f;
+        private const float DiveDepth = 0.88f;
         private float _form, _sink, _lift;
         private bool _bird, _spider, _tailGun;
         private readonly List<Transform> _horns = new List<Transform>();
@@ -79,6 +80,7 @@ namespace CardGame.View
                 if (part.name.StartsWith("Aro")) _halos.Add(part);
                 if (part.name.StartsWith("Pata")) _legs.Add(part.name);
                 if (part.name.StartsWith("Bocina")) _horns.Add(part);
+                if (part.name.StartsWith("Tentaculo")) _tentacles.Add(part.name);
             }
             _tailGun = Part("Brazo_D") is Transform arm && arm.parent.name == "Cola";
             Refresh();
@@ -219,10 +221,19 @@ namespace CardGame.View
         {
             // Las del avión son rígidas: apenas vibran.
             float beat = _bird ? 5 : 3 + moving * 5, flap = Mathf.Sin(time * beat) * (_bird ? 1.5f : 8 + 6 * moving) * (1 - Slump);
+            // Las de insecto casi no se mueven quietas, y zumban al avanzar o disparar.
+            if (_spider) flap = (Mathf.Sin(time * 2.4f) * 4 + Mathf.Sin(time * 46) * 11 * Mathf.Max(moving, _recoil)) * (1 - Slump);
             Turn("Ala_D", 0, 0, flap - Slump * 40);
             Turn("Ala_I", 0, 0, -flap + Slump * 40);
             _sway = Mathf.Sin(time * (3 + moving * 9)) * (6 + 14 * moving);
             Turn("Cola", 0, _sway, 0);
+            // Cada tentáculo ondula a destiempo, y al avanzar quedan todos hacia atrás.
+            for (int i = 0; i < _tentacles.Count; i++)
+                Turn(_tentacles[i], (Mathf.Sin(time * 2.2f + i * 1.9f) * 7 + moving * 16) * (1 - Slump), Mathf.Sin(time * 1.6f + i * 2.7f) * 10 * (1 - Slump), 0);
+            // Las pinzas tantean, y se abren de golpe al disparar.
+            float grip = Mathf.Sin(time * 1.3f) * 5 * (1 - Slump) + _recoil * 24;
+            Turn("Pinza_D", Slump * 22, grip, 0);
+            Turn("Pinza_I", Slump * 22, -grip, 0);
             foreach (var screw in _screws) screw.Rotate(0, 0, (200 + 1200 * moving) * Time.deltaTime, Space.Self);
         }
 

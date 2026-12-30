@@ -27,7 +27,7 @@ Reglas en [mecanicas.md](mecanicas.md); costos, piezas y mazos en [cartas.md](ca
 | Aguja | Francotirador | 32 | 2 | **Mira:** los ataques propios a 4 casillas o más hacen +2 de daño |
 | Ariete | Peleador | 33 | 2 | **Embestida:** si recorrió 2 casillas o más este turno, sus ataques a rivales pegados hacen +2 de daño |
 | Colmena | Comandante | 34 | 2 | **Colonia:** despliega 1 casilla más lejos y sus tropas entran con +2 de vida |
-| Forja | Mecánico | 32 | 2 | **Taller:** cada pieza le cuesta 1 menos de chatarra |
+| Forja | Mecánico | 32 | 2 | **Taller:** cada pieza le cuesta 1 menos de chatarra, y puede comprar o mejorar hasta 2 por turno |
 | Jano | Dos formas | 27 | 2 | **Dualidad:** los turnos impares está en Defensa: +2 armadura y escudo, y sus ataques hacen 1 menos. Los pares, en Ataque: hacen +2 |
 | Azor | Avión y francotirador | 28 | 3 | **Vuelo rasante:** los turnos impares vuela: +1 movimiento y pasa sobre obstáculos y unidades. Los pares, francotirador: +2 de alcance y +1 de daño, con 1 menos de movimiento |
 | Náutilo | Submarino | 28 | 2 | **Inmersión:** si no usa ataques en el turno, se sumerge: los ataques guiados fallan. Al turno siguiente sale a la superficie y su ataque básico hace +3. No puede sumergirse dos turnos seguidos |
@@ -96,16 +96,18 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Por qué esta pasiva:** más vida, y no más daño, para no repetir lo que hace el Faro.
 - **Debilidades:** ataques de área y quedarse sin tropas.
 - **Piezas y cartas afines:** Nodriza, Muralla, Torreta, Faro, Módulo de Combate.
-- **Silueta:** siete celdas hexagonales en la espalda, antenas y piernas de insecto.
+- **Silueta:** abeja reina con una colmena en capas a la espalda, más alta que su cabeza, corona, abdomen rayado con aguijón y tres
+  drones que la rondan. De serie lleva un lanzaaguijones en una mano y un panel de mando en la otra.
 
 ### Forja
 
 - **Concepto:** taller con piernas. Se repara y se rearma en plena pelea.
-- **Cómo juega:** equipa antes que nadie y cambia de pieza cada vez que el rival se adapta.
+- **Cómo juega:** equipa antes que nadie, a veces dos piezas en el mismo turno, y cambia cada vez que el rival se adapta.
 - **Por qué esta pasiva:** el hangar es la idea central del juego y ningún robot la premiaba.
 - **Debilidades:** no pega ni aguanta más por sí mismo; sin chatarra es un robot común.
 - **Piezas y cartas afines:** todas las piezas, Chatarrero.
-- **Silueta:** grúa sobre un hombro, chimenea en el otro y horno encendido en el pecho.
+- **Silueta:** caldera con patas y boca de horno redonda en el pecho, careta de soldar, grúa sobre un hombro, dos chimeneas en el
+  otro, martillo de herrero en la mano y un engranaje que gira en la espalda.
 
 ### Jano
 
@@ -125,11 +127,11 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 
 ### Náutilo
 
-- **Concepto:** Submarino que cambió el mar por la arena.
+- **Concepto:** Submarino con cuerpo de leviatán, que cambió el mar por la arena.
 - **Cómo juega:** elige cuándo desaparecer, y deja que las tropas peleen por él.
 - **Por qué esta habilidad:** es la única habilidad que se paga con el turno de ataque: esconderse o pegar.
 - **Cómo se le responde:** ataques fijos, de área y minas, que lo alcanzan igual.
-- **Silueta:** Casco con torreta, aletas y hélice. El arma va en la punta del periscopio, y sumergido solo asoma ella.
+- **Silueta:** Monstruo marino blindado: caparazón de placas con púas, cabeza en cuña con seis ojos en ranura, mandíbulas, dos pinzas, tentáculos y cola con hélice. El arma va hundida en el lomo, entre dos crestas dentadas; sumergido, solo asoman las crestas y ella.
 
 ### Parca
 
@@ -169,7 +171,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 - **Cómo juega:** cierra pasillos solo con moverse, y tira del rival hacia las trampas.
 - **Por qué esta habilidad:** usa una carta que ya existía, así no hay nada nuevo que aprender.
 - **Cómo se le responde:** Barreminas, saltar por encima o dispararles a las trampas.
-- **Silueta:** Torso con muchos ojos, abdomen grande y seis patas altas.
+- **Silueta:** Torso con muchos ojos y cintura en anillos, dos pares de alas de libélula, abdomen grande y seis patas abiertas, con las rodillas por debajo de los brazos.
 
 ### Órbita
 
@@ -191,6 +193,7 @@ Todos empiezan con el [arma de serie](cartas.md#equipo-inicial) y sin defensas.
 mazo los diez nuevos ganan entre el 48 y el 58 %, y los seis primeros entre el 40 y el 48 %. Con el mazo inicial de cada uno
 los nuevos van del 45 al 59 %. Vanta y Aguja quedaban bajos (31 %) y Colmena y Bastión altos (65 %) por sus mazos, no por
 los robots: con los mazos corregidos, Vanta gana el 47 %, Aguja el 49 %, Colmena el 55 % y Bastión el 43 % (±4).
+La segunda compra de Forja casi no movió su resultado: en 399 partidas de la IA con cada regla ganó el 58 % con una y con dos (±5).
 Falta confirmarlo jugando.
 
 ## Tropas
@@ -277,8 +280,8 @@ del 24, 44, 47, 54, 56 y 69 % de las partidas.
   contenido sin modelo, sin color o sin anclajes.
 - [N] Los anclajes de cada robot agrandan o achican la pieza, para que la misma sirva en todos.
 - [N] Cada armadura se separa en pecho, hombros y espalda. Los robots sin torso humano (Náutilo, Piraña, Nemea y Órbita)
-  tienen un lugar propio para cada parte: el peto va sobre la proa, la frente, el pecho o el núcleo. Las piernas van en
-  todas las patas, y reemplazan los patines de serie de Náutilo y Piraña.
+  tienen un lugar propio para cada parte: el peto va sobre la frente, el pecho o el núcleo. Las piernas van en
+  todas las patas, y reemplazan los tentáculos de la panza de Náutilo y los patines de Piraña.
 - [N] Los modelos salen de los scripts de `Art/Blender/`. `exportar.py` los rehace, los exporta a Unity y guarda
   dos archivos. Un cambio hecho a mano en ellos se pierde al volver a exportar.
   - `robots_main.blend`: los 16 principales, y el [historial](#historial-de-modelos).
@@ -319,8 +322,12 @@ Modelos que fueron reemplazados y se conservan como referencia. No son jugables:
 |---|---|---|---|
 | Aguja, primera versión | `aguja_v1` | Diciembre de 2026 | Era muy simple: alta y angosta, con un solo ojo, una antena al costado y pies de trípode |
 | Azor francotirador, primera versión | `azor_tirador_v1` | Diciembre de 2026 | No convenció: un robot de pie con capucha y rifle en la mano. Ahora es un ave de presa |
+| Náutilo, primera versión | `nautilo_v1` | Diciembre de 2026 | El arma parecía aparte, unida al casco solo por el periscopio, y el submarino era poco agresivo |
+| Colmena, primera versión | `colmena_v1` | Diciembre de 2026 | Era un robot común con celdas en la espalda; no se leía como abeja |
+| Forja, primera versión | `forja_v1` | Diciembre de 2026 | Era cuadrada y sencilla, con la grúa fija y sin herramientas de herrero |
 
-![Primera versión de Aguja](imagenes/historial_aguja_v1.png) ![Primer francotirador de Azor](imagenes/historial_azor_tirador_v1.png)
+![Primera versión de Aguja](imagenes/historial_aguja_v1.png) ![Primer francotirador de Azor](imagenes/historial_azor_tirador_v1.png) ![Primera versión de Náutilo](imagenes/historial_nautilo_v1.png)
+![Primera versión de Colmena](imagenes/historial_colmena_v1.png) ![Primera versión de Forja](imagenes/historial_forja_v1.png)
 
 - [N] Cada uno se rehace desde `Art/Blender/historial.py`, igual que los demás, así no se pierde al volver a exportar.
 - [N] Para archivar otro: antes de cambiarlo, copiar su función a ese archivo, ponerle a la colección su nombre más `_v1`,

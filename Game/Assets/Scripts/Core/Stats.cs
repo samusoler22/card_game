@@ -12,11 +12,13 @@ namespace CardGame.Core
             return id == null ? null : state.Catalog.Pieces[id];
         }
 
-        /// <summary>Pieza que habrá en la ranura si además se compra esa.</summary>
-        public static PieceDef Planned(MatchState state, int player, Slot slot, string buying)
+        /// <summary>Pieza que habrá en la ranura si se compra lo de ese plan.</summary>
+        public static PieceDef Planned(MatchState state, int player, Slot slot, PlayerPlan plan)
         {
-            var bought = buying == null ? null : state.Catalog.Pieces[buying];
-            return bought != null && bought.Slot == slot ? bought : Piece(state, state.MainOf(player), slot);
+            if (plan != null)
+                foreach (var id in plan.Purchases())
+                    if (state.Catalog.Pieces[id].Slot == slot) return state.Catalog.Pieces[id];
+            return Piece(state, state.MainOf(player), slot);
         }
 
         /// <summary>Suma algo de las tres piezas puestas.</summary>
@@ -129,11 +131,11 @@ namespace CardGame.Core
         public static int TroopHp(MatchState state, int owner, TroopDef troop) =>
             troop.Hp + (state.MainOf(owner).Main.Passive == Passive.Swarm ? state.Catalog.Rules.SwarmHp : 0);
 
-        /// <summary>Colonia y algunas piernas despliegan más lejos. Cuenta la pieza que se esté comprando.</summary>
-        public static int DeployRange(MatchState state, Unit main, string buying = null)
+        /// <summary>Colonia y algunas piernas despliegan más lejos. Cuenta lo que se esté comprando.</summary>
+        public static int DeployRange(MatchState state, Unit main, PlayerPlan plan = null)
         {
             int total = state.Catalog.Rules.DeployRange + (main.Main.Passive == Passive.Swarm ? state.Catalog.Rules.SwarmRange : 0);
-            for (int slot = 0; slot < 3; slot++) total += Planned(state, main.Owner, (Slot)slot, buying)?.Deploy ?? 0;
+            for (int slot = 0; slot < 3; slot++) total += Planned(state, main.Owner, (Slot)slot, plan)?.Deploy ?? 0;
             return total;
         }
 

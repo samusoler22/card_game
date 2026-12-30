@@ -37,6 +37,7 @@ MonoBehaviour:
       SwarmRange: 1
       SwarmHp: 2
       SalvageDiscount: 1
+      SalvageBuys: 2
       DualGuard: 2
       DualCalm: 1
       DualDamage: 2

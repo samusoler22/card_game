@@ -171,6 +171,8 @@ namespace CardGame.Core.Tests
             {
                 plan.BuyPiece = player.Hangar[random.Next(player.Hangar.Count)];
                 if (!Valid()) plan.BuyPiece = null;
+                plan.ExtraPiece = player.Hangar[random.Next(player.Hangar.Count)];
+                if (!Valid()) plan.ExtraPiece = null;
             }
             for (int i = 0; i < player.Hand.Count; i++)
             {

@@ -186,8 +186,10 @@ namespace CardGame.View
             for (int i = 0; i < 3; i++)
             {
                 var id = player.Equipped[i];
-                bool changing = planner?.Plan.BuyPiece != null && state.Catalog.Pieces[planner.Plan.BuyPiece].Slot == (Slot)i;
-                if (changing) id = planner.Plan.BuyPiece;
+                bool changing = false;
+                if (planner != null)
+                    foreach (var bought in planner.Plan.Purchases())
+                        if (state.Catalog.Pieces[bought].Slot == (Slot)i) { changing = true; id = bought; }
                 var piece = id == null ? null : state.Catalog.Pieces[id];
                 string detail = piece != null ? Texts.Piece(piece) : i == 0 ? Texts.Attack(state.Catalog.StockWeapon).Replace("\n", " · ") : "Sin bonos";
                 int level = player.LevelOf(id);
@@ -197,7 +199,7 @@ namespace CardGame.View
                 int cost = upgradable ? PlanValidator.NetCost(state, p, piece) : 0;
                 // Tu pieza puesta muestra lo que cuesta mejorarla: se toca igual que las del hangar.
                 var end = upgrading ? Ui.Row(new IconView(Icon.Check, 20, Palette.Good)) : upgradable && !changing ? Ui.Row(new IconView(Icon.Up, Ui.Body, Palette.Good), Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, Ui.Strong).Gap(0, 4)) : null;
-                if (end != null && !upgrading) end.style.opacity = cost <= player.Scrap ? 1 : 0.45f;
+                if (end != null && !upgrading) end.style.opacity = cost <= (planner?.ScrapFor(piece) ?? player.Scrap) ? 1 : 0.45f;
                 var row = PieceRow(id, p, title, upgrading ? $"Mejora: {Texts.Upgrade(piece.Upgrade)}" : changing ? "Se equipa este turno" : detail, end).Skin(piece != null ? Palette.PanelLight : Palette.Art, changing ? Palette.Good : Palette.Line, changing ? 2 : 1, 8, interactive: planner != null && upgradable);
                 row.name = $"puesta-{p}-{i}";
                 if (planner != null && upgradable) row.OnPress(() => PieceClicked?.Invoke(id), false);
@@ -259,12 +261,13 @@ namespace CardGame.View
 
         private void Hangar(MatchState state, int viewer, Planner planner)
         {
-            _mine.Add(Ui.Text("Hangar: tocá para comprar", Ui.Strong, Palette.Muted, true).Gap(12));
+            int limit = PlanValidator.BuyLimit(state, viewer);
+            _mine.Add(Ui.Text(limit > 1 ? $"Hangar: hasta {limit} compras por turno" : "Hangar: tocá para comprar", Ui.Strong, Palette.Muted, true).Gap(12));
             foreach (var id in state.Players[viewer].Hangar)
             {
                 var piece = state.Catalog.Pieces[id];
-                int cost = PlanValidator.NetCost(state, viewer, piece), missing = cost - state.Players[viewer].Scrap;
-                bool chosen = planner?.Plan.BuyPiece == id;
+                int cost = PlanValidator.NetCost(state, viewer, piece), missing = cost - (planner?.ScrapFor(piece) ?? state.Players[viewer].Scrap);
+                bool chosen = planner != null && planner.Plan.Buys(id);
                 string detail = chosen ? "Elegida: tocá para cancelar" : missing > 0 ? $"Faltan {missing} de chatarra" : Texts.Piece(piece);
                 var row = PieceRow(id, viewer, piece.Name + (state.Players[viewer].LevelOf(id) > 0 ? " +" + state.Players[viewer].LevelOf(id) : ""), detail, chosen ? new IconView(Icon.Check, 20, Palette.Good) : Ui.Stat(Icon.Scrap, cost.ToString(), Palette.Scrap, 20))
                     .Skin(chosen ? Palette.Reach : Palette.PanelLight, chosen ? Palette.Good : Palette.Line, chosen ? 2 : 1, 8, interactive: planner != null);
