@@ -1,6 +1,6 @@
 <div align="center">
 
-# Duelo de Mechas
+# Scrap: Battle Arena
 
 **Combate táctico de cartas entre robots, en una arena holográfica.**
 

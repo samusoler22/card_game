@@ -5,6 +5,11 @@ Cómo funciona una partida. Robots en [personajes.md](personajes.md); cartas y p
 **[D]** = decidido por vos. **[P]** = propuesta a revisar. **[N]** = propuesta nueva, agregada al escribir este
 documento porque faltaba definirla. Todos los números son un punto de partida.
 
+## Nombre
+
+[D] El juego se llama **Scrap: Battle Arena**. [N] En Unity el nombre interno sigue siendo "Duelo de Mechas": los mazos, colores
+y avance guardados dependen de él, y cambiarlo los borraría.
+
 ## Resumen
 
 [D] Duelo táctico de 1 contra 1, de 10 a 20 minutos. Ambos planean a la vez y en secreto; después se resuelve todo por

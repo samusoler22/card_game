@@ -22,8 +22,8 @@ namespace CardGame.View
             shade.style.backgroundSize = new BackgroundSize(Length.Percent(100), Length.Percent(100));
             page.Add(shade);
 
-            var name = Ui.Box().Gap(70).With(Ui.Text("DUELO DE", 52, Palette.Muted, true), Ui.Text("MECHAS", 148, bold: true).Gap(-34), Slashes().Gap(-14),
-                Ui.Text("Combate táctico de cartas", 24, Palette.Muted).Gap(16));
+            var name = Ui.Box().Gap(70).With(Ui.Text("SCRAP", 160, bold: true), Slashes().Gap(-18), Ui.Text("BATTLE ARENA", 72, Palette.Muted, true).Gap(4),
+                Ui.Text("Combate táctico de cartas", 24, Palette.Muted).Gap(6));
             var list = Ui.Box().Size(520).Gap(32);
             var entries = new[]
             {

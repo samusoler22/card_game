@@ -9,7 +9,8 @@ namespace CardGame.EditorTools
     /// <summary>Arma el juego para usarlo sin Unity. Queda en Game/Build, que no se sube al repositorio.</summary>
     public static class BuildGame
     {
-        private const string Name = "Duelo de Mechas";
+        /// <summary>Scrap: Battle Arena, sin los dos puntos: Windows no los acepta en un archivo.</summary>
+        private const string Name = "Scrap Battle Arena";
 
         [MenuItem("CardGame/Armar versión para Mac")]
         public static void Mac()
@@ -29,7 +30,7 @@ namespace CardGame.EditorTools
                 Debug.LogError($"Falta el módulo de Unity para {target}. Se agrega desde Unity Hub > Installs > Add modules.");
                 return;
             }
-            // El nombre del juego no se toca acá: el editor guarda mazos y colores según ese nombre, y cambiarlo los borra.
+            // El nombre interno sigue siendo Duelo de Mechas y no se toca: el editor guarda mazos y colores según ese nombre, y cambiarlo los borra.
             var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Partida.unity" }, locationPathName = path, target = target }).summary;
             // Con un módulo recién instalado Unity puede avisar que salió bien sin haber creado nada.
             if (summary.result != BuildResult.Succeeded || !File.Exists(path) && !Directory.Exists(path))
