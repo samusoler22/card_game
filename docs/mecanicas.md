@@ -23,7 +23,7 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
 
 ## Arena
 
-[D] Grilla cuadrada de 7x7 con obstáculos. [N] Distribución inicial:
+[D] Grilla cuadrada de 7x7 con obstáculos. [D] Hay cuatro arenas. [N] Esta es la **Central**, la del tutorial y la portada:
 
 ```
      A  B  C  D  E  F  G
@@ -36,6 +36,30 @@ fases. El mazo pelea y el hangar adapta tu robot al del rival.
  1   .  .  .  V  .  .  .
 ```
 
+[P] Las otras tres, en este orden: Desguace, Reactor y Glaciar.
+
+```
+     A  B  C  D  E  F  G          A  B  C  D  E  F  G          A  B  C  D  E  F  G
+ 7   .  .  .  R  .  .  .          .  .  .  R  .  .  .          .  .  .  R  .  .  .
+ 6   .  #  .  .  .  #  .          .  .  .  .  .  .  .          $  .  .  .  .  .  .
+ 5   .  .  #  .  #  .  $          .  $  .  #  .  $  .          .  .  #  .  .  #  .
+ 4   #  .  .  $  .  .  #          #  .  .  #  .  .  #          .  .  .  $  .  .  .
+ 3   $  .  #  .  #  .  .          .  $  .  #  .  $  .          .  #  .  .  #  .  .
+ 2   .  #  .  .  .  #  .          .  .  .  .  .  .  .          .  .  .  .  .  .  $
+ 1   .  .  .  V  .  .  .          .  .  .  V  .  .  .          .  .  .  V  .  .  .
+```
+
+| Arena | Obstáculos | Depósitos | Cómo se juega | Rivales del torneo |
+|---|---|---|---|---|
+| Central | 6 | 3 | Equilibrada | Cizalla y Relevo |
+| Desguace | 10 | 3 | Poca vista: pelea de cerca y emboscadas | Óxido y Telar |
+| Reactor | 5 | 4 | Un muro separa dos carriles; hay más chatarra | Voltaje |
+| Glaciar | 4 | 3 | Abierta: conviene el alcance | Ceniza |
+
+- [N] Todas son iguales al girarlas media vuelta, así que nadie arranca con ventaja. Solo cambian la forma y el aspecto, no las reglas.
+- [N] En el modo libre se elige la arena, o una al azar en cada partida. En el torneo la define el rival (`Arena`, en
+  `Game/Assets/Data/Contenido.asset`).
+- [N] La forma de cada una está en `Game/Assets/Scripts/Core/Board.cs`; los colores y modelos, en `Game/Assets/Scripts/View/ArenaLook.cs`.
 - [P] Movimiento y alcance se cuentan en casillas ortogonales, sin diagonales.
 - [P] Hay una sola unidad por casilla. Los obstáculos no se destruyen.
 - [N] Hay línea de tiro si la recta entre los centros de dos casillas no atraviesa un obstáculo. Rozar una esquina no

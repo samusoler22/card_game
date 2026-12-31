@@ -154,6 +154,8 @@ namespace CardGame.Core
         public string Id, Name, Description;
         /// <summary>Colores de su robot: primario, secundario y terciario, como "8C4A2F,5A5148,". Vacío: el original.</summary>
         public string Colors = "";
+        /// <summary>Arena donde se lo enfrenta en el torneo: el identificador de una de Board.All.</summary>
+        public string Arena = "central";
         public Loadout Loadout = new Loadout();
         /// <summary>Lo que se desbloquea al vencerlo en el torneo.</summary>
         public List<string> PrizeCards = new List<string>(), PrizePieces = new List<string>();

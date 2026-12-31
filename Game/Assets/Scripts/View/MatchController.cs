@@ -57,6 +57,7 @@ namespace CardGame.View
             _hud = hud;
             _keys = keys;
             _camera = camera;
+            camera.backgroundColor = ArenaLook.Of(state.Board.Id).Back;
             _action = new ActionCamera(camera);
             _finished = finished;
             _board = new GameObject("Tablero").AddComponent<BoardView>();

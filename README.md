@@ -51,6 +51,19 @@ Es un duelo de 1 contra 1 sobre una grilla de 7x7. Cada jugador maneja un robot 
 Del otro lado esperan **Óxido**, **Cizalla**, **Telar**, **Ceniza**, **Voltaje** y **Relevo**, cada uno con su estilo, sus colores y tres niveles de dificultad.
 En el **torneo** los enfrentás en orden y cada victoria desbloquea 4 cartas y 1 o 2 piezas; en el **modo libre** está todo disponible.
 
+## Elegí la arena
+
+![Las arenas Desguace, Reactor y Glaciar](docs/imagenes/arenas.png)
+
+Son cuatro, y cada una cambia la pelea:
+
+- **Central:** equilibrada, con tres depósitos en la fila del medio.
+- **Desguace:** llena de chatarra apilada; hay poca vista y se pelea de cerca.
+- **Reactor:** un muro la parte en dos carriles, con cuatro depósitos para disputar.
+- **Glaciar:** abierta y casi sin refugio, para disparar de lejos.
+
+En el modo libre elegís cuál, o una al azar. En el torneo, cada rival te espera en la suya.
+
 ## Armá tu mazo
 
 ![Hangar con las piezas ordenadas por categoría](docs/imagenes/hangar.png)

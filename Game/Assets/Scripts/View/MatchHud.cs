@@ -97,7 +97,7 @@ namespace CardGame.View
         public void Refresh(MatchState state, Planner planner, int viewer, int? selectedCard, bool aimingBasic, bool canMulligan, bool threats)
         {
             bool planning = planner != null;
-            _turn.text = "Turno " + state.Turn;
+            _turn.text = $"Turno {state.Turn} · {state.Board.Name}";
             _mine.Clear();
             _rival.Clear();
             Robot(_mine, state, viewer, planner);

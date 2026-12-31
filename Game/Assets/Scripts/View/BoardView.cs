@@ -29,30 +29,56 @@ namespace CardGame.View
         private ModelPainter _painter;
         public Effects Effects { get; private set; }
         private Board _board;
+        private ArenaLook _look;
 
         public void Build(Board board, ArtSet art, Liveries colors = null)
         {
             _board = board;
+            _look = ArenaLook.Of(board.Id);
             _painter = new ModelPainter(art, colors);
             Effects = new GameObject("Efectos").AddComponent<Effects>();
             Effects.transform.SetParent(transform, false);
             Effects.Setup(_painter);
-            Model("mesa", transform, 0);
+            Scenery("mesa");
+            Surroundings();
             for (int x = 0; x < board.Width; x++)
                 for (int y = 0; y < board.Height; y++)
                 {
                     var cell = new Cell(x, y);
                     _tiles[cell] = Put("casilla", cell).GetComponentInChildren<Renderer>();
-                    if (board.IsObstacle(cell)) Put(y == board.Height / 2 ? "obstaculo_b" : "obstaculo_a", cell);
+                    if (board.IsObstacle(cell)) Put(_look.Wall(cell), cell);
                     if (board.IsDepot(cell)) Put("deposito", cell);
                 }
         }
 
         private GameObject Put(string id, Cell cell)
         {
-            var model = Model(id, transform, 0);
+            var model = Scenery(id);
             model.transform.localPosition = World(cell);
             return model;
+        }
+
+        private GameObject Scenery(string id) => _painter.Create(id, transform, 0, null, _look.Paints);
+
+        /// <summary>Suelo y restos grandes alrededor de la mesa, para que el lugar no termine en el borde.</summary>
+        private void Surroundings()
+        {
+            if (!_look.Ground.HasValue) return;
+            Prop(new Vector3(0, -2, 4), new Vector3(60, 0.2f, 40), _look.Ground.Value);
+            var random = new System.Random(5);
+            float Next(float min, float max) => min + (float)random.NextDouble() * (max - min);
+            for (int i = 0; i < 46; i++)
+            {
+                var at = new Vector3(Next(-14, 14), -1.92f, Next(-6, 13));
+                float size = Next(1.3f, 3);
+                // Nada bajo la mesa ni pegado a ella, ni detrás de la mano o de la vida del rival.
+                if (at.z < -3 && Mathf.Abs(at.x) < 6 || at.z > 0 && Mathf.Abs(at.x) < 2.5f) continue;
+                if (Mathf.Abs(at.x) < 4 + size * 0.5f && Mathf.Abs(at.z) < 4 + size * 0.5f) continue;
+                var prop = Scenery(i % 2 == 0 ? _look.WallA : _look.WallB).transform;
+                prop.localPosition = at;
+                prop.localRotation = Quaternion.Euler(0, Next(0, 360), 0);
+                prop.localScale = Vector3.one * size;
+            }
         }
 
         private GameObject Model(string id, Transform parent, int owner, Livery livery = null) => _painter.Create(id, parent, owner, livery);
@@ -67,7 +93,7 @@ namespace CardGame.View
             return _board.Contains(cell) ? cell : (Cell?)null;
         }
 
-        private Color BaseColor(Cell cell) => _board.IsDepot(cell) ? Palette.Depot : (cell.X + cell.Y) % 2 == 0 ? Palette.Tile : Palette.TileAlt;
+        private Color BaseColor(Cell cell) => _board.IsDepot(cell) ? Palette.Depot : (cell.X + cell.Y) % 2 == 0 ? _look.Tile : _look.TileAlt;
 
         public void ClearHighlights()
         {

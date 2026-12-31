@@ -35,6 +35,8 @@ namespace CardGame.View
         private Tournament _tournament;
         private bool _free;
         private int _loadout, _rival;
+        /// <summary>Arena del modo libre; nula, una al azar en cada partida.</summary>
+        private string _arena = "central";
         private Difficulty _difficulty = Difficulty.Normal;
 
         private void Start()
@@ -137,6 +139,7 @@ namespace CardGame.View
             if (Match != null) Destroy(Match.gameObject);
             Match = null;
             _colors.Rival = null;
+            BoardCamera.backgroundColor = Palette.Background;
         }
 
         public void ShowHangar()
@@ -149,6 +152,10 @@ namespace CardGame.View
             Sound.Music(Track.Menu);
         }
 
+        /// <summary>En el torneo cada rival juega en su arena; en el modo libre, en la que elegiste.</summary>
+        private Board ArenaFor(RivalDef rival, int seed) =>
+            !_free ? Board.Find(rival.Arena) : _arena != null ? Board.Find(_arena) : Board.All[new System.Random(seed).Next(Board.All.Count)];
+
         public void StartMatch(int seed)
         {
             Clear();
@@ -156,7 +163,7 @@ namespace CardGame.View
             _screen = "partida";
             _colors.Rival = _rivalColors[_rival];
             var rival = _catalog.Rivals[_rival];
-            var state = MatchFactory.Create(_catalog, Board.Default(), _editors[_loadout].Current, rival.Loadout, unchecked((uint)seed));
+            var state = MatchFactory.Create(_catalog, ArenaFor(rival, seed), _editors[_loadout].Current, rival.Loadout, unchecked((uint)seed));
             var keys = new Shortcuts();
             var hud = new MatchHud(_portraits, keys);
             hud.HelpClicked += ShowHelp;

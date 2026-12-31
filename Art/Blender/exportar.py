@@ -9,7 +9,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import bpy
 from mathutils import Matrix
-import arena, armas, bastion, colibri, equipo, historial, piezas, prototipos, refuerzos, robots, tropas, vanta
+import arena, armas, bastion, colibri, equipo, escenarios, historial, piezas, prototipos, refuerzos, robots, tropas, vanta
 
 OUT = os.path.join(HERE, "..", "..", "Game", "Assets", "Art", "Models")
 # Cada archivo de Blender con sus colecciones; cada colección es una fila.
@@ -24,7 +24,7 @@ FILES = {
         "Piernas": [vanta.build_thruster, piezas.build_tracks, piezas.build_jumpers, *equipo.LEGS],
         "Tropas": [colibri.build, tropas.build_lynx, tropas.build_wall, tropas.build_scrapper, tropas.build_nurse, tropas.build_beacon, tropas.build_turret, *refuerzos.BUILDERS[:-2]],
         "Trampas": [piezas.build_mine, *refuerzos.BUILDERS[-2:]],
-        "Escenario": [arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot, arena.build_table],
+        "Escenario": [arena.build_tile, arena.build_wall_a, arena.build_wall_b, arena.build_depot, *escenarios.BUILDERS, arena.build_table],
     },
 }
 RETIRED = "Historial"

@@ -115,6 +115,33 @@ namespace CardGame.PlayTests
             }
         }
 
+        /// <summary>Se elige arena en el modo libre, y ahí se juega animado hasta el final.</summary>
+        [UnityTest]
+        public IEnumerator Escena_SeJuegaEnCadaArena([Values("desguace", "reactor", "glaciar")] string arena)
+        {
+            yield return SceneManager.LoadSceneAsync("Partida");
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameApp>();
+            app.OpenMode(true);
+            app.ChooseArena(arena);
+            yield return null;
+            CheckTexts(app.GetComponent<UIDocument>().rootVisualElement);
+            app.StartMatch(5);
+            var match = app.Match;
+            match.StepSeconds = 0.012f;
+            Assert.AreEqual(arena, match.State.Board.Id);
+            var random = new System.Random(5);
+            float limit = Time.realtimeSinceStartup + 40;
+            while (match.State.Outcome == Outcome.Ongoing)
+            {
+                Assert.Less(Time.realtimeSinceStartup, limit, "la partida se trabó en el turno " + match.State.Turn);
+                if (match.IsPlanning) match.Confirm(AiPlayer.Choose(match.State, 0, new RivalDef(), Difficulty.Easy, random));
+                yield return null;
+            }
+            app.OpenMode(false);
+            Assert.AreEqual(Palette.Background, app.BoardCamera.backgroundColor, "el menú quedó con el fondo de la arena");
+        }
+
         /// <summary>Los colores elegidos en el hangar llegan a la partida, a las piezas puestas, y no tocan al rival.</summary>
         [UnityTest]
         public IEnumerator Colores_LleganALaPartidaYNoAlRival()

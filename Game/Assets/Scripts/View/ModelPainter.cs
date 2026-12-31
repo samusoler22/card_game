@@ -19,7 +19,7 @@ namespace CardGame.View
         public Livery LiveryOf(string id, int owner) => _colors?.Of(id, owner);
 
         /// <summary>Devuelve nulo si el modelo no existe. Una pieza recibe los colores del robot que la lleva.</summary>
-        public GameObject Create(string id, Transform parent, int owner, Livery livery = null)
+        public GameObject Create(string id, Transform parent, int owner, Livery livery = null, Dictionary<string, Color> scenery = null)
         {
             livery = livery ?? LiveryOf(id, owner);
             var source = _art.Find(id);
@@ -32,7 +32,7 @@ namespace CardGame.View
                 for (int i = 0; i < materials.Length; i++)
                 {
                     string name = materials[i].name;
-                    materials[i] = livery == null ? Paint(Original(name, owner), _art.PaintOf(name)?.Glow ?? 0) : Paint(livery, name);
+                    materials[i] = livery == null ? Paint(scenery != null && scenery.TryGetValue(name, out var own) ? own : Original(name, owner), _art.PaintOf(name)?.Glow ?? 0) : Paint(livery, name);
                 }
                 renderer.sharedMaterials = materials;
             }

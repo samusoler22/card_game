@@ -46,6 +46,8 @@ namespace CardGame.Core
         public static readonly Direction[] Directions =
             { Direction.North, Direction.East, Direction.South, Direction.West };
 
+        /// <summary>Identificador, nombre y en qué se diferencia de las demás.</summary>
+        public readonly string Id, Name, Description;
         public readonly int Width;
         public readonly int Height;
         public readonly IReadOnlyList<Cell> Obstacles;
@@ -53,8 +55,11 @@ namespace CardGame.Core
         public readonly IReadOnlyList<Cell> Starts;
         private readonly bool[] _obstacle;
 
-        public Board(int width, int height, Cell[] obstacles, Cell[] depots, Cell[] starts)
+        public Board(int width, int height, Cell[] obstacles, Cell[] depots, Cell[] starts, string id = "central", string name = "", string description = "")
         {
+            Id = id;
+            Name = name;
+            Description = description;
             Width = width;
             Height = height;
             Obstacles = obstacles;
@@ -64,10 +69,26 @@ namespace CardGame.Core
             foreach (var cell in obstacles) _obstacle[cell.Y * width + cell.X] = true;
         }
 
-        public static Board Default() => new Board(7, 7,
-            Cells("B3", "F3", "C4", "E4", "B5", "F5"),
-            Cells("A4", "D4", "G4"),
-            Cells("D1", "D7"));
+        /// <summary>Todas las arenas, de 7x7 y con los principales en D1 y D7. Son iguales al girarlas media vuelta: nadie arranca con ventaja.</summary>
+        public static readonly IReadOnlyList<Board> All = new[]
+        {
+            Arena("central", "Central", "Equilibrada: tres depósitos en la fila del medio.", "B3 F3 C4 E4 B5 F5", "A4 D4 G4"),
+            Arena("desguace", "Desguace", "Llena de chatarra apilada: poca vista, pelea de cerca.", "B2 F2 C3 E3 A4 G4 C5 E5 B6 F6", "A3 D4 G5"),
+            Arena("reactor", "Reactor", "Un muro la parte en dos carriles, con cuatro depósitos.", "D3 D4 D5 A4 G4", "B3 F3 B5 F5"),
+            Arena("glaciar", "Glaciar", "Abierta: casi sin refugio, para disparar de lejos.", "B3 E3 C5 F5", "G2 D4 A6")
+        };
+
+        public static Board Default() => All[0];
+
+        /// <summary>La arena con ese identificador; la central si no existe.</summary>
+        public static Board Find(string id)
+        {
+            foreach (var board in All) if (board.Id == id) return board;
+            return Default();
+        }
+
+        private static Board Arena(string id, string name, string description, string obstacles, string depots) =>
+            new Board(7, 7, Cells(obstacles.Split(' ')), Cells(depots.Split(' ')), Cells("D1", "D7"), id, name, description);
 
         private static Cell[] Cells(params string[] names) => Array.ConvertAll(names, Cell.Parse);
 

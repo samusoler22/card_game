@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace CardGame.Core.Tests
@@ -18,15 +20,38 @@ namespace CardGame.Core.Tests
         }
 
         [Test]
-        public void Arena_EsSimetricaAlGirarla()
+        public void Arenas_SonParejasYSinLugaresCerrados()
         {
-            for (int x = 0; x < 7; x++)
-                for (int y = 0; y < 7; y++)
+            Assert.AreEqual(4, Board.All.Count);
+            CollectionAssert.AllItemsAreUnique(Board.All.Select(b => b.Id));
+            foreach (var board in Board.All)
+            {
+                Assert.AreSame(board, Board.Find(board.Id));
+                Assert.AreEqual(board.Starts[1], new Cell(6 - board.Starts[0].X, 6 - board.Starts[0].Y), board.Id);
+                var seen = new HashSet<Cell> { board.Starts[0] };
+                var queue = new Queue<Cell>(seen);
+                while (queue.Count > 0)
                 {
-                    Cell cell = new Cell(x, y), mirror = new Cell(6 - x, 6 - y);
-                    Assert.AreEqual(_board.IsObstacle(cell), _board.IsObstacle(mirror));
-                    Assert.AreEqual(_board.IsDepot(cell), _board.IsDepot(mirror));
+                    var cell = queue.Dequeue();
+                    foreach (var direction in Board.Directions)
+                        if (board.IsOpen(cell.Step(direction)) && seen.Add(cell.Step(direction))) queue.Enqueue(cell.Step(direction));
                 }
+                Assert.AreEqual(49 - board.Obstacles.Count, seen.Count, board.Id + ": hay casillas a las que no se llega");
+                foreach (var cell in board.Depots.Concat(board.Starts)) Assert.IsTrue(board.IsOpen(cell), board.Id + " " + cell);
+                for (int x = 0; x < 7; x++)
+                    for (int y = 0; y < 7; y++)
+                    {
+                        Cell cell = new Cell(x, y), mirror = new Cell(6 - x, 6 - y);
+                        Assert.AreEqual(board.IsObstacle(cell), board.IsObstacle(mirror), $"{board.Id} {cell}");
+                        Assert.AreEqual(board.IsDepot(cell), board.IsDepot(mirror), $"{board.Id} {cell}");
+                    }
+            }
+        }
+
+        [Test]
+        public void Rivales_TienenArenaQueExiste()
+        {
+            foreach (var rival in Catalog.Default().Rivals) Assert.AreEqual(rival.Arena, Board.Find(rival.Arena).Id, rival.Name);
         }
 
         [Test]

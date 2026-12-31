@@ -160,6 +160,7 @@ namespace CardGame.View
                 }
                 var text = RivalText(rival, i);
                 text.style.flexGrow = 1;
+                text.Insert(2, Ui.Text("Arena: " + Board.Find(rival.Arena).Name, Ui.Body, Palette.Muted));
                 text.Add(!open ? State(Icon.Lock, $"Vencé a {_catalog.Rivals[i - 1].Name} para enfrentarlo", Palette.Rival)
                     : beaten ? State(Icon.Check, "Vencido", Palette.Good) : State(Icon.Target, "Próximo rival", Palette.Scrap));
                 text.Add(Ui.Text((beaten ? "Ya ganaste: " : "Premio: ") + PrizeNames(rival), Ui.Body, beaten ? Palette.Muted : Palette.Scrap).Gap(6));
@@ -179,7 +180,7 @@ namespace CardGame.View
 
         private void FreeMode(VisualElement page)
         {
-            page.Add(Header("MODO LIBRE", "Elegí cualquier rival. Tenés todas las cartas y piezas."));
+            page.Add(Header("MODO LIBRE", "Elegí rival y arena. Tenés todas las cartas y piezas."));
             var rivals = Ui.Box(row: true).Gap(4);
             rivals.style.flexWrap = Wrap.Wrap;
             rivals.style.justifyContent = Justify.SpaceBetween;
@@ -197,7 +198,39 @@ namespace CardGame.View
             page.With(Ui.Box(row: true).Gap(28).With(
                     Column().With(Ui.Heading("Tu robot", Icon.You, Palette.Mine), Robots(6, 134, 122).Gap(12), RobotInfo(), HangarButton().Gap(12)),
                     Column().Gap(0, 48).With(Ui.Heading("Rival", Icon.Enemy, Palette.Rival), rivals, Levels().Gap(12))),
-                Ui.Space(), Ui.Row(Ui.Space(), PlayButton()));
+                Ui.Space(), Ui.Row(Ui.Box().With(Ui.Heading("Arena", Icon.Flag, Palette.Scrap), Arenas().Gap(8)), Ui.Space(), PlayButton()));
+        }
+
+        /// <summary>Elige la arena del modo libre; nulo, una al azar en cada partida.</summary>
+        public void ChooseArena(string id)
+        {
+            _arena = id;
+            ShowSelection();
+        }
+
+        private VisualElement Arenas()
+        {
+            var row = Ui.Box(row: true);
+            void Add(string id, string title, string detail, VisualElement picture)
+            {
+                bool chosen = _arena == id;
+                var name = Ui.Row(Ui.Text(title, Ui.Body, chosen ? Palette.Scrap : Palette.Text, true), Ui.Space(), chosen ? new IconView(Icon.Check, Ui.Body, Palette.Scrap) : null);
+                var text = Ui.Box().Gap(0, 10).With(name, Ui.Text(detail, Ui.Small, Palette.Muted).Gap(3));
+                text.pickingMode = PickingMode.Ignore;
+                text.style.flexGrow = text.style.flexShrink = 1;
+                text.style.flexBasis = 0;
+                var option = Option("arena-" + (id ?? "azar"), chosen, Palette.Scrap, () => _arena = id).Size(268, 102);
+                option.style.flexDirection = FlexDirection.Row;
+                option.style.marginRight = 8;
+                row.Add(option.With(picture, text));
+            }
+            foreach (var board in Board.All) Add(board.Id, board.Name, board.Description, ArenaLook.Map(board, 91));
+            var random = Ui.Box(Palette.Art).Size(91, 91).With(Ui.Text("?", 52, Palette.Muted, true));
+            random.style.alignItems = Align.Center;
+            random.style.justifyContent = Justify.Center;
+            random.pickingMode = PickingMode.Ignore;
+            Add(null, "Al azar", "Una distinta en cada partida.", random);
+            return row;
         }
 
         /// <summary>Todos los robots en filas; los datos del elegido van aparte, en RobotInfo.</summary>

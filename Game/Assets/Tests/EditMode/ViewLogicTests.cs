@@ -48,6 +48,7 @@ namespace CardGame.Core.Tests
             Assert.AreEqual(3, catalog.Cards["lince"].Troop.Attack.Damage);
             foreach (var loadout in catalog.Rivals.Select(r => r.Loadout).Concat(catalog.StarterLoadouts))
                 Assert.IsNull(MatchFactory.Validate(catalog, loadout), loadout.Name);
+            foreach (var rival in catalog.Rivals) Assert.AreEqual(rival.Arena, Board.Find(rival.Arena).Id, rival.Name);
         }
 
         [Test]
@@ -57,7 +58,7 @@ namespace CardGame.Core.Tests
             var catalog = Asset.ToCatalog();
             var ids = catalog.Mains.Keys.Concat(catalog.Pieces.Keys)
                 .Concat(catalog.Cards.Values.Where(c => c.Troop != null).Select(c => c.Troop.Id))
-                .Concat(new[] { "mina", "mesa", "casilla", "obstaculo_a", "obstaculo_b", "deposito" });
+                .Concat(new[] { "mina", "mesa", "casilla", "deposito" }).Concat(Board.All.SelectMany(b => new[] { ArenaLook.Of(b.Id).WallA, ArenaLook.Of(b.Id).WallB }));
             foreach (var id in ids)
             {
                 var model = art.Find(id);
